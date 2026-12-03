@@ -1,0 +1,172 @@
+#!/bin/sh /etc/rc.common
+# Network core affinity for the 8-core UMS9620 (4x A55 + 4x A76, CPU0-7).
+#   - RPS of sipa_eth*/usb*/rndis*:
+#       online cores differ in cpu_capacity -> every online core within
+#       75% of the fastest online core (the fast cluster);
+#       online cores all alike              -> nothing distinguishes a fast
+#       core, so use every online core except CPU0 (or CPU0 when
+#       it is the only core left)
+#     Only online cpu_capacity is used. With the whole big cluster offline
+#     the remaining little cores look alike, which lands in the second case
+#     and keeps CPU0 out of the RPS targets.
+#   - dwc3 IRQ -> the fastest online core by cpu_capacity, CPU0 last
+#     unless it is the only one online
+# sipa_eth*/usb*/rndis* may appear after this service runs (USB enumeration, 5G data
+# call), so the settings are re-applied for two minutes in the background;
+# etc/hotplug.d/net/99-net-rps covers devices that appear later.
+START=99
+PIDFILE=/var/run/net-rps.pid
+
+cpu_online() {
+	# A core without an online file is not hotpluggable (CPU0 on this SoC);
+	# treat it as online. Every other core has to say 1.
+	[ -e "$1/online" ] || return 0
+	[ "$(cat "$1/online" 2>/dev/null)" = "1" ]
+}
+
+# The mask uses shell arithmetic, which assumes fewer than 32 CPUs.
+big_cpus_mask() {
+	local m=0 c cap max=0 min=0 first=1
+	for c in /sys/devices/system/cpu/cpu[0-9]*; do
+		cpu_online "$c" || continue
+		cap=$(cat "$c/cpu_capacity" 2>/dev/null)
+		case "$cap" in ''|*[!0-9]*) continue ;; esac
+		[ "$cap" -gt 0 ] || continue
+		if [ "$first" -eq 1 ]; then
+			max=$cap
+			min=$cap
+			first=0
+		fi
+		[ "$cap" -gt "$max" ] && max=$cap
+		[ "$cap" -lt "$min" ] && min=$cap
+	done
+	if [ "$first" -eq 0 ] && [ "$max" -gt "$min" ]; then
+		for c in /sys/devices/system/cpu/cpu[0-9]*; do
+			cpu_online "$c" || continue
+			cap=$(cat "$c/cpu_capacity" 2>/dev/null)
+			case "$cap" in ''|*[!0-9]*) continue ;; esac
+			[ "$cap" -gt 0 ] || continue
+			[ $((cap * 4)) -ge $((max * 3)) ] || continue
+			m=$((m | (1 << ${c##*/cpu})))
+		done
+	fi
+	if [ "$m" -ne 0 ]; then
+		printf '%x' "$m"
+		return
+	fi
+	# No distinguishable fast core (all online cores alike, e.g. the big
+	# cluster is offline): every online core but CPU0. If that is empty,
+	# CPU0 is the only core left: RPS and the dwc3 IRQ then share CPU0
+	# (softirq and interrupt on one core, slower but functional).
+	for c in /sys/devices/system/cpu/cpu[0-9]*; do
+		[ "${c##*/cpu}" -eq 0 ] && continue
+		cpu_online "$c" || continue
+		m=$((m | (1 << ${c##*/cpu})))
+	done
+	[ "$m" -eq 0 ] && m=1
+	printf '%x' "$m"
+}
+
+set_rps() {
+	local dev q hexmask
+	hexmask=${1:-$(big_cpus_mask)}
+	[ "$hexmask" = "0" ] && return
+	for dev in /sys/class/net/sipa_eth* /sys/class/net/usb* /sys/class/net/rndis*; do
+		[ -e "$dev" ] || continue
+		for q in "$dev"/queues/rx-*/rps_cpus; do
+			[ -w "$q" ] || continue
+			echo "$hexmask" > "$q" 2>/dev/null ||
+				logger -t net-rps "write failed: $q mask=$hexmask"
+		done
+	done
+}
+
+dwc3_irq() {
+	local irq
+	irq=$(awk '$NF=="dwc3" {gsub(/:/,"",$1); print $1; exit}' /proc/interrupts)
+	[ -n "$irq" ] && { printf '%s\n' "$irq"; return; }
+	# fallback for a suffixed name (dwc3.0) or a trailing word;
+	# word boundaries keep dwc3-phy / dwc3-wakeup out
+	awk '{for (i=NF; i>=1; i--) if ($i ~ /^dwc3(\.0)?$/) {gsub(/:/,"",$1); print $1; exit}}' /proc/interrupts
+}
+
+pin_dwc3() {
+	local irq c cap n got best="" bestcap=-1
+	irq=$(dwc3_irq)
+	[ -z "$irq" ] && return
+	for c in /sys/devices/system/cpu/cpu[0-9]*; do
+		n=${c##*/cpu}
+		[ "$n" -eq 0 ] && continue
+		cpu_online "$c" || continue
+		cap=$(cat "$c/cpu_capacity" 2>/dev/null)
+		case "$cap" in ''|*[!0-9]*) continue ;; esac
+		[ "$cap" -gt 0 ] || continue
+		if [ -z "$best" ] || [ "$cap" -gt "$bestcap" ]; then
+			best=$n
+			bestcap=$cap
+		fi
+	done
+	# Extreme fallback: CPU0 is the only online core. RPS and this IRQ then
+	# share CPU0 (softirq and interrupt on one core); slower, but keeps the
+	# device working.
+	[ -z "$best" ] && best=0
+	if [ -w "/proc/irq/$irq/smp_affinity_list" ]; then
+		if echo "$best" > "/proc/irq/$irq/smp_affinity_list" 2>/dev/null; then
+			got=$(cat "/proc/irq/$irq/smp_affinity_list" 2>/dev/null)
+			[ "$got" = "$best" ] ||
+				logger -t net-rps "verify failed: /proc/irq/$irq/smp_affinity_list want=$best got=$got"
+		else
+			logger -t net-rps "write failed: /proc/irq/$irq/smp_affinity_list cpu=$best"
+		fi
+	fi
+}
+
+stop_loop() {
+	local pid cmd
+	pid=$(cat "$PIDFILE" 2>/dev/null)
+	if [ -n "$pid" ] && [ -r "/proc/${pid}/cmdline" ]; then
+		cmd=$({ tr '\000' ' ' < "/proc/${pid}/cmdline"; } 2>/dev/null)
+		if [ -z "$cmd" ]; then
+			: # process already gone, just clean up
+		else
+			case "$cmd" in
+				*net-rps*) kill "$pid" 2>/dev/null ;;
+				*) logger -t net-rps "pid $pid alive but not net-rps (cmdline: $cmd), not killed" ;;
+			esac
+		fi
+	fi
+	rm -f "$PIDFILE"
+}
+
+start() {
+	local irq hexmask
+	stop_loop
+	pin_dwc3
+	hexmask=$(big_cpus_mask)
+	set_rps "$hexmask"
+	irq=$(dwc3_irq)
+	if [ -n "$irq" ]; then
+		logger -t net-rps "online=$(cat /sys/devices/system/cpu/online) rps=$hexmask dwc3=$(cat /proc/irq/$irq/smp_affinity_list 2>/dev/null)" 2>/dev/null
+	else
+		logger -t net-rps "online=$(cat /sys/devices/system/cpu/online) rps=$hexmask dwc3 irq not found" 2>/dev/null
+	fi
+	(
+		read -r mypid _ < /proc/self/stat
+		i=0
+		while [ "$i" -lt 24 ]; do
+			sleep 5
+			pin_dwc3
+			set_rps
+			i=$((i + 1))
+		done
+		[ "$(cat "$PIDFILE" 2>/dev/null)" = "$mypid" ] && rm -f "$PIDFILE"
+	) >/dev/null 2>&1 &
+	echo $! > "$PIDFILE"
+}
+
+stop() {
+	stop_loop
+	# The sysfs values are transient and are re-applied by start() on the
+	# next boot; nothing is rolled back here. To restore the default RPS
+	# affinity by hand: echo 0 > /sys/class/net/<dev>/queues/rx-0/rps_cpus
+}
