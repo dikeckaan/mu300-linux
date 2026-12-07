@@ -151,6 +151,15 @@ msgstr "확인"
 msgid "Cancel"
 msgstr "취소"
 
+msgid "Hotspot country"
+msgstr "핫스팟 국가"
+
+msgid "The country sets which channels and widths the hotspot may use. Its channel goes back to automatic; a country with no 5 GHz channel outside DFS moves it to 2.4 GHz. Devices on the hotspot are disconnected for a moment."
+msgstr "국가에 따라 핫스팟이 쓸 수 있는 채널과 대역폭이 정해집니다. 채널은 자동으로 돌아가며, DFS 밖의 5 GHz 채널이 없는 국가는 2.4 GHz로 바꿉니다. 핫스팟에 연결된 기기는 잠시 끊깁니다."
+
+msgid "Apply"
+msgstr "적용"
+
 msgid "%d s"
 msgstr "%d초"
 
@@ -649,11 +658,26 @@ msgstr "영구"
 msgid "Enable selected protocol"
 msgstr "선택한 프로토콜 사용"
 
+msgid "Name on a Linux computer"
+msgstr "Linux 컴퓨터에서의 이름"
+
+msgid "usb0 (the default)"
+msgstr "usb0 (기본값)"
+
+msgid "eth0, as with Android"
+msgstr "eth0, Android와 같음"
+
 msgid "Save; apply after reboot"
 msgstr "저장 후 재부팅 시 적용"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "기본값은 NCM입니다. Windows는 ECM을 기본적으로 지원하지 않으며, RNDIS는 열거 방식을 바꿉니다. '선택한 프로토콜 사용'이 꺼져 있으면 선택 내용만 저장됩니다. '다음 재부팅에만'은 한 번만 적용된 후 NCM으로 돌아갑니다."
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: 구형 및 신형 Windows, macOS, Linux에서 모두 동작하는 케이블 하나. 최신 Windows와 Linux에서는 네트워크 어댑터가 두 개 표시됩니다. RNDIS가 없는 커널은 NCM만 만듭니다."
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: 컴퓨터가 Android처럼 제조사 범위의 주소를 받고, Linux는 연결 이름을 usb0 대신 eth0으로 정합니다. Windows와 macOS에는 영향이 없습니다."
 
 msgid "USB adapters"
 msgstr "USB 어댑터"
@@ -675,9 +699,6 @@ msgstr "기본 큐"
 
 msgid "TCP congestion control"
 msgstr "TCP 혼잡 제어"
-
-msgid "Apply"
-msgstr "적용"
 
 msgid "Mainly affects new TCP connections made by this device. Forwarded hotspot and USB client connections do not automatically use BBR."
 msgstr "주로 이 장치가 새로 만드는 TCP 연결에 영향을 줍니다. 전달되는 핫스팟 및 USB 클라이언트 연결이 자동으로 BBR을 쓰지는 않습니다."
@@ -1345,6 +1366,9 @@ msgstr "사용 중"
 msgid "Uptime %s"
 msgstr "가동 시간 %s"
 
+msgid "No SIM card"
+msgstr "SIM 카드 없음"
+
 msgid "Radio off"
 msgstr "무선 꺼짐"
 
@@ -1398,6 +1422,12 @@ msgstr "허용됨"
 
 msgid "Off"
 msgstr "끔"
+
+msgid "Roaming now"
+msgstr "현재 로밍 중"
+
+msgid "Home network"
+msgstr "홈 네트워크"
 
 msgid "LTE anchor"
 msgstr "LTE 앵커"
@@ -3540,6 +3570,9 @@ msgstr "대시보드 정보를 가져오지 못함"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "모뎀 채널이 다른 읽기로 사용 중입니다. 실시간 신호가 곧 표시됩니다"
+
 msgid "Live signal read failed"
 msgstr "실시간 신호를 읽지 못함"
 
@@ -3666,6 +3699,9 @@ msgstr "잘못된 USB 네트워크 모드"
 
 msgid "Invalid USB network scope"
 msgstr "잘못된 USB 네트워크 적용 범위"
+
+msgid "Invalid USB network name"
+msgstr "USB 네트워크 이름이 잘못되었습니다"
 
 msgid "Unknown USB setting"
 msgstr "알 수 없는 USB 설정"
@@ -3976,6 +4012,9 @@ msgstr "무선이 설정을 따르지 않았습니다"
 
 msgid "The data roaming setting could not be saved"
 msgstr "데이터 로밍 설정을 저장할 수 없습니다"
+
+msgid "The hotspot country could not be set"
+msgstr "핫스팟 국가를 설정할 수 없습니다"
 
 msgid "The hotspot setting is saved, but the wireless reload failed"
 msgstr "핫스팟 설정은 저장했지만 무선 다시 불러오기에 실패했습니다"
@@ -4333,33 +4372,3 @@ msgstr "이 파일은 설치된 버전보다 오래되었습니다: 확인이 �
 
 msgid "The release source was not changed"
 msgstr "릴리스 소스가 변경되지 않았습니다"
-
-msgid "No SIM card"
-msgstr "SIM 카드 없음"
-
-msgid "Roaming now"
-msgstr "현재 로밍 중"
-
-msgid "Home network"
-msgstr "홈 네트워크"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "모뎀 채널이 다른 읽기로 사용 중입니다. 실시간 신호가 곧 표시됩니다"
-
-msgid "Name on a Linux computer"
-msgstr "Linux 컴퓨터에서의 이름"
-
-msgid "usb0 (the default)"
-msgstr "usb0 (기본값)"
-
-msgid "eth0, as with Android"
-msgstr "eth0, Android와 같음"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: 구형 및 신형 Windows, macOS, Linux에서 모두 동작하는 케이블 하나. 최신 Windows와 Linux에서는 네트워크 어댑터가 두 개 표시됩니다. RNDIS가 없는 커널은 NCM만 만듭니다."
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: 컴퓨터가 Android처럼 제조사 범위의 주소를 받고, Linux는 연결 이름을 usb0 대신 eth0으로 정합니다. Windows와 macOS에는 영향이 없습니다."
-
-msgid "Invalid USB network name"
-msgstr "USB 네트워크 이름이 잘못되었습니다"

@@ -151,6 +151,15 @@ msgstr "OK"
 msgid "Cancel"
 msgstr "Отказ"
 
+msgid "Hotspot country"
+msgstr "Държава на точката за достъп"
+
+msgid "The country sets which channels and widths the hotspot may use. Its channel goes back to automatic; a country with no 5 GHz channel outside DFS moves it to 2.4 GHz. Devices on the hotspot are disconnected for a moment."
+msgstr "Държавата определя кои канали и ширини може да използва точката за достъп. Каналът ѝ се връща на автоматичен; държава без 5 GHz канал извън DFS я премества на 2.4 GHz. Устройствата към точката за достъп се прекъсват за момент."
+
+msgid "Apply"
+msgstr "Прилагане"
+
 msgid "%d s"
 msgstr "%d с"
 
@@ -649,11 +658,26 @@ msgstr "Постоянно"
 msgid "Enable selected protocol"
 msgstr "Включване на избрания протокол"
 
+msgid "Name on a Linux computer"
+msgstr "Име на компютър с Linux"
+
+msgid "usb0 (the default)"
+msgstr "usb0 (по подразбиране)"
+
+msgid "eth0, as with Android"
+msgstr "eth0, както при Android"
+
 msgid "Save; apply after reboot"
 msgstr "Запазване; прилагане след рестартиране"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "NCM е по подразбиране. Windows не поддържа ECM вградено; RNDIS променя енумерацията. При изключено Включване на избрания протокол се запазва само изборът ви. Само при следващото рестартиране се прилага веднъж, след което се връща към NCM."
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: един кабел, който работи със стар и нов Windows, macOS и Linux. По-новите Windows и Linux показват два мрежови адаптера. Ядро без RNDIS създава само NCM."
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: компютърът получава адрес от диапазона на производителя, както при Android, и Linux наименува връзката eth0 вместо usb0. Windows и macOS не се засягат."
 
 msgid "USB adapters"
 msgstr "USB адаптери"
@@ -675,9 +699,6 @@ msgstr "Опашка по подразбиране"
 
 msgid "TCP congestion control"
 msgstr "Контрол на задръстванията на TCP"
-
-msgid "Apply"
-msgstr "Прилагане"
 
 msgid "Mainly affects new TCP connections made by this device. Forwarded hotspot and USB client connections do not automatically use BBR."
 msgstr "Засяга главно новите TCP връзки, създадени от това устройство. Препращаните връзки на клиентите на точката за достъп и USB не използват автоматично BBR."
@@ -1345,6 +1366,9 @@ msgstr "в употреба"
 msgid "Uptime %s"
 msgstr "Време на работа %s"
 
+msgid "No SIM card"
+msgstr "Няма SIM карта"
+
 msgid "Radio off"
 msgstr "Радиото е изключено"
 
@@ -1398,6 +1422,12 @@ msgstr "Разрешено"
 
 msgid "Off"
 msgstr "Изкл."
+
+msgid "Roaming now"
+msgstr "В роуминг сега"
+
+msgid "Home network"
+msgstr "Домашна мрежа"
 
 msgid "LTE anchor"
 msgstr "LTE котва"
@@ -3540,6 +3570,9 @@ msgstr "Информацията за таблото е недостъпна"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "Каналите на модема са заети с други четения; сигналът на живо идва скоро"
+
 msgid "Live signal read failed"
 msgstr "Четенето на сигнала на живо е неуспешно"
 
@@ -3666,6 +3699,9 @@ msgstr "Невалиден USB мрежов режим"
 
 msgid "Invalid USB network scope"
 msgstr "Невалиден обхват на USB мрежата"
+
+msgid "Invalid USB network name"
+msgstr "Невалидно име на USB мрежата"
 
 msgid "Unknown USB setting"
 msgstr "Неизвестна USB настройка"
@@ -3976,6 +4012,9 @@ msgstr "Радиото не последва настройката си"
 
 msgid "The data roaming setting could not be saved"
 msgstr "Настройката за роуминг на данни не можа да бъде запазена"
+
+msgid "The hotspot country could not be set"
+msgstr "Държавата на точката за достъп не можа да бъде зададена"
 
 msgid "The hotspot setting is saved, but the wireless reload failed"
 msgstr "Настройката на точката за достъп е запазена, но презареждането на безжичната мрежа не успя"
@@ -4333,33 +4372,3 @@ msgstr "Този файл е по-стар от инсталираното: то
 
 msgid "The release source was not changed"
 msgstr "Източникът на изданието не беше променен"
-
-msgid "No SIM card"
-msgstr "Няма SIM карта"
-
-msgid "Roaming now"
-msgstr "В роуминг сега"
-
-msgid "Home network"
-msgstr "Домашна мрежа"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "Каналите на модема са заети с други четения; сигналът на живо идва скоро"
-
-msgid "Name on a Linux computer"
-msgstr "Име на компютър с Linux"
-
-msgid "usb0 (the default)"
-msgstr "usb0 (по подразбиране)"
-
-msgid "eth0, as with Android"
-msgstr "eth0, както при Android"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: един кабел, който работи със стар и нов Windows, macOS и Linux. По-новите Windows и Linux показват два мрежови адаптера. Ядро без RNDIS създава само NCM."
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: компютърът получава адрес от диапазона на производителя, както при Android, и Linux наименува връзката eth0 вместо usb0. Windows и macOS не се засягат."
-
-msgid "Invalid USB network name"
-msgstr "Невалидно име на USB мрежата"

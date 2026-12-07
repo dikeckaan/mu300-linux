@@ -151,6 +151,15 @@ msgstr "אישור"
 msgid "Cancel"
 msgstr "ביטול"
 
+msgid "Hotspot country"
+msgstr "מדינת הנקודה החמה"
+
+msgid "The country sets which channels and widths the hotspot may use. Its channel goes back to automatic; a country with no 5 GHz channel outside DFS moves it to 2.4 GHz. Devices on the hotspot are disconnected for a moment."
+msgstr "המדינה קובעת באילו ערוצים ורוחבי פס הנקודה החמה רשאית להשתמש. הערוץ חוזר לאוטומטי; מדינה ללא ערוץ 5 GHz מחוץ ל-DFS מעבירה אותה ל-2.4 GHz. המכשירים המחוברים מתנתקים לרגע."
+
+msgid "Apply"
+msgstr "החלה"
+
 msgid "%d s"
 msgstr "%d שנ׳"
 
@@ -649,11 +658,26 @@ msgstr "קבוע"
 msgid "Enable selected protocol"
 msgstr "הפעלת הפרוטוקול הנבחר"
 
+msgid "Name on a Linux computer"
+msgstr "השם במחשב Linux"
+
+msgid "usb0 (the default)"
+msgstr "usb0 (ברירת מחדל)"
+
+msgid "eth0, as with Android"
+msgstr "eth0, כמו ב-Android"
+
 msgid "Save; apply after reboot"
 msgstr "שמירה; החלה לאחר אתחול מחדש"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "NCM הוא ברירת המחדל. Windows אינו תומך ב-ECM באופן מובנה; RNDIS משנה את אופן הזיהוי. כאשר “הפעלת הפרוטוקול הנבחר” כבויה, רק הבחירה נשמרת. “באתחול הבא בלבד” מוחל פעם אחת ולאחר מכן חוזר ל-NCM."
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: כבל אחד שעובד עם Windows ישן וחדש, macOS ו-Linux. Windows חדש ו-Linux מציגים שני מתאמי רשת. ליבה ללא RNDIS יוצרת NCM בלבד."
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: המחשב מקבל כתובת מטווח היצרן, כפי ש-Android נותן, ו-Linux קורא לחיבור eth0 במקום usb0. אין השפעה על Windows ו-macOS."
 
 msgid "USB adapters"
 msgstr "מתאמי USB"
@@ -675,9 +699,6 @@ msgstr "תור ברירת מחדל"
 
 msgid "TCP congestion control"
 msgstr "בקרת עומס TCP"
-
-msgid "Apply"
-msgstr "החלה"
 
 msgid "Mainly affects new TCP connections made by this device. Forwarded hotspot and USB client connections do not automatically use BBR."
 msgstr "משפיע בעיקר על חיבורי TCP חדשים שהמכשיר הזה יוצר. חיבורים מועברים של לקוחות נקודה חמה ו-USB אינם משתמשים ב-BBR אוטומטית."
@@ -1345,6 +1366,9 @@ msgstr "בשימוש"
 msgid "Uptime %s"
 msgstr "זמן פעולה %s"
 
+msgid "No SIM card"
+msgstr "אין כרטיס SIM"
+
 msgid "Radio off"
 msgstr "הרדיו כבוי"
 
@@ -1398,6 +1422,12 @@ msgstr "מותר"
 
 msgid "Off"
 msgstr "כבוי"
+
+msgid "Roaming now"
+msgstr "בנדידה כעת"
+
+msgid "Home network"
+msgstr "רשת ביתית"
 
 msgid "LTE anchor"
 msgstr "עוגן LTE"
@@ -3540,6 +3570,9 @@ msgstr "קבלת נתוני לוח המצב נכשלה"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "ערוצי המודם תפוסים בקריאות אחרות; האות החי יגיע בקרוב"
+
 msgid "Live signal read failed"
 msgstr "קריאת האות החי נכשלה"
 
@@ -3666,6 +3699,9 @@ msgstr "מצב רשת USB לא חוקי"
 
 msgid "Invalid USB network scope"
 msgstr "טווח החלה לא חוקי לרשת USB"
+
+msgid "Invalid USB network name"
+msgstr "שם רשת USB לא תקין"
 
 msgid "Unknown USB setting"
 msgstr "הגדרת USB לא ידועה"
@@ -3976,6 +4012,9 @@ msgstr "הרדיו לא פעל לפי ההגדרה שלו"
 
 msgid "The data roaming setting could not be saved"
 msgstr "לא ניתן היה לשמור את הגדרת נדידת הנתונים"
+
+msgid "The hotspot country could not be set"
+msgstr "לא ניתן היה להגדיר את מדינת הנקודה החמה"
 
 msgid "The hotspot setting is saved, but the wireless reload failed"
 msgstr "הגדרת הנקודה החמה נשמרה, אך טעינה מחדש של האלחוט נכשלה"
@@ -4333,33 +4372,3 @@ msgstr "הקובץ הזה ישן יותר ממה שמותקן: נדרש לכך �
 
 msgid "The release source was not changed"
 msgstr "מקור הגרסה לא שונה"
-
-msgid "No SIM card"
-msgstr "אין כרטיס SIM"
-
-msgid "Roaming now"
-msgstr "בנדידה כעת"
-
-msgid "Home network"
-msgstr "רשת ביתית"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "ערוצי המודם תפוסים בקריאות אחרות; האות החי יגיע בקרוב"
-
-msgid "Name on a Linux computer"
-msgstr "השם במחשב Linux"
-
-msgid "usb0 (the default)"
-msgstr "usb0 (ברירת מחדל)"
-
-msgid "eth0, as with Android"
-msgstr "eth0, כמו ב-Android"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: כבל אחד שעובד עם Windows ישן וחדש, macOS ו-Linux. Windows חדש ו-Linux מציגים שני מתאמי רשת. ליבה ללא RNDIS יוצרת NCM בלבד."
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: המחשב מקבל כתובת מטווח היצרן, כפי ש-Android נותן, ו-Linux קורא לחיבור eth0 במקום usb0. אין השפעה על Windows ו-macOS."
-
-msgid "Invalid USB network name"
-msgstr "שם רשת USB לא תקין"

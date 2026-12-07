@@ -151,6 +151,15 @@ msgstr "باشه"
 msgid "Cancel"
 msgstr "لغو"
 
+msgid "Hotspot country"
+msgstr "کشور هات‌اسپات"
+
+msgid "The country sets which channels and widths the hotspot may use. Its channel goes back to automatic; a country with no 5 GHz channel outside DFS moves it to 2.4 GHz. Devices on the hotspot are disconnected for a moment."
+msgstr "کشور تعیین می‌کند هات‌اسپات از کدام کانال‌ها و پهنای باندها استفاده کند. کانال آن به حالت خودکار برمی‌گردد؛ کشوری که کانال ۵ گیگاهرتز خارج از DFS ندارد آن را به ۲٫۴ گیگاهرتز می‌برد. دستگاه‌های متصل برای لحظه‌ای قطع می‌شوند."
+
+msgid "Apply"
+msgstr "اعمال"
+
 msgid "%d s"
 msgstr "%d ث"
 
@@ -649,11 +658,26 @@ msgstr "دائمی"
 msgid "Enable selected protocol"
 msgstr "فعال‌سازی پروتکل انتخاب‌شده"
 
+msgid "Name on a Linux computer"
+msgstr "نام در رایانه Linux"
+
+msgid "usb0 (the default)"
+msgstr "usb0 (پیش‌فرض)"
+
+msgid "eth0, as with Android"
+msgstr "eth0، مانند Android"
+
 msgid "Save; apply after reboot"
 msgstr "ذخیره؛ اعمال پس از راه‌اندازی مجدد"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "NCM پیش‌فرض است. Windows به‌طور بومی از ECM پشتیبانی نمی‌کند؛ RNDIS نحوهٔ شناسایی دستگاه را تغییر می‌دهد. اگر «فعال‌سازی پروتکل انتخاب‌شده» خاموش باشد، فقط انتخاب شما ذخیره می‌شود. «فقط راه‌اندازی مجدد بعدی» یک بار اعمال می‌شود و سپس به NCM بازمی‌گردد."
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: یک کابل که با Windows قدیمی و جدید، macOS و Linux کار می‌کند. Windows جدیدتر و Linux دو آداپتور شبکه نشان می‌دهند. هسته بدون RNDIS فقط NCM می‌سازد."
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: رایانه نشانی‌ای از محدوده سازنده می‌گیرد، همان‌طور که Android می‌دهد، و Linux اتصال را به‌جای usb0، eth0 می‌نامد. Windows و macOS تأثیری نمی‌پذیرند."
 
 msgid "USB adapters"
 msgstr "آداپتورهای USB"
@@ -675,9 +699,6 @@ msgstr "صف پیش‌فرض"
 
 msgid "TCP congestion control"
 msgstr "کنترل ازدحام TCP"
-
-msgid "Apply"
-msgstr "اعمال"
 
 msgid "Mainly affects new TCP connections made by this device. Forwarded hotspot and USB client connections do not automatically use BBR."
 msgstr "عمدتاً بر اتصال‌های TCP جدیدی که این دستگاه برقرار می‌کند اثر دارد. اتصال‌های هدایت‌شده‌ی کلاینت‌های هات‌اسپات و USB به‌طور خودکار از BBR استفاده نمی‌کنند."
@@ -1345,6 +1366,9 @@ msgstr "در حال استفاده"
 msgid "Uptime %s"
 msgstr "زمان کارکرد %s"
 
+msgid "No SIM card"
+msgstr "سیم‌کارت وجود ندارد"
+
 msgid "Radio off"
 msgstr "رادیو خاموش"
 
@@ -1398,6 +1422,12 @@ msgstr "مجاز"
 
 msgid "Off"
 msgstr "خاموش"
+
+msgid "Roaming now"
+msgstr "اکنون در رومینگ"
+
+msgid "Home network"
+msgstr "شبکه خانگی"
 
 msgid "LTE anchor"
 msgstr "لنگر LTE"
@@ -3540,6 +3570,9 @@ msgstr "دریافت اطلاعات داشبورد ناموفق بود"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "کانال‌های مودم مشغول خواندن‌های دیگر هستند؛ سیگنال زنده به‌زودی می‌رسد"
+
 msgid "Live signal read failed"
 msgstr "خواندن سیگنال زنده ناموفق بود"
 
@@ -3666,6 +3699,9 @@ msgstr "حالت شبکهٔ USB نامعتبر"
 
 msgid "Invalid USB network scope"
 msgstr "دامنهٔ اعمال شبکهٔ USB نامعتبر"
+
+msgid "Invalid USB network name"
+msgstr "نام شبکه USB نامعتبر است"
 
 msgid "Unknown USB setting"
 msgstr "تنظیم USB نامشخص"
@@ -3976,6 +4012,9 @@ msgstr "رادیو از تنظیم خود پیروی نکرد"
 
 msgid "The data roaming setting could not be saved"
 msgstr "تنظیم رومینگ داده ذخیره نشد"
+
+msgid "The hotspot country could not be set"
+msgstr "تنظیم کشور هات‌اسپات ممکن نشد"
 
 msgid "The hotspot setting is saved, but the wireless reload failed"
 msgstr "تنظیم هات‌اسپات ذخیره شد، اما بارگذاری مجدد بی‌سیم ناموفق بود"
@@ -4333,33 +4372,3 @@ msgstr "این فایل از نسخهٔ نصب‌شده قدیمی‌تر است
 
 msgid "The release source was not changed"
 msgstr "منبع انتشار تغییر نکرد"
-
-msgid "No SIM card"
-msgstr "سیم‌کارت وجود ندارد"
-
-msgid "Roaming now"
-msgstr "اکنون در رومینگ"
-
-msgid "Home network"
-msgstr "شبکه خانگی"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "کانال‌های مودم مشغول خواندن‌های دیگر هستند؛ سیگنال زنده به‌زودی می‌رسد"
-
-msgid "Name on a Linux computer"
-msgstr "نام در رایانه Linux"
-
-msgid "usb0 (the default)"
-msgstr "usb0 (پیش‌فرض)"
-
-msgid "eth0, as with Android"
-msgstr "eth0، مانند Android"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: یک کابل که با Windows قدیمی و جدید، macOS و Linux کار می‌کند. Windows جدیدتر و Linux دو آداپتور شبکه نشان می‌دهند. هسته بدون RNDIS فقط NCM می‌سازد."
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: رایانه نشانی‌ای از محدوده سازنده می‌گیرد، همان‌طور که Android می‌دهد، و Linux اتصال را به‌جای usb0، eth0 می‌نامد. Windows و macOS تأثیری نمی‌پذیرند."
-
-msgid "Invalid USB network name"
-msgstr "نام شبکه USB نامعتبر است"

@@ -1151,6 +1151,12 @@
                 var ssid = input('mu-hs-ssid', { maxlength: '32', value: o.ssid || '' });
                 var psk = input('mu-hs-psk', { type: 'password', maxlength: '63', autocomplete: 'new-password', placeholder: o.password_set ? _('(unchanged)') : '' });
                 var band = select('mu-hs-band', [ [ '5', '5 GHz' ], [ '2.4', '2.4 GHz' ] ], o.band);
+                /* the regulatory country (mu300-wifi-country): names from the browser, ISO 3166 codes */
+                var names = null;
+                try { names = new Intl.DisplayNames([ cockpit.language || 'en' ], { type: 'region' }); } catch (e) { names = null; }
+                var ccName = function (c) { var n = null; try { n = names && names.of(c); } catch (e) { n = null; } return n && n !== c ? n + ' (' + c + ')' : c; };
+                var country = select('mu-hs-country', 'AD AE AF AG AI AL AM AO AR AS AT AU AW AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CK CL CM CN CO CR CU CV CW CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FO FR GA GB GD GE GF GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NG NI NL NO NP NR NZ OM PA PE PF PG PH PK PL PM PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ')
+                    .map(function (c) { return [ c, ccName(c) ]; }).sort(function (a, b) { return a[1].localeCompare(b[1]); }), o.country);
                 var chan = el('select', { id: 'mu-hs-chan' });
                 var fill = function () {
                     clear(chan);
@@ -1164,7 +1170,7 @@
                 fill();
                 var hid = check('mu-hs-hidden', _('Hidden network (the name is not broadcast)'), !!o.hidden);
                 [ field(_('Name (SSID)'), ssid), field(_('New password (empty: unchanged)'), psk), field(_('Band'), band),
-                    field(_('Channel'), chan), hid.node ].forEach(function (n) { hb.appendChild(n); });
+                    field(_('Channel'), chan), field(_('Country'), country), hid.node ].forEach(function (n) { hb.appendChild(n); });
                 var save = button(_('Save and restart the hotspot'), function () {
                     var req = {};
                     if (ssid.value !== (o.ssid || '')) {
@@ -1178,6 +1184,8 @@
                     if (band.value !== o.band) req.band = band.value;
                     if (chan.value !== String(o.channel) || req.band) req.channel = chan.value;
                     if (hid.box.checked !== !!o.hidden) req.hidden = hid.box.checked;
+                    /* a new country has its own channels: the channel goes back to automatic with it */
+                    if (country.value !== o.country) { req.country = country.value; if (req.channel && req.channel !== 'auto') delete req.channel; }
                     if (!Object.keys(req).length) { toast(_('Nothing changed.'), 'ok'); return; }
                     act(save, 'wifi.set', req, { confirm: _('Restart the hotspot? Devices on it are disconnected and must join again (with the new password, if it changed).'),
                         done: function () { psk.value = ''; setTimeout(refresh, 5000); } });

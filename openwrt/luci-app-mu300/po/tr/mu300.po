@@ -151,6 +151,15 @@ msgstr "Tamam"
 msgid "Cancel"
 msgstr "İptal"
 
+msgid "Hotspot country"
+msgstr "Hotspot ülkesi"
+
+msgid "The country sets which channels and widths the hotspot may use. Its channel goes back to automatic; a country with no 5 GHz channel outside DFS moves it to 2.4 GHz. Devices on the hotspot are disconnected for a moment."
+msgstr "Ülke, hotspot'un kullanabileceği kanalları ve genişlikleri belirler. Kanal otomatiğe döner; DFS dışında 5 GHz kanalı olmayan bir ülke onu 2.4 GHz'e taşır. Hotspot'a bağlı cihazların bağlantısı bir an kesilir."
+
+msgid "Apply"
+msgstr "Uygula"
+
 msgid "%d s"
 msgstr "%d sn"
 
@@ -649,11 +658,26 @@ msgstr "Kalıcı"
 msgid "Enable selected protocol"
 msgstr "Seçilen protokolü etkinleştir"
 
+msgid "Name on a Linux computer"
+msgstr "Linux bilgisayardaki adı"
+
+msgid "usb0 (the default)"
+msgstr "usb0 (varsayılan)"
+
+msgid "eth0, as with Android"
+msgstr "eth0, Android’deki gibi"
+
 msgid "Save; apply after reboot"
 msgstr "Kaydet; yeniden başlatınca uygula"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "NCM varsayılandır. Windows ECM’yi yerel olarak desteklemez; RNDIS aygıt tanımayı değiştirir. Seçilen protokolü etkinleştir kapalıysa yalnızca seçim kaydedilir. Yalnızca sonraki yeniden başlatma bir kez uygulanır, ardından NCM’ye dönülür."
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: eski ve yeni Windows, macOS ve Linux’ta çalışan tek kablo. Yeni Windows ve Linux iki ağ bağdaştırıcısı gösterir. RNDIS’i olmayan bir çekirdek yalnızca NCM kurar."
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: bilgisayar, Android’in verdiği gibi üreticinin aralığından bir adres alır ve Linux bağlantıyı usb0 yerine eth0 olarak adlandırır. Windows ve macOS etkilenmez."
 
 msgid "USB adapters"
 msgstr "USB bağdaştırıcıları"
@@ -675,9 +699,6 @@ msgstr "Varsayılan kuyruk"
 
 msgid "TCP congestion control"
 msgstr "TCP tıkanıklık denetimi"
-
-msgid "Apply"
-msgstr "Uygula"
 
 msgid "Mainly affects new TCP connections made by this device. Forwarded hotspot and USB client connections do not automatically use BBR."
 msgstr "Temel olarak bu cihazın yeni TCP bağlantılarını etkiler. Hotspot ve USB üzerinden yönlendirilen istemci bağlantıları otomatik olarak BBR kullanmaz."
@@ -1345,6 +1366,9 @@ msgstr "kullanımda"
 msgid "Uptime %s"
 msgstr "Çalışma süresi %s"
 
+msgid "No SIM card"
+msgstr "SIM kart yok"
+
 msgid "Radio off"
 msgstr "Radyo kapalı"
 
@@ -1398,6 +1422,12 @@ msgstr "İzin verildi"
 
 msgid "Off"
 msgstr "Kapalı"
+
+msgid "Roaming now"
+msgstr "Şu an dolaşımda"
+
+msgid "Home network"
+msgstr "Ev şebekesi"
 
 msgid "LTE anchor"
 msgstr "LTE ankraj hücresi"
@@ -3534,6 +3564,9 @@ msgstr "Gösterge paneli bilgisi alınamadı"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "Modem yeniden başlıyor (ağ kilitleri ya da SIM geçişi): şu an canlı sinyal yok"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "Modem kanalları başka okumalarla meşgul; canlı sinyal birazdan gelir"
+
 msgid "Live signal read failed"
 msgstr "Canlı sinyal okunamadı"
 
@@ -3659,6 +3692,9 @@ msgstr "Geçersiz USB ağ modu"
 
 msgid "Invalid USB network scope"
 msgstr "Geçersiz USB ağ süresi"
+
+msgid "Invalid USB network name"
+msgstr "Geçersiz USB ağ adı"
 
 msgid "Unknown USB setting"
 msgstr "Bilinmeyen USB ayarı"
@@ -3969,6 +4005,9 @@ msgstr "Radyo ayarına uymadı"
 
 msgid "The data roaming setting could not be saved"
 msgstr "Veri dolaşımı ayarı kaydedilemedi"
+
+msgid "The hotspot country could not be set"
+msgstr "Hotspot ülkesi ayarlanamadı"
 
 msgid "The hotspot setting is saved, but the wireless reload failed"
 msgstr "Erişim noktası ayarı kaydedildi ancak kablosuz yeniden yükleme başarısız oldu"
@@ -4326,33 +4365,3 @@ msgstr "Bu dosya kurulu olandan eski: bunun için onay gerekiyor"
 
 msgid "The release source was not changed"
 msgstr "Sürüm kaynağı değiştirilmedi"
-
-msgid "No SIM card"
-msgstr "SIM kart yok"
-
-msgid "Roaming now"
-msgstr "Şu an dolaşımda"
-
-msgid "Home network"
-msgstr "Ev şebekesi"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "Modem kanalları başka okumalarla meşgul; canlı sinyal birazdan gelir"
-
-msgid "Name on a Linux computer"
-msgstr "Linux bilgisayardaki adı"
-
-msgid "usb0 (the default)"
-msgstr "usb0 (varsayılan)"
-
-msgid "eth0, as with Android"
-msgstr "eth0, Android’deki gibi"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: eski ve yeni Windows, macOS ve Linux’ta çalışan tek kablo. Yeni Windows ve Linux iki ağ bağdaştırıcısı gösterir. RNDIS’i olmayan bir çekirdek yalnızca NCM kurar."
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: bilgisayar, Android’in verdiği gibi üreticinin aralığından bir adres alır ve Linux bağlantıyı usb0 yerine eth0 olarak adlandırır. Windows ve macOS etkilenmez."
-
-msgid "Invalid USB network name"
-msgstr "Geçersiz USB ağ adı"

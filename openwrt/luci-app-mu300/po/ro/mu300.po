@@ -151,6 +151,15 @@ msgstr "OK"
 msgid "Cancel"
 msgstr "Anulare"
 
+msgid "Hotspot country"
+msgstr "Țara hotspotului"
+
+msgid "The country sets which channels and widths the hotspot may use. Its channel goes back to automatic; a country with no 5 GHz channel outside DFS moves it to 2.4 GHz. Devices on the hotspot are disconnected for a moment."
+msgstr "Țara stabilește ce canale și lățimi poate folosi hotspotul. Canalul revine la automat; o țară fără canal de 5 GHz în afara DFS îl mută pe 2,4 GHz. Dispozitivele conectate se deconectează pentru o clipă."
+
+msgid "Apply"
+msgstr "Aplicare"
+
 msgid "%d s"
 msgstr "%d s"
 
@@ -649,11 +658,26 @@ msgstr "Permanent"
 msgid "Enable selected protocol"
 msgstr "Activare protocol selectat"
 
+msgid "Name on a Linux computer"
+msgstr "Nume pe un calculator Linux"
+
+msgid "usb0 (the default)"
+msgstr "usb0 (implicit)"
+
+msgid "eth0, as with Android"
+msgstr "eth0, ca la Android"
+
 msgid "Save; apply after reboot"
 msgstr "Salvare; aplicare după repornire"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "NCM este implicit. Windows nu suportă nativ ECM; RNDIS schimbă enumerarea. Cu Activare protocol selectat dezactivat, se salvează doar alegerea. Doar la următoarea repornire se aplică o singură dată, apoi revine la NCM."
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: un singur cablu care merge cu Windows vechi și nou, macOS și Linux. Windows mai nou și Linux arată două adaptoare de rețea. Un kernel fără RNDIS creează doar NCM."
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: calculatorul primește o adresă din plaja producătorului, cum o dă Android, iar Linux numește legătura eth0 în loc de usb0. Windows și macOS nu sunt afectate."
 
 msgid "USB adapters"
 msgstr "Adaptoare USB"
@@ -675,9 +699,6 @@ msgstr "Coadă implicită"
 
 msgid "TCP congestion control"
 msgstr "Controlul congestiei TCP"
-
-msgid "Apply"
-msgstr "Aplicare"
 
 msgid "Mainly affects new TCP connections made by this device. Forwarded hotspot and USB client connections do not automatically use BBR."
 msgstr "Afectează în principal conexiunile TCP noi ale acestui dispozitiv. Conexiunile redirecționate ale clienților hotspot și USB nu folosesc automat BBR."
@@ -1345,6 +1366,9 @@ msgstr "în uz"
 msgid "Uptime %s"
 msgstr "Timp de funcționare %s"
 
+msgid "No SIM card"
+msgstr "Nicio cartelă SIM"
+
 msgid "Radio off"
 msgstr "Radio oprit"
 
@@ -1398,6 +1422,12 @@ msgstr "Permis"
 
 msgid "Off"
 msgstr "Oprit"
+
+msgid "Roaming now"
+msgstr "În roaming acum"
+
+msgid "Home network"
+msgstr "Rețea de acasă"
 
 msgid "LTE anchor"
 msgstr "Ancoră LTE"
@@ -3540,6 +3570,9 @@ msgstr "Informațiile panoului au eșuat"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "Canalele modemului sunt ocupate cu alte citiri; semnalul în timp real urmează în curând"
+
 msgid "Live signal read failed"
 msgstr "Citirea semnalului live a eșuat"
 
@@ -3666,6 +3699,9 @@ msgstr "Mod rețea USB invalid"
 
 msgid "Invalid USB network scope"
 msgstr "Domeniu rețea USB invalid"
+
+msgid "Invalid USB network name"
+msgstr "Nume de rețea USB nevalid"
 
 msgid "Unknown USB setting"
 msgstr "Setare USB necunoscută"
@@ -3976,6 +4012,9 @@ msgstr "Radioul nu și-a urmat setarea"
 
 msgid "The data roaming setting could not be saved"
 msgstr "Setarea roamingului de date nu a putut fi salvată"
+
+msgid "The hotspot country could not be set"
+msgstr "Țara hotspotului nu a putut fi setată"
 
 msgid "The hotspot setting is saved, but the wireless reload failed"
 msgstr "Setarea hotspot este salvată, dar reîncărcarea wireless a eșuat"
@@ -4333,33 +4372,3 @@ msgstr "Acest fișier este mai vechi decât ce este instalat: este nevoie de con
 
 msgid "The release source was not changed"
 msgstr "Sursa versiunii nu a fost schimbată"
-
-msgid "No SIM card"
-msgstr "Nicio cartelă SIM"
-
-msgid "Roaming now"
-msgstr "În roaming acum"
-
-msgid "Home network"
-msgstr "Rețea de acasă"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "Canalele modemului sunt ocupate cu alte citiri; semnalul în timp real urmează în curând"
-
-msgid "Name on a Linux computer"
-msgstr "Nume pe un calculator Linux"
-
-msgid "usb0 (the default)"
-msgstr "usb0 (implicit)"
-
-msgid "eth0, as with Android"
-msgstr "eth0, ca la Android"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: un singur cablu care merge cu Windows vechi și nou, macOS și Linux. Windows mai nou și Linux arată două adaptoare de rețea. Un kernel fără RNDIS creează doar NCM."
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: calculatorul primește o adresă din plaja producătorului, cum o dă Android, iar Linux numește legătura eth0 în loc de usb0. Windows și macOS nu sunt afectate."
-
-msgid "Invalid USB network name"
-msgstr "Nume de rețea USB nevalid"

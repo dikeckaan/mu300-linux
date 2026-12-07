@@ -151,6 +151,15 @@ msgstr "OK"
 msgid "Cancel"
 msgstr "Болдырмау"
 
+msgid "Hotspot country"
+msgstr "Хотспот елі"
+
+msgid "The country sets which channels and widths the hotspot may use. Its channel goes back to automatic; a country with no 5 GHz channel outside DFS moves it to 2.4 GHz. Devices on the hotspot are disconnected for a moment."
+msgstr "Ел хотспот қолдана алатын арналар мен ендерді анықтайды. Арна автоматты режимге қайтады; DFS-тен тыс 5 ГГц арнасы жоқ ел оны 2,4 ГГц-ке ауыстырады. Хотспотқа қосылған құрылғылар бір сәтке ажырайды."
+
+msgid "Apply"
+msgstr "Қолдану"
+
 msgid "%d s"
 msgstr "%d с"
 
@@ -649,11 +658,26 @@ msgstr "Тұрақты"
 msgid "Enable selected protocol"
 msgstr "Таңдалған протоколды қосу"
 
+msgid "Name on a Linux computer"
+msgstr "Linux компьютеріндегі атауы"
+
+msgid "usb0 (the default)"
+msgstr "usb0 (әдепкі)"
+
+msgid "eth0, as with Android"
+msgstr "eth0, Android-тағыдай"
+
 msgid "Save; apply after reboot"
 msgstr "Сақтау; қайта жүктелгеннен кейін қолдану"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "Әдепкі бойынша NCM. Windows ECM-ді кірістірілген түрде қолдамайды; RNDIS құрылғының санақталуын өзгертеді. «Таңдалған протоколды қосу» өшірулі болса, тек таңдауыңыз сақталады. «Тек келесі қайта жүктеуге дейін» бір рет қолданылады, содан кейін NCM-ге оралады."
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: ескі және жаңа Windows, macOS және Linux-та жұмыс істейтін бір кабель. Жаңа Windows пен Linux екі желі адаптерін көрсетеді. RNDIS жоқ ядро тек NCM жасайды."
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: компьютер Android бергендей өндірушінің ауқымынан мекенжай алады, ал Linux қосылымды usb0 емес, eth0 деп атайды. Windows пен macOS-қа әсер етпейді."
 
 msgid "USB adapters"
 msgstr "USB адаптерлері"
@@ -675,9 +699,6 @@ msgstr "Әдепкі кезек"
 
 msgid "TCP congestion control"
 msgstr "TCP кептелісін басқару"
-
-msgid "Apply"
-msgstr "Қолдану"
 
 msgid "Mainly affects new TCP connections made by this device. Forwarded hotspot and USB client connections do not automatically use BBR."
 msgstr "Негізінен осы құрылғының жаңа TCP қосылымдарына әсер етеді. Хотспот пен USB клиенттерінің бағытталған қосылымдары BBR-ді автоматты түрде қолданбайды."
@@ -1345,6 +1366,9 @@ msgstr "қолданыста"
 msgid "Uptime %s"
 msgstr "Жұмыс уақыты %s"
 
+msgid "No SIM card"
+msgstr "SIM карта жоқ"
+
 msgid "Radio off"
 msgstr "Радио өшірулі"
 
@@ -1398,6 +1422,12 @@ msgstr "Рұқсат етілген"
 
 msgid "Off"
 msgstr "Өшірулі"
+
+msgid "Roaming now"
+msgstr "Қазір роумингте"
+
+msgid "Home network"
+msgstr "Үй желісі"
 
 msgid "LTE anchor"
 msgstr "LTE тірек ұяшығы"
@@ -3540,6 +3570,9 @@ msgstr "Тақта деректерін алу сәтсіз"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "Модем арналары басқа оқулармен бос емес; тікелей сигнал жақында келеді"
+
 msgid "Live signal read failed"
 msgstr "Тірі сигналды оқу сәтсіз"
 
@@ -3666,6 +3699,9 @@ msgstr "Жарамсыз USB желі режимі"
 
 msgid "Invalid USB network scope"
 msgstr "Жарамсыз USB желі ауқымы"
+
+msgid "Invalid USB network name"
+msgstr "USB желісінің атауы жарамсыз"
 
 msgid "Unknown USB setting"
 msgstr "Белгісіз USB параметрі"
@@ -3976,6 +4012,9 @@ msgstr "Радио өз баптауына сәйкестенбеді"
 
 msgid "The data roaming setting could not be saved"
 msgstr "Деректер роумингі параметрін сақтау мүмкін болмады"
+
+msgid "The hotspot country could not be set"
+msgstr "Хотспот елін орнату мүмкін болмады"
 
 msgid "The hotspot setting is saved, but the wireless reload failed"
 msgstr "Хотспот баптауы сақталды, бірақ сымсыз желіні қайта жүктеу сәтсіз болды"
@@ -4333,33 +4372,3 @@ msgstr "Бұл файл орнатылғаннан ескі: бұл растау
 
 msgid "The release source was not changed"
 msgstr "Шығарылым көзі өзгертілмеді"
-
-msgid "No SIM card"
-msgstr "SIM карта жоқ"
-
-msgid "Roaming now"
-msgstr "Қазір роумингте"
-
-msgid "Home network"
-msgstr "Үй желісі"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "Модем арналары басқа оқулармен бос емес; тікелей сигнал жақында келеді"
-
-msgid "Name on a Linux computer"
-msgstr "Linux компьютеріндегі атауы"
-
-msgid "usb0 (the default)"
-msgstr "usb0 (әдепкі)"
-
-msgid "eth0, as with Android"
-msgstr "eth0, Android-тағыдай"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: ескі және жаңа Windows, macOS және Linux-та жұмыс істейтін бір кабель. Жаңа Windows пен Linux екі желі адаптерін көрсетеді. RNDIS жоқ ядро тек NCM жасайды."
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: компьютер Android бергендей өндірушінің ауқымынан мекенжай алады, ал Linux қосылымды usb0 емес, eth0 деп атайды. Windows пен macOS-қа әсер етпейді."
-
-msgid "Invalid USB network name"
-msgstr "USB желісінің атауы жарамсыз"

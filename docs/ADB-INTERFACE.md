@@ -106,7 +106,7 @@ module installed, `vpn_extra` mu300-extra there, `wifi_client`, `sms` (`cli`, `p
 | `hello` | - | above |
 | `overview` | - | `system os device release kernel kernel_choice hostname uptime now memory storage signal data traffic battery temperatures hotspot vpn lan boot` |
 | `wifi.get` | - | `enabled client_mode ssid band channel channel_live country security hidden password_set channels clients` (the password never) |
-| `wifi.set` | `ssid` `password` `band` (`2.4`/`5`) `channel` (`auto` or one of `channels`) `hidden` (bool); at least one | `restart` |
+| `wifi.set` | `ssid` `password` `band` (`2.4`/`5`) `channel` (`auto` or one of `channels`) `hidden` (bool) `country` (two letters, ISO 3166: the regulatory country; the band's channel goes back to auto, and a country without a 5 GHz channel outside DFS moves the hotspot to 2.4 GHz); at least one | `restart` |
 | `wifi.power` | `state` `on`/`off` (kept across restarts) | - |
 | `wificlient.status`, `.scan` | - | `active`, `text` (wifi-client's own words) |
 | `wificlient.join` | `ssid`, `password` or `open: true` | `job` |

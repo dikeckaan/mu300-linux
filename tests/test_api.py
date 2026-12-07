@@ -131,7 +131,7 @@ class ApiCase(ShellTest):
                       'network': {'wan': {'.type': 'interface', 'apn': 'internet', 'pdptype': 'IP', 'password': 'apnsecret7'},
                                   'lan': {'.type': 'interface', 'ipaddr': '192.168.77.1'}},
                       'system': {'system0': {'.type': 'system', 'hostname': 'OpenWrt', 'zonename': 'UTC'}}})
-        for name in ('mu300-lan-ip', 'mu300-traffic', 'mu300-sim', 'mu300-wifi-band', 'wifi-client', 'sms', 'mu300-usb',
+        for name in ('mu300-lan-ip', 'mu300-traffic', 'mu300-sim', 'mu300-wifi-band', 'mu300-wifi-country', 'wifi-client', 'sms', 'mu300-usb',
                      'mu300-next-boot', 'mu300-os', 'mu300-update', 'mu300-extra', 'mu300-at', 'busybox'):
             self.tool(name)
         self.tool('mu300-device', 'cat "$STUBLOG/device"')
@@ -449,6 +449,21 @@ class HotspotOpenWrt(ApiCase):
             self.assertEqual(self.calls('mu300-wifi-band'), [['mu300-wifi-band', '2.4']])
             self.assertEqual(self.ucidb()['wireless']['radio0']['channel'], '11')
             self.assertEqual(self.calls('later')[-1][-2:], ['wifi', 'reload'])
+
+    def test_the_country_goes_through_mu300_wifi_country(self):
+        start = self.ucidb()
+        for shell in self.each_shell():
+            self.uci(start)
+            self.clear_calls()
+            self.ok(shell, 'wifi.set', {'country': 'de'})
+            self.assertEqual(self.calls('mu300-wifi-country'), [['mu300-wifi-country', 'DE']])
+            # the same country again changes nothing; a channel is checked against the country asked for
+            self.clear_calls()
+            self.ok(shell, 'wifi.set', {'country': 'TR', 'hidden': True})
+            self.assertEqual(self.calls('mu300-wifi-country'), [])
+            self.refused(shell, 'wifi.set', {'country': 'JP', 'channel': '149'}, 'bad-value', 'channel')
+            for bad in ('TUR', 'T', 1, '1A', 'D;'):
+                self.refused(shell, 'wifi.set', {'country': bad}, 'bad-value', 'country')
 
     def test_a_hotspot_left_on_sae_becomes_wpa2(self):
         """WPA3/SAE is disabled on this chip (FINDINGS 80): any change through the API puts a hotspot still set to

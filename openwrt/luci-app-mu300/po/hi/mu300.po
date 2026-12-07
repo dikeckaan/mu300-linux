@@ -151,6 +151,15 @@ msgstr "ठीक है"
 msgid "Cancel"
 msgstr "रद्द करें"
 
+msgid "Hotspot country"
+msgstr "हॉटस्पॉट का देश"
+
+msgid "The country sets which channels and widths the hotspot may use. Its channel goes back to automatic; a country with no 5 GHz channel outside DFS moves it to 2.4 GHz. Devices on the hotspot are disconnected for a moment."
+msgstr "देश तय करता है कि हॉटस्पॉट कौन-से चैनल और चौड़ाई इस्तेमाल कर सकता है। इसका चैनल फिर स्वचालित हो जाता है; जिस देश में DFS के बाहर कोई 5 GHz चैनल नहीं है, वह इसे 2.4 GHz पर ले जाता है। हॉटस्पॉट से जुड़े डिवाइस कुछ पल के लिए कट जाते हैं।"
+
+msgid "Apply"
+msgstr "लागू करें"
+
 msgid "%d s"
 msgstr "%d से"
 
@@ -649,11 +658,26 @@ msgstr "स्थायी"
 msgid "Enable selected protocol"
 msgstr "चयनित प्रोटोकॉल सक्षम करें"
 
+msgid "Name on a Linux computer"
+msgstr "Linux कंप्यूटर पर नाम"
+
+msgid "usb0 (the default)"
+msgstr "usb0 (डिफ़ॉल्ट)"
+
+msgid "eth0, as with Android"
+msgstr "eth0, Android की तरह"
+
 msgid "Save; apply after reboot"
 msgstr "सहेजें; रीबूट के बाद लागू करें"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "NCM डिफ़ॉल्ट है। Windows में ECM का मूल समर्थन नहीं है; RNDIS एन्यूमरेशन बदल देता है। “चयनित प्रोटोकॉल सक्षम करें” बंद होने पर केवल आपका चयन सहेजा जाता है। “केवल अगला रीबूट” एक बार लागू होता है, फिर NCM पर लौट आता है।"
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: एक केबल जो पुराने और नए Windows, macOS और Linux पर काम करती है। नए Windows और Linux दो नेटवर्क एडेप्टर दिखाते हैं। RNDIS के बिना कर्नेल केवल NCM बनाता है।"
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: कंप्यूटर को निर्माता की रेंज से पता मिलता है, जैसा Android देता है, और Linux कनेक्शन को usb0 के बजाय eth0 नाम देता है। Windows और macOS पर असर नहीं पड़ता।"
 
 msgid "USB adapters"
 msgstr "USB एडेप्टर"
@@ -675,9 +699,6 @@ msgstr "डिफ़ॉल्ट कतार"
 
 msgid "TCP congestion control"
 msgstr "TCP कंजेशन नियंत्रण"
-
-msgid "Apply"
-msgstr "लागू करें"
 
 msgid "Mainly affects new TCP connections made by this device. Forwarded hotspot and USB client connections do not automatically use BBR."
 msgstr "मुख्य रूप से इस डिवाइस के नए TCP कनेक्शन प्रभावित होते हैं। हॉटस्पॉट और USB क्लाइंट के अग्रेषित कनेक्शन अपने आप BBR का उपयोग नहीं करते।"
@@ -1345,6 +1366,9 @@ msgstr "उपयोग में"
 msgid "Uptime %s"
 msgstr "अपटाइम %s"
 
+msgid "No SIM card"
+msgstr "कोई SIM कार्ड नहीं"
+
 msgid "Radio off"
 msgstr "रेडियो बंद"
 
@@ -1398,6 +1422,12 @@ msgstr "अनुमत"
 
 msgid "Off"
 msgstr "बंद"
+
+msgid "Roaming now"
+msgstr "अभी रोमिंग में"
+
+msgid "Home network"
+msgstr "होम नेटवर्क"
 
 msgid "LTE anchor"
 msgstr "LTE एंकर"
@@ -3540,6 +3570,9 @@ msgstr "डैशबोर्ड जानकारी प्राप्त न
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "मॉडेम चैनल अन्य रीडिंग में व्यस्त हैं; लाइव सिग्नल जल्द आएगा"
+
 msgid "Live signal read failed"
 msgstr "लाइव सिग्नल पढ़ना विफल"
 
@@ -3666,6 +3699,9 @@ msgstr "अमान्य USB नेटवर्क मोड"
 
 msgid "Invalid USB network scope"
 msgstr "अमान्य USB नेटवर्क अवधि"
+
+msgid "Invalid USB network name"
+msgstr "अमान्य USB नेटवर्क नाम"
 
 msgid "Unknown USB setting"
 msgstr "अज्ञात USB सेटिंग"
@@ -3976,6 +4012,9 @@ msgstr "रेडियो ने अपनी सेटिंग का पा�
 
 msgid "The data roaming setting could not be saved"
 msgstr "डेटा रोमिंग सेटिंग सहेजी नहीं जा सकी"
+
+msgid "The hotspot country could not be set"
+msgstr "हॉटस्पॉट का देश सेट नहीं किया जा सका"
 
 msgid "The hotspot setting is saved, but the wireless reload failed"
 msgstr "हॉटस्पॉट सेटिंग सहेज ली गई, पर वायरलेस रीलोड विफल रहा"
@@ -4333,33 +4372,3 @@ msgstr "यह फ़ाइल इंस्टॉल किए गए संस�
 
 msgid "The release source was not changed"
 msgstr "रिलीज़ स्रोत नहीं बदला गया"
-
-msgid "No SIM card"
-msgstr "कोई SIM कार्ड नहीं"
-
-msgid "Roaming now"
-msgstr "अभी रोमिंग में"
-
-msgid "Home network"
-msgstr "होम नेटवर्क"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "मॉडेम चैनल अन्य रीडिंग में व्यस्त हैं; लाइव सिग्नल जल्द आएगा"
-
-msgid "Name on a Linux computer"
-msgstr "Linux कंप्यूटर पर नाम"
-
-msgid "usb0 (the default)"
-msgstr "usb0 (डिफ़ॉल्ट)"
-
-msgid "eth0, as with Android"
-msgstr "eth0, Android की तरह"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: एक केबल जो पुराने और नए Windows, macOS और Linux पर काम करती है। नए Windows और Linux दो नेटवर्क एडेप्टर दिखाते हैं। RNDIS के बिना कर्नेल केवल NCM बनाता है।"
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: कंप्यूटर को निर्माता की रेंज से पता मिलता है, जैसा Android देता है, और Linux कनेक्शन को usb0 के बजाय eth0 नाम देता है। Windows और macOS पर असर नहीं पड़ता।"
-
-msgid "Invalid USB network name"
-msgstr "अमान्य USB नेटवर्क नाम"

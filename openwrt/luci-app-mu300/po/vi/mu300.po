@@ -151,6 +151,15 @@ msgstr "OK"
 msgid "Cancel"
 msgstr "Hủy"
 
+msgid "Hotspot country"
+msgstr "Quốc gia của điểm phát"
+
+msgid "The country sets which channels and widths the hotspot may use. Its channel goes back to automatic; a country with no 5 GHz channel outside DFS moves it to 2.4 GHz. Devices on the hotspot are disconnected for a moment."
+msgstr "Quốc gia quyết định điểm phát được dùng kênh và độ rộng nào. Kênh trở về tự động; quốc gia không có kênh 5 GHz ngoài DFS sẽ chuyển nó sang 2,4 GHz. Các thiết bị trên điểm phát bị ngắt trong giây lát."
+
+msgid "Apply"
+msgstr "Áp dụng"
+
 msgid "%d s"
 msgstr "%d giây"
 
@@ -649,11 +658,26 @@ msgstr "Vĩnh viễn"
 msgid "Enable selected protocol"
 msgstr "Bật giao thức đã chọn"
 
+msgid "Name on a Linux computer"
+msgstr "Tên trên máy tính Linux"
+
+msgid "usb0 (the default)"
+msgstr "usb0 (mặc định)"
+
+msgid "eth0, as with Android"
+msgstr "eth0, như với Android"
+
 msgid "Save; apply after reboot"
 msgstr "Lưu; áp dụng sau khi khởi động lại"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "NCM là mặc định. Windows không hỗ trợ sẵn ECM; RNDIS thay đổi cách nhận diện thiết bị. Khi tắt “Bật giao thức đã chọn”, chỉ lựa chọn của bạn được lưu. “Chỉ lần khởi động lại tới” áp dụng một lần, sau đó trở về NCM."
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: một sợi cáp dùng được với Windows cũ và mới, macOS và Linux. Windows mới hơn và Linux hiển thị hai bộ điều hợp mạng. Nhân không có RNDIS chỉ tạo NCM."
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: máy tính nhận địa chỉ trong dải của nhà sản xuất, như Android cấp, và Linux đặt tên kết nối là eth0 thay vì usb0. Windows và macOS không bị ảnh hưởng."
 
 msgid "USB adapters"
 msgstr "Bộ điều hợp USB"
@@ -675,9 +699,6 @@ msgstr "Hàng đợi mặc định"
 
 msgid "TCP congestion control"
 msgstr "Kiểm soát tắc nghẽn TCP"
-
-msgid "Apply"
-msgstr "Áp dụng"
 
 msgid "Mainly affects new TCP connections made by this device. Forwarded hotspot and USB client connections do not automatically use BBR."
 msgstr "Chủ yếu ảnh hưởng đến các kết nối TCP mới do thiết bị này tạo. Kết nối được chuyển tiếp của máy khách hotspot và USB không tự động dùng BBR."
@@ -1345,6 +1366,9 @@ msgstr "đang dùng"
 msgid "Uptime %s"
 msgstr "Thời gian hoạt động %s"
 
+msgid "No SIM card"
+msgstr "Không có thẻ SIM"
+
 msgid "Radio off"
 msgstr "Radio tắt"
 
@@ -1398,6 +1422,12 @@ msgstr "Được phép"
 
 msgid "Off"
 msgstr "Tắt"
+
+msgid "Roaming now"
+msgstr "Đang chuyển vùng"
+
+msgid "Home network"
+msgstr "Mạng nhà"
 
 msgid "LTE anchor"
 msgstr "Neo LTE"
@@ -3540,6 +3570,9 @@ msgstr "Không lấy được thông tin bảng trạng thái"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "Các kênh modem đang bận với các lần đọc khác; tín hiệu trực tiếp sẽ có ngay"
+
 msgid "Live signal read failed"
 msgstr "Đọc tín hiệu trực tiếp thất bại"
 
@@ -3666,6 +3699,9 @@ msgstr "Chế độ mạng USB không hợp lệ"
 
 msgid "Invalid USB network scope"
 msgstr "Phạm vi áp dụng mạng USB không hợp lệ"
+
+msgid "Invalid USB network name"
+msgstr "Tên mạng USB không hợp lệ"
 
 msgid "Unknown USB setting"
 msgstr "Cài đặt USB không xác định"
@@ -3976,6 +4012,9 @@ msgstr "Radio không làm theo cài đặt"
 
 msgid "The data roaming setting could not be saved"
 msgstr "Không thể lưu cài đặt chuyển vùng dữ liệu"
+
+msgid "The hotspot country could not be set"
+msgstr "Không thể đặt quốc gia của điểm phát"
 
 msgid "The hotspot setting is saved, but the wireless reload failed"
 msgstr "Đã lưu cài đặt hotspot nhưng tải lại không dây thất bại"
@@ -4333,33 +4372,3 @@ msgstr "Tệp này cũ hơn bản đã cài: cần xác nhận"
 
 msgid "The release source was not changed"
 msgstr "Nguồn phát hành không được thay đổi"
-
-msgid "No SIM card"
-msgstr "Không có thẻ SIM"
-
-msgid "Roaming now"
-msgstr "Đang chuyển vùng"
-
-msgid "Home network"
-msgstr "Mạng nhà"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "Các kênh modem đang bận với các lần đọc khác; tín hiệu trực tiếp sẽ có ngay"
-
-msgid "Name on a Linux computer"
-msgstr "Tên trên máy tính Linux"
-
-msgid "usb0 (the default)"
-msgstr "usb0 (mặc định)"
-
-msgid "eth0, as with Android"
-msgstr "eth0, như với Android"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: một sợi cáp dùng được với Windows cũ và mới, macOS và Linux. Windows mới hơn và Linux hiển thị hai bộ điều hợp mạng. Nhân không có RNDIS chỉ tạo NCM."
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: máy tính nhận địa chỉ trong dải của nhà sản xuất, như Android cấp, và Linux đặt tên kết nối là eth0 thay vì usb0. Windows và macOS không bị ảnh hưởng."
-
-msgid "Invalid USB network name"
-msgstr "Tên mạng USB không hợp lệ"

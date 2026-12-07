@@ -151,6 +151,15 @@ msgstr "OK"
 msgid "Cancel"
 msgstr "Avbryt"
 
+msgid "Hotspot country"
+msgstr "Surfzonens land"
+
+msgid "The country sets which channels and widths the hotspot may use. Its channel goes back to automatic; a country with no 5 GHz channel outside DFS moves it to 2.4 GHz. Devices on the hotspot are disconnected for a moment."
+msgstr "Landet avgör vilka kanaler och bredder surfzonen får använda. Kanalen går tillbaka till automatisk; ett land utan 5 GHz-kanal utanför DFS flyttar den till 2,4 GHz. Enheter på surfzonen kopplas från en kort stund."
+
+msgid "Apply"
+msgstr "Verkställ"
+
 msgid "%d s"
 msgstr "%d s"
 
@@ -649,11 +658,26 @@ msgstr "Permanent"
 msgid "Enable selected protocol"
 msgstr "Aktivera valt protokoll"
 
+msgid "Name on a Linux computer"
+msgstr "Namn på en Linux-dator"
+
+msgid "usb0 (the default)"
+msgstr "usb0 (standard)"
+
+msgid "eth0, as with Android"
+msgstr "eth0, som med Android"
+
 msgid "Save; apply after reboot"
 msgstr "Spara; verkställ efter omstart"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "NCM är standard. Windows stöder inte ECM inbyggt; RNDIS ändrar enumereringen. Med ”Aktivera valt protokoll” av sparas bara ditt val. ”Endast nästa omstart” gäller en gång och återgår sedan till NCM."
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: en kabel som fungerar med gamla och nya Windows, macOS och Linux. Nyare Windows och Linux visar två nätverkskort. En kärna utan RNDIS skapar bara NCM."
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: datorn får en adress från tillverkarens intervall, som Android ger den, och Linux kallar länken eth0 i stället för usb0. Windows och macOS påverkas inte."
 
 msgid "USB adapters"
 msgstr "USB-adaptrar"
@@ -675,9 +699,6 @@ msgstr "Standardkö"
 
 msgid "TCP congestion control"
 msgstr "TCP-överbelastningskontroll"
-
-msgid "Apply"
-msgstr "Verkställ"
 
 msgid "Mainly affects new TCP connections made by this device. Forwarded hotspot and USB client connections do not automatically use BBR."
 msgstr "Påverkar främst nya TCP-anslutningar från den här enheten. Vidarebefordrade anslutningar från hotspot- och USB-klienter använder inte BBR automatiskt."
@@ -1345,6 +1366,9 @@ msgstr "används"
 msgid "Uptime %s"
 msgstr "Drifttid %s"
 
+msgid "No SIM card"
+msgstr "Inget SIM-kort"
+
 msgid "Radio off"
 msgstr "Radio av"
 
@@ -1398,6 +1422,12 @@ msgstr "Tillåten"
 
 msgid "Off"
 msgstr "Av"
+
+msgid "Roaming now"
+msgstr "Roaming nu"
+
+msgid "Home network"
+msgstr "Hemnätverk"
 
 msgid "LTE anchor"
 msgstr "LTE-ankare"
@@ -3540,6 +3570,9 @@ msgstr "Panelinformation misslyckades"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "Modemets kanaler är upptagna med andra avläsningar; livesignalen kommer strax"
+
 msgid "Live signal read failed"
 msgstr "Läsning av livesignal misslyckades"
 
@@ -3666,6 +3699,9 @@ msgstr "Ogiltigt USB-nätverksläge"
 
 msgid "Invalid USB network scope"
 msgstr "Ogiltigt omfång för USB-nätverk"
+
+msgid "Invalid USB network name"
+msgstr "Ogiltigt USB-nätverksnamn"
 
 msgid "Unknown USB setting"
 msgstr "Okänd USB-inställning"
@@ -3976,6 +4012,9 @@ msgstr "Radion följde inte sin inställning"
 
 msgid "The data roaming setting could not be saved"
 msgstr "Inställningen för dataroaming kunde inte sparas"
+
+msgid "The hotspot country could not be set"
+msgstr "Surfzonens land kunde inte ställas in"
 
 msgid "The hotspot setting is saved, but the wireless reload failed"
 msgstr "Hotspotinställningen är sparad, men omladdningen av trådlöst misslyckades"
@@ -4333,33 +4372,3 @@ msgstr "Den här filen är äldre än det som är installerat: det kräver bekr�
 
 msgid "The release source was not changed"
 msgstr "Utgivningskällan ändrades inte"
-
-msgid "No SIM card"
-msgstr "Inget SIM-kort"
-
-msgid "Roaming now"
-msgstr "Roaming nu"
-
-msgid "Home network"
-msgstr "Hemnätverk"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "Modemets kanaler är upptagna med andra avläsningar; livesignalen kommer strax"
-
-msgid "Name on a Linux computer"
-msgstr "Namn på en Linux-dator"
-
-msgid "usb0 (the default)"
-msgstr "usb0 (standard)"
-
-msgid "eth0, as with Android"
-msgstr "eth0, som med Android"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: en kabel som fungerar med gamla och nya Windows, macOS och Linux. Nyare Windows och Linux visar två nätverkskort. En kärna utan RNDIS skapar bara NCM."
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: datorn får en adress från tillverkarens intervall, som Android ger den, och Linux kallar länken eth0 i stället för usb0. Windows och macOS påverkas inte."
-
-msgid "Invalid USB network name"
-msgstr "Ogiltigt USB-nätverksnamn"

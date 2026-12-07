@@ -151,6 +151,15 @@ msgstr "OK"
 msgid "Cancel"
 msgstr "キャンセル"
 
+msgid "Hotspot country"
+msgstr "ホットスポットの国"
+
+msgid "The country sets which channels and widths the hotspot may use. Its channel goes back to automatic; a country with no 5 GHz channel outside DFS moves it to 2.4 GHz. Devices on the hotspot are disconnected for a moment."
+msgstr "国によって、ホットスポットが使えるチャンネルと帯域幅が決まります。チャンネルは自動に戻ります。DFS 以外の 5 GHz チャンネルがない国では 2.4 GHz に切り替わります。接続中の機器は一時的に切断されます。"
+
+msgid "Apply"
+msgstr "適用"
+
 msgid "%d s"
 msgstr "%d 秒"
 
@@ -649,11 +658,26 @@ msgstr "恒久的"
 msgid "Enable selected protocol"
 msgstr "選択したプロトコルを有効化"
 
+msgid "Name on a Linux computer"
+msgstr "Linux コンピューターでの名前"
+
+msgid "usb0 (the default)"
+msgstr "usb0（既定）"
+
+msgid "eth0, as with Android"
+msgstr "eth0（Android と同じ）"
+
 msgid "Save; apply after reboot"
 msgstr "保存し、再起動後に適用"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "既定は NCM です。Windows は ECM をネイティブにサポートしていません。RNDIS では列挙方法が変わります。「選択したプロトコルを有効化」がオフの場合は選択内容のみ保存されます。「次回の再起動のみ」は一度だけ適用され、その後 NCM に戻ります。"
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: 新旧の Windows、macOS、Linux で使える 1 本のケーブル。新しい Windows と Linux ではネットワークアダプターが 2 つ表示されます。RNDIS のないカーネルでは NCM のみになります。"
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: コンピューターは Android と同じくメーカーの範囲のアドレスを受け取り、Linux は接続を usb0 ではなく eth0 と名付けます。Windows と macOS には影響しません。"
 
 msgid "USB adapters"
 msgstr "USB アダプタ"
@@ -675,9 +699,6 @@ msgstr "デフォルトキュー"
 
 msgid "TCP congestion control"
 msgstr "TCP 輻輳制御"
-
-msgid "Apply"
-msgstr "適用"
 
 msgid "Mainly affects new TCP connections made by this device. Forwarded hotspot and USB client connections do not automatically use BBR."
 msgstr "主にこのデバイス自身が新しく張る TCP 接続に影響します。転送されるホットスポットや USB クライアントの接続が自動的に BBR になるわけではありません。"
@@ -1345,6 +1366,9 @@ msgstr "使用中"
 msgid "Uptime %s"
 msgstr "稼働時間 %s"
 
+msgid "No SIM card"
+msgstr "SIM カードなし"
+
 msgid "Radio off"
 msgstr "無線オフ"
 
@@ -1398,6 +1422,12 @@ msgstr "許可"
 
 msgid "Off"
 msgstr "オフ"
+
+msgid "Roaming now"
+msgstr "現在ローミング中"
+
+msgid "Home network"
+msgstr "ホームネットワーク"
 
 msgid "LTE anchor"
 msgstr "LTE アンカー"
@@ -3540,6 +3570,9 @@ msgstr "ダッシュボード情報の取得に失敗しました"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "モデムのチャネルが他の読み取りで使用中です。ライブ信号はまもなく表示されます"
+
 msgid "Live signal read failed"
 msgstr "ライブ信号の読み取りに失敗しました"
 
@@ -3666,6 +3699,9 @@ msgstr "無効な USB ネットワークモード"
 
 msgid "Invalid USB network scope"
 msgstr "無効な USB ネットワークの適用範囲"
+
+msgid "Invalid USB network name"
+msgstr "USB ネットワーク名が無効です"
 
 msgid "Unknown USB setting"
 msgstr "不明な USB 設定"
@@ -3976,6 +4012,9 @@ msgstr "無線が設定に従いませんでした"
 
 msgid "The data roaming setting could not be saved"
 msgstr "データローミングの設定を保存できませんでした"
+
+msgid "The hotspot country could not be set"
+msgstr "ホットスポットの国を設定できませんでした"
 
 msgid "The hotspot setting is saved, but the wireless reload failed"
 msgstr "ホットスポット設定は保存されましたが、無線の再読み込みに失敗しました"
@@ -4333,33 +4372,3 @@ msgstr "このファイルはインストール済みのものより古いです
 
 msgid "The release source was not changed"
 msgstr "リリース元は変更されませんでした"
-
-msgid "No SIM card"
-msgstr "SIM カードなし"
-
-msgid "Roaming now"
-msgstr "現在ローミング中"
-
-msgid "Home network"
-msgstr "ホームネットワーク"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "モデムのチャネルが他の読み取りで使用中です。ライブ信号はまもなく表示されます"
-
-msgid "Name on a Linux computer"
-msgstr "Linux コンピューターでの名前"
-
-msgid "usb0 (the default)"
-msgstr "usb0（既定）"
-
-msgid "eth0, as with Android"
-msgstr "eth0（Android と同じ）"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: 新旧の Windows、macOS、Linux で使える 1 本のケーブル。新しい Windows と Linux ではネットワークアダプターが 2 つ表示されます。RNDIS のないカーネルでは NCM のみになります。"
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: コンピューターは Android と同じくメーカーの範囲のアドレスを受け取り、Linux は接続を usb0 ではなく eth0 と名付けます。Windows と macOS には影響しません。"
-
-msgid "Invalid USB network name"
-msgstr "USB ネットワーク名が無効です"
