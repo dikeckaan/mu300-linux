@@ -20,7 +20,8 @@
 # tag kept answering phones after "off" (kanoqwq 1ebe6dd0, on a U30 Air). This
 # changes that one byte and nothing else there (the same block holds the tag's I2C address).
 # (MU300_SYSROOT, MU300_BIN, MU300_HOTSPOT_CONF are for tests/)
-export PATH="$PATH:/opt/mu300/bin:/usr/sbin:/sbin"
+# OpenWrt: od (the tag dump, the V50 reset line) comes from the static busybox in /opt/mu300/busybox-bin
+export PATH="$PATH:/opt/mu300/bin:/opt/mu300/busybox-bin:/usr/sbin:/sbin"
 # nap SECONDS: a fraction of a second where a sleep takes one. OpenWrt's /bin/sleep refuses "0.2": a bare "sleep 0.2" did
 # not wait at all there, and "sleep 0.02 || sleep 1" waited a whole second; the static busybox next to us takes it.
 nap() { "${MU300_BUSYBOX:-/opt/mu300/bin/busybox}" sleep "$1" 2>/dev/null || sleep "$1" 2>/dev/null || sleep 1; }
