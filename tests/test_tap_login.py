@@ -5,6 +5,7 @@ uptime on by a second each call, so a wait's deadline passes in a few calls; a f
 given and shows what it holds.
 """
 import os
+import re
 import unittest
 
 from helpers import BIN, ShellTest
@@ -571,6 +572,119 @@ class WebCode(TapBase):
             self.pending().unlink()
 
 
+def totp(key_hex, t):
+    """RFC 6238: HMAC-SHA1, 30 s steps, 6 digits (the reference the shell is checked against)"""
+    import hashlib, hmac, struct
+    mac = hmac.new(bytes.fromhex(key_hex), struct.pack('>Q', t // 30), hashlib.sha1).digest()
+    o = mac[-1] & 15
+    return '%06d' % ((struct.unpack('>I', mac[o:o + 4])[0] & 0x7fffffff) % 1000000)
+
+
+class Totp(TapBase):
+    """MODE=totp: a 2FA code of an authenticator app, no NFC (an F50 too)"""
+
+    KEY = '3132333435363738393031323334353637383930'   # RFC 6238's "12345678901234567890"
+
+    def setUp(self):
+        super().setUp()
+        (self.root / 'proc' / 'sys' / 'kernel').mkdir(parents=True)
+        (self.root / 'proc' / 'sys' / 'kernel' / 'hostname').write_text('mu300\n')
+        self.secret = self.root / 'etc' / 'mu300' / 'totp'
+        self.conf = self.root / 'etc' / 'mu300' / 'tap-login.conf'
+
+    def env_for(self, **extra):
+        # the pending login's deadline really waits (see WebCode.env_for)
+        if not (self.stubs / 'slownap').exists():
+            self.stub('slownap', 'sleep "$2"')
+        extra.setdefault('MU300_BUSYBOX', self.stubs / 'slownap')
+        return super().env_for(**extra)
+
+    def key(self):
+        self.secret.write_text(f'SECRET={self.KEY}\n')
+        (self.root / 'etc' / 'mu300' / 'totp.last').unlink(missing_ok=True)
+
+    def test_rfc_6238_and_one_use(self):
+        for shell in self.each_shell():
+            for t, want in ((59, '287082'), (1111111109, '081804'), (1111111111, '050471'), (1234567890, '005924'),
+                            (2000000000, '279037'), (20000000000, '353130')):
+                self.key()
+                self.assertEqual(totp(self.KEY, t), want)
+                self.assertEqual(self.run_tap(shell, 'totp-check', want, MU300_TAP_TIME=t).returncode, 0, t)
+                self.assertEqual(self.run_tap(shell, 'totp-check', want, MU300_TAP_TIME=t).returncode, 1, t)  # used
+            self.key()
+            # a step either side, not two
+            self.assertEqual(self.run_tap(shell, 'totp-check', totp(self.KEY, 1000), MU300_TAP_TIME=1030).returncode, 0)
+            self.key()
+            self.assertEqual(self.run_tap(shell, 'totp-check', totp(self.KEY, 1000), MU300_TAP_TIME=1090).returncode, 1)
+            self.assertEqual(self.run_tap(shell, 'totp-check', 'abc', MU300_TAP_TIME=1090).returncode, 1)
+
+    def test_new_and_show(self):
+        import re
+        for shell in self.each_shell():
+            self.secret.unlink(missing_ok=True)
+            r = self.run_tap(shell, 'totp-new')
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertRegex(r.stdout.strip(), r'^otpauth://totp/MU300:root@mu300\?secret=[A-Z2-7]{32}&issuer=MU300&algorithm=SHA1&digits=6&period=30$')
+            self.assertEqual(oct(self.secret.stat().st_mode & 0o777), '0o600')
+            self.assertEqual(self.run_tap(shell, 'totp-new').returncode, 1)            # not over an existing one
+            self.assertEqual(self.run_tap(shell, 'totp-show').stdout, r.stdout)
+            self.assertNotEqual(self.run_tap(shell, 'totp-new', '--force').stdout, r.stdout)
+            # the link carries the secret the check uses
+            self.key()
+            self.assertIn('secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&', self.run_tap(shell, 'totp-show').stdout)
+
+    def test_luci_pending_login_with_the_app_code(self):
+        sid = '0123456789abcdef0123456789abcdef'
+        for shell in self.each_shell():
+            self.conf.write_text('WEB=1\nMODE=totp\n')
+            self.key()
+            self.fresh(['active'])
+            self.stub('mu300-nfc', 'echo "$*" >> "$STUBLOG/nfc.log"; exit 1')    # no tag on this device
+            r = self.run_tap(shell, 'code-start', sid, '', 'luci / from 10.0.0.9', MU300_TAP_TIME=6000)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(self.nfc_log(), [])                                 # nothing onto a tag
+            self.assertEqual(self.run_tap(shell, 'code-check', sid, '000000', MU300_TAP_TIME=6000).returncode,
+                             0 if totp(self.KEY, 6000) == '000000' else 1)
+            r = self.run_tap(shell, 'code-check', sid, totp(self.KEY, 6000), MU300_TAP_TIME=6000)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(self.run_tap(shell, 'code-renew', sid, 'local').returncode, 2)
+            self.stub('mu300-nfc', NFC)
+            self.conf.unlink()
+
+    def test_enable_needs_a_code_of_the_app(self):
+        passwd = self.root / 'etc' / 'passwd'
+        for shell in self.each_shell():
+            (self.root / 'opt' / 'mu300' / 'bin').mkdir(parents=True, exist_ok=True)
+            ts = self.root / 'opt' / 'mu300' / 'bin' / 'mu300-tapshell'
+            ts.write_text('#!/bin/sh\n'); ts.chmod(0o755)
+            self.conf.write_text('MODE=totp\n')
+            self.secret.unlink(missing_ok=True)
+            self.assertEqual(self.run_tap(shell, 'enable', 'ssh').returncode, 4)     # no secret yet
+            self.key()
+            r = self.script(shell, TAP, 'enable', 'ssh', stdin='123456\n' if totp(self.KEY, 6000) != '123456' else '654321\n',
+                            **self.env_for(MU300_TAP_TIME=6000, MU300_TAP_LINE=''))
+            self.assertEqual(r.returncode, 1)
+            self.assertIn(':/bin/ash\n', passwd.read_text().splitlines(True)[0])
+            r = self.script(shell, TAP, 'enable', 'ssh', stdin=totp(self.KEY, 6000) + '\n',
+                            **self.env_for(MU300_TAP_TIME=6000, MU300_TAP_LINE=''))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn('/opt/mu300/bin/mu300-tapshell', passwd.read_text().splitlines()[0])
+            self.assertEqual(self.run_tap(shell, 'disable', 'ssh').returncode, 0)
+            self.conf.unlink()
+
+    def test_the_ssh_prompt(self):
+        for shell in self.each_shell():
+            self.conf.write_text('MODE=totp\n')
+            self.key()
+            self.fresh(['active'])
+            r = self.script(shell, TAP, 'code', '60', 'ssh 10.0.0.5', stdin='111111\n' + totp(self.KEY, 6000) + '\n',
+                            **self.env_for(MU300_TAP_TIME=6000, MU300_BUSYBOX=self.stubs / 'slownap'))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn('2FA code from your authenticator app', r.stderr)
+            self.assertIn('approved by the 2FA code: ssh 10.0.0.5', (self.tmp / 'syslog').read_text())
+            self.conf.unlink()
+
+
 class WebGateBuild(unittest.TestCase):
     """the dispatcher patch and where the build applies it"""
 
@@ -591,7 +705,10 @@ class WebGateBuild(unittest.TestCase):
         self.assertIn("+\tif (site == 'local' || site == 'external') {", patch)
         self.assertIn("+\t\tif (system([ '/opt/mu300/bin/mu300-tap-login', 'code-renew', sid, site ]) == 0)", patch)
         page = (TOP / 'openwrt' / 'overlay' / 'www' / 'mu300-tap.html').read_text()
-        self.assertEqual(page.split('<html', 1)[1], (TOP / 'site' / 'login' / 'index.html').read_text().split('<html', 1)[1])
+        # the site's page, with its Chinese as \\u escapes (no CJK outside the catalogs, tools/luci-i18n.py)
+        site = (TOP / 'site' / 'login' / 'index.html').read_text()
+        unescaped = re.sub(r'\\u([0-9a-f]{4})', lambda m: chr(int(m.group(1), 16)), page)
+        self.assertEqual(unescaped.split('<html', 1)[1], site.split('<html', 1)[1])
         # the login page's hint, after the theme's page
         self.assertIn('+\t\t\t\t\t\t\tmu300_tap_hint();', patch)
         build = (TOP / 'openwrt' / 'build-rootfs.sh').read_text()

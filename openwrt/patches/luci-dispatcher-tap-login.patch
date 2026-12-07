@@ -1,9 +1,11 @@
 --- a/usr/share/ucode/luci/dispatcher.uc
 +++ b/usr/share/ucode/luci/dispatcher.uc
-@@ -494,6 +494,137 @@
- 	return join('', bytes);
- }
+@@ -492,8 +492,146 @@
+ 		push(bytes, sprintf('%02x', rand() % 256));
  
+ 	return join('', bytes);
++}
++
 +/* MU300: NFC tap-to-approve (mu300-tap-login enable web, docs/design/NFC-TAP-LOGIN.md). With WEB=1 a login with the
 + * right password becomes a session - gets its token - only once a phone was held to the device within the window. */
 +function mu300_tap_conf(key) {
@@ -27,7 +29,13 @@
 +}
 +
 +function mu300_tap_code_mode() {
-+	return mu300_tap_on() && mu300_tap_conf('MODE') == 'code';
++	let m = mu300_tap_conf('MODE');
++
++	return mu300_tap_on() && (m == 'code' || m == 'totp');
++}
++
++function mu300_tap_totp() {
++	return mu300_tap_conf('MODE') == 'totp';
 +}
 +
 +/* the login page says that a tap follows the password, and once it is sent, to hold the phone to the device now (the
@@ -36,10 +44,10 @@
 +	if (!mu300_tap_on())
 +		return;
 +
-+	let code = mu300_tap_code_mode() ? 1 : 0;
++	let code = mu300_tap_code_mode() ? (mu300_tap_totp() ? 2 : 1) : 0;
 +
 +	http.write(`<script>(function(){
-+var c=${code},l=(navigator.language||'').toLowerCase(),t=l.indexOf('tr')==0?(c?['Bu cihaz şifreden sonra NFC etiketinden bir kod ister.','Sıradaki adım: kodu almak için telefonu cihaza yaklaştırın.']:['Bu cihaz şifreden sonra bir NFC dokunuşu ister.','Şimdi telefonu cihaza yaklaştırın (30 saniye içinde).']):l.indexOf('zh')==0?(c?['\\u6b64\\u8bbe\\u5907\\u5728\\u5bc6\\u7801\\u4e4b\\u540e\\u8fd8\\u9700\\u8981 NFC \\u6807\\u7b7e\\u4e0a\\u7684\\u767b\\u5f55\\u7801\\u3002','\\u4e0b\\u4e00\\u6b65\\uff1a\\u628a\\u624b\\u673a\\u9760\\u8fd1\\u8bbe\\u5907\\u4ee5\\u83b7\\u53d6\\u767b\\u5f55\\u7801\\u3002']:['\\u6b64\\u8bbe\\u5907\\u5728\\u5bc6\\u7801\\u4e4b\\u540e\\u8fd8\\u9700\\u8981\\u4e00\\u6b21 NFC \\u78b0\\u89e6\\u3002','\\u8bf7\\u73b0\\u5728\\u628a\\u624b\\u673a\\u9760\\u8fd1\\u8bbe\\u5907\\uff0830 \\u79d2\\u5185\\uff09\\u3002']):(c?['This device asks for a code from its NFC tag after the password.','Next: hold a phone to the device for the code.']:['This device asks for an NFC tap after the password.','Hold a phone to the device now (within 30 seconds).']);
++var c=${code},l=(navigator.language||'').toLowerCase();if(c==2){var t=l.indexOf('tr')==0?['Bu cihaz şifreden sonra doğrulama uygulamanızdan bir 2FA kodu ister.','Sıradaki adım: uygulamadaki 6 haneli kod.']:l.indexOf('zh')==0?['\\u6b64\\u8bbe\\u5907\\u5728\\u5bc6\\u7801\\u4e4b\\u540e\\u8fd8\\u9700\\u8981\\u9a8c\\u8bc1\\u5668\\u5e94\\u7528\\u4e2d\\u7684 2FA \\u7801\\u3002','\\u4e0b\\u4e00\\u6b65\\uff1a\\u5e94\\u7528\\u4e2d\\u7684 6 \\u4f4d\\u9a8c\\u8bc1\\u7801\\u3002']:['This device asks for a 2FA code from your authenticator app after the password.','Next: the 6-digit code of the app.'];}else var t=l.indexOf('tr')==0?(c?['Bu cihaz şifreden sonra NFC etiketinden bir kod ister.','Sıradaki adım: kodu almak için telefonu cihaza yaklaştırın.']:['Bu cihaz şifreden sonra bir NFC dokunuşu ister.','Şimdi telefonu cihaza yaklaştırın (30 saniye içinde).']):l.indexOf('zh')==0?(c?['\\u6b64\\u8bbe\\u5907\\u5728\\u5bc6\\u7801\\u4e4b\\u540e\\u8fd8\\u9700\\u8981 NFC \\u6807\\u7b7e\\u4e0a\\u7684\\u767b\\u5f55\\u7801\\u3002','\\u4e0b\\u4e00\\u6b65\\uff1a\\u628a\\u624b\\u673a\\u9760\\u8fd1\\u8bbe\\u5907\\u4ee5\\u83b7\\u53d6\\u767b\\u5f55\\u7801\\u3002']:['\\u6b64\\u8bbe\\u5907\\u5728\\u5bc6\\u7801\\u4e4b\\u540e\\u8fd8\\u9700\\u8981\\u4e00\\u6b21 NFC \\u78b0\\u89e6\\u3002','\\u8bf7\\u73b0\\u5728\\u628a\\u624b\\u673a\\u9760\\u8fd1\\u8bbe\\u5907\\uff0830 \\u79d2\\u5185\\uff09\\u3002']):(c?['This device asks for a code from its NFC tag after the password.','Next: hold a phone to the device for the code.']:['This device asks for an NFC tap after the password.','Hold a phone to the device now (within 30 seconds).']);
 +var f=document.querySelector('form');if(!f)return;
 +var n=document.createElement('p');n.id='mu300-tap-note';n.textContent=t[0];n.style.cssText='margin:12px 0;opacity:.8';f.appendChild(n);
 +f.addEventListener('submit',function(){n.textContent=t[1];n.style.cssText='margin:12px 0;padding:10px;border-radius:8px;font-weight:600;background:#2a6;color:#fff';});
@@ -108,11 +116,12 @@
 +	closelog();
 +
 +	return session_retrieve(sid);
-+}
-+
+ }
+ 
 +/* posts back to the address it came from (build_url is declared further down: ucode resolves names where they are used) */
 +function mu300_tap_code_page(sid, wrong, renewed) {
 +	let cur = renewed || mu300_tap_conf('CODE_SITE') || 'external';
++	let totp = mu300_tap_totp();
 +
 +	http.status(200, 'OK');
 +	http.header('Content-Type', 'text/html; charset=UTF-8');
@@ -121,16 +130,16 @@
 +<title>NFC code</title><style>:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}
 +main{max-width:360px;padding:24px;text-align:center}input{font:600 32px ui-monospace,monospace;letter-spacing:.15em;width:9ch;text-align:center;padding:8px;margin:12px 0}
 +button{font-size:18px;padding:10px 28px}.w{color:#c33}</style></head><body><main>
-+<h2 id="t0">NFC code</h2><p id="t1">Hold a phone to the device: it shows a 6-digit code. Type it here.</p>
++<h2 id="t0">${totp ? '2FA code' : 'NFC code'}</h2><p id="t1">${totp ? 'Open your authenticator app and type the 6-digit code it shows for this device.' : 'Hold a phone to the device: it shows a 6-digit code. Type it here.'}</p>
 +${wrong ? '<p class="w" id="t2">Not that code.</p>' : ''}${renewed ? '<p id="t4">A new code is on the tag.</p>' : ''}
 +<form method="post" action=""><input type="hidden" name="mu300_tap_sid" value="${sid}">
 +<input name="mu300_tap_code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" autofocus required><br>
 +<button type="submit" id="t3">Log in</button></form>
-+<form method="post" action="" style="margin-top:18px;font-size:14px"><input type="hidden" name="mu300_tap_sid" value="${sid}">
++${totp ? '' : `<form method="post" action="" style="margin-top:18px;font-size:14px"><input type="hidden" name="mu300_tap_sid" value="${sid}">
 +<span id="t5">Show the code on:</span><br>
 +<button type="submit" name="mu300_tap_site" value="external" id="t6"${cur != 'local' ? ' disabled' : ''}>the internet (kaandikec.com)</button>
-+<button type="submit" name="mu300_tap_site" value="local" id="t7"${cur == 'local' ? ' disabled' : ''}>this device (no internet needed)</button></form></main>
-+<script>(function(){var l=(navigator.language||'').toLowerCase(),t=l.indexOf('tr')==0?['NFC kodu','Telefonu cihaza yaklaştırın: 6 haneli bir kod gösterir. Kodu buraya yazın.','Kod bu değil.','Giriş','Etikette yeni bir kod var.','Kodu şurada göster:','internette (kaandikec.com)','bu cihazda (internet gerekmez)']:l.indexOf('zh')==0?['NFC \\u767b\\u5f55\\u7801','\\u628a\\u624b\\u673a\\u9760\\u8fd1\\u8bbe\\u5907\\uff1a\\u624b\\u673a\\u4f1a\\u663e\\u793a 6 \\u4f4d\\u767b\\u5f55\\u7801\\uff0c\\u8bf7\\u5728\\u6b64\\u8f93\\u5165\\u3002','\\u767b\\u5f55\\u7801\\u4e0d\\u6b63\\u786e\\u3002','\\u767b\\u5f55','\\u6807\\u7b7e\\u4e0a\\u6709\\u65b0\\u7684\\u767b\\u5f55\\u7801\\u3002','\\u5728\\u6b64\\u5904\\u663e\\u793a\\u767b\\u5f55\\u7801\\uff1a','\\u4e92\\u8054\\u7f51 (kaandikec.com)','\\u672c\\u8bbe\\u5907\\uff08\\u65e0\\u9700\\u4e92\\u8054\\u7f51\\uff09']:null;
++<button type="submit" name="mu300_tap_site" value="local" id="t7"${cur == 'local' ? ' disabled' : ''}>this device (no internet needed)</button></form>`}</main>
++<script>(function(){if(${totp ? 1 : 0}){var l2=(navigator.language||'').toLowerCase(),t2=l2.indexOf('tr')==0?['2FA kodu','Doğrulama uygulamanızı açın ve bu cihaz için gösterdiği 6 haneli kodu yazın.','Kod bu değil.','Giriş']:l2.indexOf('zh')==0?['2FA \\u9a8c\\u8bc1\\u7801','\\u6253\\u5f00\\u9a8c\\u8bc1\\u5668\\u5e94\\u7528\\uff0c\\u8f93\\u5165\\u5b83\\u4e3a\\u672c\\u8bbe\\u5907\\u663e\\u793a\\u7684 6 \\u4f4d\\u9a8c\\u8bc1\\u7801\\u3002','\\u9a8c\\u8bc1\\u7801\\u4e0d\\u6b63\\u786e\\u3002','\\u767b\\u5f55']:null;if(t2)['t0','t1','t2','t3'].forEach(function(id,i){var e=document.getElementById(id);if(e)e.textContent=t2[i];});return;}var l=(navigator.language||'').toLowerCase(),t=l.indexOf('tr')==0?['NFC kodu','Telefonu cihaza yaklaştırın: 6 haneli bir kod gösterir. Kodu buraya yazın.','Kod bu değil.','Giriş','Etikette yeni bir kod var.','Kodu şurada göster:','internette (kaandikec.com)','bu cihazda (internet gerekmez)']:l.indexOf('zh')==0?['NFC \\u767b\\u5f55\\u7801','\\u628a\\u624b\\u673a\\u9760\\u8fd1\\u8bbe\\u5907\\uff1a\\u624b\\u673a\\u4f1a\\u663e\\u793a 6 \\u4f4d\\u767b\\u5f55\\u7801\\uff0c\\u8bf7\\u5728\\u6b64\\u8f93\\u5165\\u3002','\\u767b\\u5f55\\u7801\\u4e0d\\u6b63\\u786e\\u3002','\\u767b\\u5f55','\\u6807\\u7b7e\\u4e0a\\u6709\\u65b0\\u7684\\u767b\\u5f55\\u7801\\u3002','\\u5728\\u6b64\\u5904\\u663e\\u793a\\u767b\\u5f55\\u7801\\uff1a','\\u4e92\\u8054\\u7f51 (kaandikec.com)','\\u672c\\u8bbe\\u5907\\uff08\\u65e0\\u9700\\u4e92\\u8054\\u7f51\\uff09']:null;
 +if(!t)return;['t0','t1','t2','t3','t4','t5','t6','t7'].forEach(function(id,i){var e=document.getElementById(id);if(e)e.textContent=t[i];});})();</script>
 +</body></html>`);
 +}
@@ -138,7 +147,7 @@
  function session_setup(user, pass, path) {
  	let timeout = uci.get('luci', 'sauth', 'sessiontime');
  	let login = ubus.call("session", "login", {
-@@ -503,6 +634,42 @@
+@@ -503,6 +641,42 @@
  	});
  
  	openlog('dispatcher.uc');
@@ -181,7 +190,7 @@
  	if (type(login?.ubus_rpc_session) == 'string') {
  		ubus.call("session", "set", {
  			ubus_rpc_session: login.ubus_rpc_session,
-@@ -936,9 +1103,19 @@
+@@ -936,9 +1110,19 @@
  					pass = http.formvalue('luci_password');
  				}
  
@@ -202,7 +211,7 @@
  				if (!session) {
  					resolved.ctx.path = [];
  
-@@ -950,14 +1127,20 @@
+@@ -950,14 +1134,20 @@
  
  					if (runtime.is_ucode_template(theme_sysauth) || runtime.is_lua_template(theme_sysauth)) {
  						try {

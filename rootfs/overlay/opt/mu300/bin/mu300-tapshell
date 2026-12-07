@@ -15,9 +15,13 @@ if [ -n "${SSH_CONNECTION:-}" ]; then
     from=${SSH_CONNECTION%% *}
     case $from in *[!0-9a-fA-F.:]*) from=? ;; esac
     mode=$(sed -n 's/^MODE=\([a-z]*\)$/\1/p' "$R/etc/mu300/tap-login.conf" 2>/dev/null | tail -n1)
-    if [ "$mode" = code ] && [ -t 0 ]; then
+    if { [ "$mode" = code ] || [ "$mode" = totp ]; } && [ -t 0 ]; then
         # an interactive login types the code the tag shows (the phone opens it); the prompt is the helper's
         "$BIN/mu300-tap-login" code "" "ssh $from" >/dev/null
+    elif [ "$mode" = totp ]; then
+        # scp, sftp and commands cannot type the app's code, and there may be no tag to tap: refused
+        echo "Refused: 2FA logins need an interactive SSH session (ssh -t)." >&2
+        exit 1
     else
         # a tap: scp, sftp and commands cannot type a code
         if [ -t 2 ] || [ -t 0 ]; then
