@@ -57,6 +57,9 @@ hw_bringup() {
 		echo "access point up under the configured rules, no restart" >>/tmp/mu300-wifi-start.log
 		return 0
 	fi
+	# A charging boot took the access point down on purpose while ap_enabled_soon waited for it (issue #510):
+	# the down/up below would start it again. mu300-atd skips a charging boot the same way.
+	[ -e /run/mu300/charging-boot ] && { echo "charging boot: access point left off" >>/tmp/mu300-wifi-start.log; return 0; }
 	# a reload does not restart a hostapd interface that went AP-DISABLED while the world regulatory domain
 	# was still active; one down/up right after the country is live does
 	wifi down >>/tmp/mu300-wifi-start.log 2>&1
