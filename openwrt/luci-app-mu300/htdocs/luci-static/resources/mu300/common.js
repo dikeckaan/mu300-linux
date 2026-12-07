@@ -626,6 +626,38 @@ function dialog(opts) {
 		(withCancel && opts.danger ? btns[0] : btns[btns.length - 1]).focus();
 	});
 }
+/* The hotspot's regulatory country: M.countryBox(current) -> Promise(the two letters chosen, or null). The names come
+ * from the browser (Intl.DisplayNames, in the page's language), the codes are ISO 3166 alpha-2. */
+var COUNTRIES = 'AD AE AF AG AI AL AM AO AR AS AT AU AW AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CK CL CM CN CO CR CU CV CW CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FO FR GA GB GD GE GF GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NG NI NL NO NP NR NZ OM PA PE PF PG PH PK PL PM PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
+function countryBox(current) {
+	var names = null;
+	try { names = new Intl.DisplayNames([document.documentElement.lang || 'en'], { type: 'region' }); } catch (e) {}
+	var label = function(c) { var n = null; try { n = names && names.of(c); } catch (e) {} return n && n !== c ? n + ' (' + c + ')' : c; };
+	var list = COUNTRIES.slice().sort(function(a, b) { return label(a).localeCompare(label(b)); });
+	return new Promise(function(resolve) {
+		var wrap = document.createElement('div');
+		wrap.className = 'mud-dlg-wrap';
+		wrap.innerHTML = '<div class="mud-dlg" role="dialog" aria-modal="true"><h4></h4><div class="mud-dlg-msg"></div>' +
+			'<select style="width:100%;margin:.6em 0"></select><div class="mud-dlg-btns">' +
+			'<button type="button" class="mud-btn" data-r="0"></button><button type="button" class="mud-btn" data-r="1"></button></div></div>';
+		wrap.querySelector('h4').textContent = _('Hotspot country');
+		wrap.querySelector('.mud-dlg-msg').textContent = _('The country sets which channels and widths the hotspot may use. Its channel goes back to automatic; a country with no 5 GHz channel outside DFS moves it to 2.4 GHz. Devices on the hotspot are disconnected for a moment.');
+		var sel = wrap.querySelector('select');
+		list.forEach(function(c) { var o = document.createElement('option'); o.value = c; o.textContent = label(c); if (c === current) o.selected = true; sel.appendChild(o); });
+		var b = wrap.querySelectorAll('.mud-btn');
+		b[0].textContent = _('Cancel'); b[1].textContent = _('Apply');
+		var done = function(r) { document.removeEventListener('keydown', onKey, true); wrap.remove(); resolve(r); };
+		var onKey = function(ev) { if (ev.key == 'Escape') { ev.preventDefault(); done(null); } };
+		wrap.addEventListener('click', function(ev) {
+			var t = ev.target.closest('button');
+			if (t) done(t.getAttribute('data-r') == '1' && sel.value !== current ? sel.value : null);
+			else if (ev.target === wrap) done(null);
+		});
+		document.addEventListener('keydown', onKey, true);
+		document.body.appendChild(wrap);
+		sel.focus();
+	});
+}
 /* A phone-notification style banner: a title (the sender) and a two-line preview, 6 s by default */
 function notify(title, message, opts) {
 	opts = opts || {};
@@ -791,6 +823,6 @@ return baseclass.extend({
 	carrierName: carrierName, qLevel: qLevel, qLevelLabel: qLevelLabel, qLabel: qLabel, qCol: qCol, qScore: qScore,
 	esc: esc, fmtBytes: fmtBytes, fmtRate: fmtRate, fmtUptime: fmtUptime, PLMN_CN: PLMN_CN,
 	injectCss: injectCss, v: v, set: set, cellIdentity: cellIdentity, servingReg: servingReg, spark: spark, neighborRows: neighborRows,
-	errText: errText, toast: toast, busy: busy, confirmBox: confirmBox, alertBox: alertBox, choiceBox: choiceBox,
+	errText: errText, toast: toast, busy: busy, confirmBox: confirmBox, alertBox: alertBox, choiceBox: choiceBox, countryBox: countryBox,
 	notify: notify, watchSms: watchSms
 });

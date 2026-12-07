@@ -11,6 +11,7 @@ wifi-client
 mu300-ttl
 mu300-tcp
 mu300-wifi-band
+mu300-wifi-country
 mu300-led
 mu300-usb
 mu300-nfc

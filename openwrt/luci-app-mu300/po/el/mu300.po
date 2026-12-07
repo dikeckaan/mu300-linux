@@ -151,6 +151,15 @@ msgstr "OK"
 msgid "Cancel"
 msgstr "Ακύρωση"
 
+msgid "Hotspot country"
+msgstr "Χώρα σημείου πρόσβασης"
+
+msgid "The country sets which channels and widths the hotspot may use. Its channel goes back to automatic; a country with no 5 GHz channel outside DFS moves it to 2.4 GHz. Devices on the hotspot are disconnected for a moment."
+msgstr "Η χώρα ορίζει ποια κανάλια και εύρη μπορεί να χρησιμοποιεί το σημείο πρόσβασης. Το κανάλι του επιστρέφει σε αυτόματο· μια χώρα χωρίς κανάλι 5 GHz εκτός DFS το μεταφέρει στα 2,4 GHz. Οι συσκευές στο σημείο πρόσβασης αποσυνδέονται για λίγο."
+
+msgid "Apply"
+msgstr "Εφαρμογή"
+
 msgid "%d s"
 msgstr "%d δευτ."
 
@@ -649,11 +658,26 @@ msgstr "Μόνιμα"
 msgid "Enable selected protocol"
 msgstr "Ενεργοποίηση επιλεγμένου πρωτοκόλλου"
 
+msgid "Name on a Linux computer"
+msgstr "Όνομα σε υπολογιστή Linux"
+
+msgid "usb0 (the default)"
+msgstr "usb0 (προεπιλογή)"
+
+msgid "eth0, as with Android"
+msgstr "eth0, όπως στο Android"
+
 msgid "Save; apply after reboot"
 msgstr "Αποθήκευση· εφαρμογή μετά την επανεκκίνηση"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "Το NCM είναι η προεπιλογή. Τα Windows δεν υποστηρίζουν εγγενώς το ECM· το RNDIS αλλάζει την απαρίθμηση. Με απενεργοποιημένη την Ενεργοποίηση επιλεγμένου πρωτοκόλλου, αποθηκεύεται μόνο η επιλογή σας. Η επιλογή Μόνο στην επόμενη επανεκκίνηση εφαρμόζεται μία φορά και μετά επιστρέφει στο NCM."
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: ένα καλώδιο που λειτουργεί με παλιά και νέα Windows, macOS και Linux. Τα νεότερα Windows και το Linux εμφανίζουν δύο προσαρμογείς δικτύου. Πυρήνας χωρίς RNDIS δημιουργεί μόνο NCM."
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: ο υπολογιστής παίρνει διεύθυνση από το εύρος του κατασκευαστή, όπως τη δίνει το Android, και το Linux ονομάζει τη σύνδεση eth0 αντί για usb0. Τα Windows και το macOS δεν επηρεάζονται."
 
 msgid "USB adapters"
 msgstr "Προσαρμογείς USB"
@@ -675,9 +699,6 @@ msgstr "Προεπιλεγμένη ουρά"
 
 msgid "TCP congestion control"
 msgstr "Έλεγχος συμφόρησης TCP"
-
-msgid "Apply"
-msgstr "Εφαρμογή"
 
 msgid "Mainly affects new TCP connections made by this device. Forwarded hotspot and USB client connections do not automatically use BBR."
 msgstr "Επηρεάζει κυρίως τις νέες συνδέσεις TCP αυτής της συσκευής. Οι προωθούμενες συνδέσεις πελατών hotspot και USB δεν χρησιμοποιούν αυτόματα BBR."
@@ -1360,6 +1381,9 @@ msgstr "σε χρήση"
 msgid "Uptime %s"
 msgstr "Χρόνος λειτουργίας %s"
 
+msgid "No SIM card"
+msgstr "Δεν υπάρχει κάρτα SIM"
+
 msgid "Radio off"
 msgstr "Ραδιόφωνο ανενεργό"
 
@@ -1413,6 +1437,12 @@ msgstr "Επιτρέπεται"
 
 msgid "Off"
 msgstr "Ανενεργό"
+
+msgid "Roaming now"
+msgstr "Περιαγωγή τώρα"
+
+msgid "Home network"
+msgstr "Οικιακό δίκτυο"
 
 msgid "LTE anchor"
 msgstr "Άγκυρα LTE"
@@ -3597,6 +3627,9 @@ msgstr "Οι πληροφορίες του πίνακα απέτυχαν"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "Τα κανάλια του μόντεμ είναι απασχολημένα με άλλες αναγνώσεις· το ζωντανό σήμα έρχεται σύντομα"
+
 msgid "Live signal read failed"
 msgstr "Η ανάγνωση ζωντανού σήματος απέτυχε"
 
@@ -3723,6 +3756,9 @@ msgstr "Μη έγκυρη λειτουργία δικτύου USB"
 
 msgid "Invalid USB network scope"
 msgstr "Μη έγκυρη εμβέλεια δικτύου USB"
+
+msgid "Invalid USB network name"
+msgstr "Μη έγκυρο όνομα δικτύου USB"
 
 msgid "Unknown USB setting"
 msgstr "Άγνωστη ρύθμιση USB"
@@ -4033,6 +4069,9 @@ msgstr "Ο πομπός δεν ακολούθησε τη ρύθμισή του"
 
 msgid "The data roaming setting could not be saved"
 msgstr "Δεν ήταν δυνατή η αποθήκευση της ρύθμισης περιαγωγής δεδομένων"
+
+msgid "The hotspot country could not be set"
+msgstr "Δεν ήταν δυνατός ο ορισμός της χώρας του σημείου πρόσβασης"
 
 msgid "The hotspot setting is saved, but the wireless reload failed"
 msgstr "Η ρύθμιση hotspot αποθηκεύτηκε, αλλά η επαναφόρτωση του ασύρματου απέτυχε"
@@ -4390,33 +4429,3 @@ msgstr "Αυτό το αρχείο είναι παλαιότερο από το �
 
 msgid "The release source was not changed"
 msgstr "Η πηγή έκδοσης δεν άλλαξε"
-
-msgid "No SIM card"
-msgstr "Δεν υπάρχει κάρτα SIM"
-
-msgid "Roaming now"
-msgstr "Περιαγωγή τώρα"
-
-msgid "Home network"
-msgstr "Οικιακό δίκτυο"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "Τα κανάλια του μόντεμ είναι απασχολημένα με άλλες αναγνώσεις· το ζωντανό σήμα έρχεται σύντομα"
-
-msgid "Name on a Linux computer"
-msgstr "Όνομα σε υπολογιστή Linux"
-
-msgid "usb0 (the default)"
-msgstr "usb0 (προεπιλογή)"
-
-msgid "eth0, as with Android"
-msgstr "eth0, όπως στο Android"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: ένα καλώδιο που λειτουργεί με παλιά και νέα Windows, macOS και Linux. Τα νεότερα Windows και το Linux εμφανίζουν δύο προσαρμογείς δικτύου. Πυρήνας χωρίς RNDIS δημιουργεί μόνο NCM."
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: ο υπολογιστής παίρνει διεύθυνση από το εύρος του κατασκευαστή, όπως τη δίνει το Android, και το Linux ονομάζει τη σύνδεση eth0 αντί για usb0. Τα Windows και το macOS δεν επηρεάζονται."
-
-msgid "Invalid USB network name"
-msgstr "Μη έγκυρο όνομα δικτύου USB"

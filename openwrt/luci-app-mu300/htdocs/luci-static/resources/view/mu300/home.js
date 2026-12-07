@@ -375,6 +375,7 @@ return view.extend({
     <button class="mud-btn" id="mud-btn-radio">${_('Cellular radio')}</button>
     <button class="mud-btn" id="mud-btn-roam">${_('Data roaming')}</button>
     <button class="mud-btn" id="mud-btn-wifi">${_('Wi-Fi hotspot')}</button>
+    <button class="mud-btn" id="mud-btn-wcountry">${_('Hotspot country')}</button>
     <button class="mud-btn warn" id="mud-btn-modem">${_('Restart modem')}</button>
     <button class="mud-btn warn" id="mud-btn-reboot">${_('Power off or restart')}</button>
     <button class="mud-btn warn" id="mud-btn-android">${_('Switch to Android')}</button>
@@ -447,6 +448,11 @@ return view.extend({
 		q('btn-wifi').onclick = function() {
 			var on = self.lastInfo && self.lastInfo.wifi && self.lastInfo.wifi.up;
 			act('wifi', on ? 'off' : 'on', null, this);
+		};
+		/* the hotspot's regulatory country (mu300-wifi-country through unisoc-modem/action) */
+		q('btn-wcountry').onclick = function() {
+			var btn = this, wf = (self.lastInfo && self.lastInfo.wifi) || {};
+			M.countryBox(wf.country || '').then(function(cc) { if (cc) act('wifi-country', cc, null, btn); });
 		};
 		q('btn-modem').onclick = function() {
 			var btn = this;

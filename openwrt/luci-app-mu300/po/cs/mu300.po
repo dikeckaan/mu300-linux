@@ -151,6 +151,15 @@ msgstr "OK"
 msgid "Cancel"
 msgstr "Zrušit"
 
+msgid "Hotspot country"
+msgstr "Země hotspotu"
+
+msgid "The country sets which channels and widths the hotspot may use. Its channel goes back to automatic; a country with no 5 GHz channel outside DFS moves it to 2.4 GHz. Devices on the hotspot are disconnected for a moment."
+msgstr "Země určuje, které kanály a šířky smí hotspot používat. Jeho kanál se vrátí na automatický; země bez kanálu 5 GHz mimo DFS jej přesune na 2,4 GHz. Zařízení na hotspotu se na chvíli odpojí."
+
+msgid "Apply"
+msgstr "Použít"
+
 msgid "%d s"
 msgstr "%d s"
 
@@ -649,11 +658,26 @@ msgstr "Trvale"
 msgid "Enable selected protocol"
 msgstr "Povolit vybraný protokol"
 
+msgid "Name on a Linux computer"
+msgstr "Název v počítači s Linuxem"
+
+msgid "usb0 (the default)"
+msgstr "usb0 (výchozí)"
+
+msgid "eth0, as with Android"
+msgstr "eth0, jako v Androidu"
+
 msgid "Save; apply after reboot"
 msgstr "Uložit; použít po restartu"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "Výchozí je NCM. Windows nativně nepodporuje ECM; RNDIS mění enumeraci. Je-li volba Povolit vybraný protokol vypnutá, uloží se pouze vaše volba. Pouze příští spuštění se použije jednou, pak se vrátí k NCM."
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: jeden kabel, který funguje se starými i novými Windows, macOS a Linuxem. Novější Windows a Linux zobrazí dva síťové adaptéry. Jádro bez RNDIS vytvoří jen NCM."
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: počítač dostane adresu z rozsahu výrobce, jako ji dává Android, a Linux pojmenuje spojení eth0 místo usb0. Windows a macOS se to netýká."
 
 msgid "USB adapters"
 msgstr "Adaptéry USB"
@@ -675,9 +699,6 @@ msgstr "Výchozí fronta"
 
 msgid "TCP congestion control"
 msgstr "Řízení zahlcení TCP"
-
-msgid "Apply"
-msgstr "Použít"
 
 msgid "Mainly affects new TCP connections made by this device. Forwarded hotspot and USB client connections do not automatically use BBR."
 msgstr "Týká se hlavně nových TCP spojení tohoto zařízení. Předávaná spojení klientů hotspotu a USB nepoužijí BBR automaticky."
@@ -1360,6 +1381,9 @@ msgstr "používá se"
 msgid "Uptime %s"
 msgstr "Doba provozu %s"
 
+msgid "No SIM card"
+msgstr "Žádná SIM karta"
+
 msgid "Radio off"
 msgstr "Rádio vypnuto"
 
@@ -1413,6 +1437,12 @@ msgstr "Povoleno"
 
 msgid "Off"
 msgstr "Vypnuto"
+
+msgid "Roaming now"
+msgstr "Nyní v roamingu"
+
+msgid "Home network"
+msgstr "Domácí síť"
 
 msgid "LTE anchor"
 msgstr "Kotva LTE"
@@ -3597,6 +3627,9 @@ msgstr "Informace přehledu selhaly"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "Kanály modemu jsou obsazeny jinými čteními; živý signál bude za chvíli"
+
 msgid "Live signal read failed"
 msgstr "Čtení živého signálu selhalo"
 
@@ -3723,6 +3756,9 @@ msgstr "Neplatný režim sítě USB"
 
 msgid "Invalid USB network scope"
 msgstr "Neplatný rozsah sítě USB"
+
+msgid "Invalid USB network name"
+msgstr "Neplatný název sítě USB"
 
 msgid "Unknown USB setting"
 msgstr "Neznámé nastavení USB"
@@ -4033,6 +4069,9 @@ msgstr "Rádio se neřídilo svým nastavením"
 
 msgid "The data roaming setting could not be saved"
 msgstr "Nastavení datového roamingu se nepodařilo uložit"
+
+msgid "The hotspot country could not be set"
+msgstr "Zemi hotspotu se nepodařilo nastavit"
 
 msgid "The hotspot setting is saved, but the wireless reload failed"
 msgstr "Nastavení hotspotu je uloženo, ale znovunačtení bezdrátové sítě selhalo"
@@ -4390,33 +4429,3 @@ msgstr "Tento soubor je starší než to, co je nainstalováno: to vyžaduje pot
 
 msgid "The release source was not changed"
 msgstr "Zdroj vydání se nezměnil"
-
-msgid "No SIM card"
-msgstr "Žádná SIM karta"
-
-msgid "Roaming now"
-msgstr "Nyní v roamingu"
-
-msgid "Home network"
-msgstr "Domácí síť"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "Kanály modemu jsou obsazeny jinými čteními; živý signál bude za chvíli"
-
-msgid "Name on a Linux computer"
-msgstr "Název v počítači s Linuxem"
-
-msgid "usb0 (the default)"
-msgstr "usb0 (výchozí)"
-
-msgid "eth0, as with Android"
-msgstr "eth0, jako v Androidu"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: jeden kabel, který funguje se starými i novými Windows, macOS a Linuxem. Novější Windows a Linux zobrazí dva síťové adaptéry. Jádro bez RNDIS vytvoří jen NCM."
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: počítač dostane adresu z rozsahu výrobce, jako ji dává Android, a Linux pojmenuje spojení eth0 místo usb0. Windows a macOS se to netýká."
-
-msgid "Invalid USB network name"
-msgstr "Neplatný název sítě USB"

@@ -486,7 +486,8 @@ ssid_ok() { text_ok "$1" 32 && [ -n "$1" ] && case $1 in ' '*|*' ') false ;; *) 
 psk_ok() { is_ascii_line "$1" && [ "${#1}" -ge 8 ] && [ "$(bytes "$1")" -le 63 ]; }
 # hotspot_check: SSID PSK BAND CHAN HIDDEN from the request, checked (empty: unchanged)
 hotspot_check() {
-    SSID= PSK= BAND= CHAN= HIDDEN=
+    SSID= PSK= BAND= CHAN= HIDDEN= COUNTRY=
+    word country '[A-Za-z]{2}' && COUNTRY=$(printf '%s' "$V" | tr a-z A-Z)
     fget ssid && { [ "$FT" = s ] && ssid_ok "$FV" || refuse bad-value ssid; SSID=$FV; }
     fget password && { [ "$FT" = s ] && psk_ok "$FV" || refuse bad-value password; PSK=$FV; }
     word band '2\.4|5' && BAND=$V
@@ -497,10 +498,10 @@ hotspot_check() {
     if [ -n "$CHAN" ] && [ "$CHAN" != auto ]; then
         case $_b in
             2.4) [ "$CHAN" -ge 1 ] && [ "$CHAN" -le 13 ] || refuse bad-value channel ;;
-            *) wifi_ap5_allowed "$(wifi_country)" "$CHAN" || refuse bad-value channel ;;
+            *) wifi_ap5_allowed "${COUNTRY:-$(wifi_country)}" "$CHAN" || refuse bad-value channel ;;
         esac
     fi
-    [ -n "$SSID$PSK$BAND$CHAN$HIDDEN" ] || refuse missing ssid
+    [ -n "$SSID$PSK$BAND$CHAN$HIDDEN$COUNTRY" ] || refuse missing ssid
 }
 m_band_now() {
     if is_openwrt; then case $(uci_q get "$(wifi_radio).band") in 2g) echo 2.4 ;; *) echo 5 ;; esac
@@ -516,10 +517,16 @@ uci_channel() {
     fi
 }
 m_wifi_set() {
-    only ssid password band channel hidden
+    only ssid password band channel hidden country
     hotspot_check
     is_openwrt || [ -f "$HOTSPOT" ] || refuse unsupported "hotspot.conf (the hotspot has not run yet)"
     checked
+    # the country first: the band's channel, width and channel list follow it (mu300-wifi-country, mu300-wifi-band);
+    # a channel asked for with it is applied after, against the new country's channels (hotspot_check)
+    if [ -n "$COUNTRY" ] && [ "$COUNTRY" != "$(wifi_country)" ]; then
+        tool 30 "$BIN/mu300-wifi-country" "$COUNTRY" </dev/null || refuse failed "$ERR"
+        [ -n "$SSID$PSK$BAND$CHAN$HIDDEN" ] || ok '"restart":true'
+    fi
     if is_openwrt; then
         _rd=$(wifi_radio); _if=$(wifi_iface)
         _enc=$(uci_q get "$_if.encryption")

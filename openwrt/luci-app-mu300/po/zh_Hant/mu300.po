@@ -151,6 +151,15 @@ msgstr "確定"
 msgid "Cancel"
 msgstr "取消"
 
+msgid "Hotspot country"
+msgstr "熱點國家/地區"
+
+msgid "The country sets which channels and widths the hotspot may use. Its channel goes back to automatic; a country with no 5 GHz channel outside DFS moves it to 2.4 GHz. Devices on the hotspot are disconnected for a moment."
+msgstr "國家/地區決定熱點可使用的頻道和頻寬。頻道將恢復為自動；在 DFS 之外沒有 5 GHz 頻道的國家/地區會將熱點切換到 2.4 GHz。熱點上的裝置會短暫中斷。"
+
+msgid "Apply"
+msgstr "套用"
+
 msgid "%d s"
 msgstr "%d 秒"
 
@@ -649,11 +658,26 @@ msgstr "永久"
 msgid "Enable selected protocol"
 msgstr "啟用所選協定"
 
+msgid "Name on a Linux computer"
+msgstr "在 Linux 電腦上的名稱"
+
+msgid "usb0 (the default)"
+msgstr "usb0（預設）"
+
+msgid "eth0, as with Android"
+msgstr "eth0，與 Android 相同"
+
 msgid "Save; apply after reboot"
 msgstr "儲存，重新開機後套用"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "預設為 NCM。Windows 未原生支援 ECM；RNDIS 會改變列舉方式。關閉「啟用所選協定」時只會儲存選擇；「僅限下次重新開機」只套用一次，之後恢復為 NCM。"
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS：一條傳輸線即可用於新舊 Windows、macOS 與 Linux。較新的 Windows 與 Linux 會顯示兩個網路介面卡。沒有 RNDIS 的核心只建立 NCM。"
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0：電腦取得廠商位址範圍內的位址（與 Android 相同），Linux 會將連線命名為 eth0 而非 usb0。Windows 與 macOS 不受影響。"
 
 msgid "USB adapters"
 msgstr "USB 網路卡"
@@ -675,9 +699,6 @@ msgstr "預設佇列"
 
 msgid "TCP congestion control"
 msgstr "TCP 壅塞控制"
-
-msgid "Apply"
-msgstr "套用"
 
 msgid "Mainly affects new TCP connections made by this device. Forwarded hotspot and USB client connections do not automatically use BBR."
 msgstr "主要影響裝置自身新建的 TCP 連線；不會將熱點或 USB 轉發的用戶端連線統一改為 BBR。"
@@ -1360,6 +1381,9 @@ msgstr "使用中"
 msgid "Uptime %s"
 msgstr "已運作 %s"
 
+msgid "No SIM card"
+msgstr "未插卡"
+
 msgid "Radio off"
 msgstr "射頻已關閉"
 
@@ -1413,6 +1437,12 @@ msgstr "允許"
 
 msgid "Off"
 msgstr "關"
+
+msgid "Roaming now"
+msgstr "目前漫遊"
+
+msgid "Home network"
+msgstr "本地網路"
 
 msgid "LTE anchor"
 msgstr "LTE 錨點"
@@ -3591,6 +3621,9 @@ msgstr "取得儀表板資訊失敗"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "數據機正在重新啟動（網路鎖定或 SIM 切換）：暫時沒有即時訊號"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "模組通道正被其他讀取佔用，即時訊號稍後更新"
+
 msgid "Live signal read failed"
 msgstr "讀取即時訊號失敗"
 
@@ -3716,6 +3749,9 @@ msgstr "USB 網路模式無效"
 
 msgid "Invalid USB network scope"
 msgstr "USB 網路生效範圍無效"
+
+msgid "Invalid USB network name"
+msgstr "無效的 USB 網路名稱"
 
 msgid "Unknown USB setting"
 msgstr "未知的 USB 設定"
@@ -4026,6 +4062,9 @@ msgstr "射頻未按設定生效"
 
 msgid "The data roaming setting could not be saved"
 msgstr "無法儲存數據漫遊設定"
+
+msgid "The hotspot country could not be set"
+msgstr "無法設定熱點國家/地區"
 
 msgid "The hotspot setting is saved, but the wireless reload failed"
 msgstr "熱點設定已儲存，但套用失敗，請重試"
@@ -4383,33 +4422,3 @@ msgstr "此檔案比已安裝的版本舊：需要確認"
 
 msgid "The release source was not changed"
 msgstr "發行來源未變更"
-
-msgid "No SIM card"
-msgstr "未插卡"
-
-msgid "Roaming now"
-msgstr "目前漫遊"
-
-msgid "Home network"
-msgstr "本地網路"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "模組通道正被其他讀取佔用，即時訊號稍後更新"
-
-msgid "Name on a Linux computer"
-msgstr "在 Linux 電腦上的名稱"
-
-msgid "usb0 (the default)"
-msgstr "usb0（預設）"
-
-msgid "eth0, as with Android"
-msgstr "eth0，與 Android 相同"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS：一條傳輸線即可用於新舊 Windows、macOS 與 Linux。較新的 Windows 與 Linux 會顯示兩個網路介面卡。沒有 RNDIS 的核心只建立 NCM。"
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0：電腦取得廠商位址範圍內的位址（與 Android 相同），Linux 會將連線命名為 eth0 而非 usb0。Windows 與 macOS 不受影響。"
-
-msgid "Invalid USB network name"
-msgstr "無效的 USB 網路名稱"
