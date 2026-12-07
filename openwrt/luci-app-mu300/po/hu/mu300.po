@@ -649,11 +649,26 @@ msgstr "Végleges"
 msgid "Enable selected protocol"
 msgstr "Kiválasztott protokoll engedélyezése"
 
+msgid "Name on a Linux computer"
+msgstr "Név Linuxos számítógépen"
+
+msgid "usb0 (the default)"
+msgstr "usb0 (alapértelmezett)"
+
+msgid "eth0, as with Android"
+msgstr "eth0, mint Androidon"
+
 msgid "Save; apply after reboot"
 msgstr "Mentés; alkalmazás újraindítás után"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "Az NCM az alapértelmezett. A Windows nem támogatja natívan az ECM-et; az RNDIS megváltoztatja az enumerálást. Ha a Kiválasztott protokoll engedélyezése ki van kapcsolva, csak a választás kerül mentésre. A Csak a következő újraindításkor egyszer érvényesül, majd visszaáll NCM-re."
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: egy kábel, amely régi és új Windowszal, macOS-szel és Linuxszal is működik. Az újabb Windows és a Linux két hálózati adaptert mutat. RNDIS nélküli kernel csak NCM-et hoz létre."
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: a számítógép a gyártó tartományából kap címet, ahogy az Android adja, és a Linux a kapcsolatot usb0 helyett eth0-nak nevezi. A Windowst és a macOS-t ez nem érinti."
 
 msgid "USB adapters"
 msgstr "USB-adapterek"
@@ -1345,6 +1360,9 @@ msgstr "használatban"
 msgid "Uptime %s"
 msgstr "Üzemidő: %s"
 
+msgid "No SIM card"
+msgstr "Nincs SIM-kártya"
+
 msgid "Radio off"
 msgstr "Rádió kikapcsolva"
 
@@ -1398,6 +1416,12 @@ msgstr "Engedélyezve"
 
 msgid "Off"
 msgstr "Ki"
+
+msgid "Roaming now"
+msgstr "Most roamingban"
+
+msgid "Home network"
+msgstr "Otthoni hálózat"
 
 msgid "LTE anchor"
 msgstr "LTE-horgony"
@@ -1788,6 +1812,30 @@ msgstr "Ez eltávolítja egy már nem telepített csomag DNS-továbbítását. H
 
 msgid "Repair DNS"
 msgstr "DNS javítása"
+
+msgid "Unsigned packages"
+msgstr "Aláíratlan csomagok"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "Az OpenWrt csak olyan csomagokat telepít, amelyeket az eszköz által megbízhatónak tartott kulcs írt alá. Az aláíratlan csomagok engedélyezésével a Rendszer > Szoftver telepíthet feltöltött csomagfájlt vagy aláírás nélküli forrásból származó csomagot; csak megbízható forrásból származó csomagokhoz tedd ezt."
+
+msgid "Unsigned packages are allowed"
+msgstr "Aláíratlan csomagok engedélyezve"
+
+msgid "Only signed packages (default)"
+msgstr "Csak aláírt csomagok (alapértelmezett)"
+
+msgid "Allow signed packages only"
+msgstr "Csak aláírt csomagok engedélyezése"
+
+msgid "Allow unsigned packages"
+msgstr "Aláíratlan csomagok engedélyezése"
+
+msgid "Allow unsigned packages?"
+msgstr "Engedélyezed az aláíratlan csomagokat?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Az érvényes aláírás nélküli csomag bármit tartalmazhat, és rootként fut. Csak egy megbízható csomag telepítésének idejére engedélyezd, utána kapcsold ki."
 
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Az eszközre telepített csomagok nem részei a kiadás képfájljának. A frissítés feljegyzi őket, és az új rendszer az első indításkor újratelepíti őket, amint van internet. Amíg egy csomag vissza nem tér, a beállításai félre vannak téve."
@@ -3540,6 +3588,9 @@ msgstr "Az irányítópult adatai nem érhetők el"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "A modem csatornái más lekérdezésekkel foglaltak; az élő jel hamarosan érkezik"
+
 msgid "Live signal read failed"
 msgstr "Az élő jel olvasása sikertelen"
 
@@ -3666,6 +3717,9 @@ msgstr "Érvénytelen USB-hálózati mód"
 
 msgid "Invalid USB network scope"
 msgstr "Érvénytelen USB-hálózati hatókör"
+
+msgid "Invalid USB network name"
+msgstr "Érvénytelen USB-hálózatnév"
 
 msgid "Unknown USB setting"
 msgstr "Ismeretlen USB-beállítás"
@@ -4333,33 +4387,3 @@ msgstr "Ez a fájl régebbi a telepítettnél: ehhez megerősítés szükséges"
 
 msgid "The release source was not changed"
 msgstr "A kiadás forrása nem változott"
-
-msgid "No SIM card"
-msgstr "Nincs SIM-kártya"
-
-msgid "Roaming now"
-msgstr "Most roamingban"
-
-msgid "Home network"
-msgstr "Otthoni hálózat"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "A modem csatornái más lekérdezésekkel foglaltak; az élő jel hamarosan érkezik"
-
-msgid "Name on a Linux computer"
-msgstr "Név Linuxos számítógépen"
-
-msgid "usb0 (the default)"
-msgstr "usb0 (alapértelmezett)"
-
-msgid "eth0, as with Android"
-msgstr "eth0, mint Androidon"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: egy kábel, amely régi és új Windowszal, macOS-szel és Linuxszal is működik. Az újabb Windows és a Linux két hálózati adaptert mutat. RNDIS nélküli kernel csak NCM-et hoz létre."
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: a számítógép a gyártó tartományából kap címet, ahogy az Android adja, és a Linux a kapcsolatot usb0 helyett eth0-nak nevezi. A Windowst és a macOS-t ez nem érinti."
-
-msgid "Invalid USB network name"
-msgstr "Érvénytelen USB-hálózatnév"

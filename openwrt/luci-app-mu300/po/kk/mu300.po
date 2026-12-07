@@ -649,11 +649,26 @@ msgstr "Тұрақты"
 msgid "Enable selected protocol"
 msgstr "Таңдалған протоколды қосу"
 
+msgid "Name on a Linux computer"
+msgstr "Linux компьютеріндегі атауы"
+
+msgid "usb0 (the default)"
+msgstr "usb0 (әдепкі)"
+
+msgid "eth0, as with Android"
+msgstr "eth0, Android-тағыдай"
+
 msgid "Save; apply after reboot"
 msgstr "Сақтау; қайта жүктелгеннен кейін қолдану"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "Әдепкі бойынша NCM. Windows ECM-ді кірістірілген түрде қолдамайды; RNDIS құрылғының санақталуын өзгертеді. «Таңдалған протоколды қосу» өшірулі болса, тек таңдауыңыз сақталады. «Тек келесі қайта жүктеуге дейін» бір рет қолданылады, содан кейін NCM-ге оралады."
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: ескі және жаңа Windows, macOS және Linux-та жұмыс істейтін бір кабель. Жаңа Windows пен Linux екі желі адаптерін көрсетеді. RNDIS жоқ ядро тек NCM жасайды."
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: компьютер Android бергендей өндірушінің ауқымынан мекенжай алады, ал Linux қосылымды usb0 емес, eth0 деп атайды. Windows пен macOS-қа әсер етпейді."
 
 msgid "USB adapters"
 msgstr "USB адаптерлері"
@@ -1345,6 +1360,9 @@ msgstr "қолданыста"
 msgid "Uptime %s"
 msgstr "Жұмыс уақыты %s"
 
+msgid "No SIM card"
+msgstr "SIM карта жоқ"
+
 msgid "Radio off"
 msgstr "Радио өшірулі"
 
@@ -1398,6 +1416,12 @@ msgstr "Рұқсат етілген"
 
 msgid "Off"
 msgstr "Өшірулі"
+
+msgid "Roaming now"
+msgstr "Қазір роумингте"
+
+msgid "Home network"
+msgstr "Үй желісі"
 
 msgid "LTE anchor"
 msgstr "LTE тірек ұяшығы"
@@ -1788,6 +1812,30 @@ msgstr "Бұл енді орнатылмаған пакеттің DNS бағыт
 
 msgid "Repair DNS"
 msgstr "DNS қалпына келтіру"
+
+msgid "Unsigned packages"
+msgstr "Қолтаңбасыз пакеттер"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt тек құрылғы сенетін кілтпен қол қойылған пакеттерді орнатады. Қолтаңбасыз пакеттерге рұқсат берсеңіз, Жүйе > Бағдарламалар жүктелген пакет файлын немесе қолтаңбасыз көзден пакетті орната алады; мұны тек сенімді көздің пакеттері үшін жасаңыз."
+
+msgid "Unsigned packages are allowed"
+msgstr "Қолтаңбасыз пакеттерге рұқсат етілген"
+
+msgid "Only signed packages (default)"
+msgstr "Тек қол қойылған пакеттер (әдепкі)"
+
+msgid "Allow signed packages only"
+msgstr "Тек қол қойылған пакеттерге рұқсат ету"
+
+msgid "Allow unsigned packages"
+msgstr "Қолтаңбасыз пакеттерге рұқсат ету"
+
+msgid "Allow unsigned packages?"
+msgstr "Қолтаңбасыз пакеттерге рұқсат етілсін бе?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Жарамды қолтаңбасы жоқ пакетте кез келген нәрсе болуы мүмкін және ол root ретінде жұмыс істейді. Оған тек сенімді пакетті орнату кезінде рұқсат етіп, кейін қайта өшіріңіз."
 
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Құрылғыға орнатылған пакеттер шығарылым бейнесіне кірмейді. Жаңарту оларды жазып алады, ал жаңа жүйе алғашқы іске қосылғанда интернет пайда болысымен оларды қайта орнатады. Пакет қайтып келгенше оның баптаулары бөлек сақталады."
@@ -3540,6 +3588,9 @@ msgstr "Тақта деректерін алу сәтсіз"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "Модем арналары басқа оқулармен бос емес; тікелей сигнал жақында келеді"
+
 msgid "Live signal read failed"
 msgstr "Тірі сигналды оқу сәтсіз"
 
@@ -3666,6 +3717,9 @@ msgstr "Жарамсыз USB желі режимі"
 
 msgid "Invalid USB network scope"
 msgstr "Жарамсыз USB желі ауқымы"
+
+msgid "Invalid USB network name"
+msgstr "USB желісінің атауы жарамсыз"
 
 msgid "Unknown USB setting"
 msgstr "Белгісіз USB параметрі"
@@ -4333,33 +4387,3 @@ msgstr "Бұл файл орнатылғаннан ескі: бұл растау
 
 msgid "The release source was not changed"
 msgstr "Шығарылым көзі өзгертілмеді"
-
-msgid "No SIM card"
-msgstr "SIM карта жоқ"
-
-msgid "Roaming now"
-msgstr "Қазір роумингте"
-
-msgid "Home network"
-msgstr "Үй желісі"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "Модем арналары басқа оқулармен бос емес; тікелей сигнал жақында келеді"
-
-msgid "Name on a Linux computer"
-msgstr "Linux компьютеріндегі атауы"
-
-msgid "usb0 (the default)"
-msgstr "usb0 (әдепкі)"
-
-msgid "eth0, as with Android"
-msgstr "eth0, Android-тағыдай"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: ескі және жаңа Windows, macOS және Linux-та жұмыс істейтін бір кабель. Жаңа Windows пен Linux екі желі адаптерін көрсетеді. RNDIS жоқ ядро тек NCM жасайды."
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: компьютер Android бергендей өндірушінің ауқымынан мекенжай алады, ал Linux қосылымды usb0 емес, eth0 деп атайды. Windows пен macOS-қа әсер етпейді."
-
-msgid "Invalid USB network name"
-msgstr "USB желісінің атауы жарамсыз"

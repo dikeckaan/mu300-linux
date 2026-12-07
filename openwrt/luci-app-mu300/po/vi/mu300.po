@@ -649,11 +649,26 @@ msgstr "Vĩnh viễn"
 msgid "Enable selected protocol"
 msgstr "Bật giao thức đã chọn"
 
+msgid "Name on a Linux computer"
+msgstr "Tên trên máy tính Linux"
+
+msgid "usb0 (the default)"
+msgstr "usb0 (mặc định)"
+
+msgid "eth0, as with Android"
+msgstr "eth0, như với Android"
+
 msgid "Save; apply after reboot"
 msgstr "Lưu; áp dụng sau khi khởi động lại"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "NCM là mặc định. Windows không hỗ trợ sẵn ECM; RNDIS thay đổi cách nhận diện thiết bị. Khi tắt “Bật giao thức đã chọn”, chỉ lựa chọn của bạn được lưu. “Chỉ lần khởi động lại tới” áp dụng một lần, sau đó trở về NCM."
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: một sợi cáp dùng được với Windows cũ và mới, macOS và Linux. Windows mới hơn và Linux hiển thị hai bộ điều hợp mạng. Nhân không có RNDIS chỉ tạo NCM."
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: máy tính nhận địa chỉ trong dải của nhà sản xuất, như Android cấp, và Linux đặt tên kết nối là eth0 thay vì usb0. Windows và macOS không bị ảnh hưởng."
 
 msgid "USB adapters"
 msgstr "Bộ điều hợp USB"
@@ -1345,6 +1360,9 @@ msgstr "đang dùng"
 msgid "Uptime %s"
 msgstr "Thời gian hoạt động %s"
 
+msgid "No SIM card"
+msgstr "Không có thẻ SIM"
+
 msgid "Radio off"
 msgstr "Radio tắt"
 
@@ -1398,6 +1416,12 @@ msgstr "Được phép"
 
 msgid "Off"
 msgstr "Tắt"
+
+msgid "Roaming now"
+msgstr "Đang chuyển vùng"
+
+msgid "Home network"
+msgstr "Mạng nhà"
 
 msgid "LTE anchor"
 msgstr "Neo LTE"
@@ -1788,6 +1812,30 @@ msgstr "Thao tác này xóa chuyển tiếp DNS của một gói không còn đ�
 
 msgid "Repair DNS"
 msgstr "Sửa DNS"
+
+msgid "Unsigned packages"
+msgstr "Gói chưa ký"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt chỉ cài các gói được ký bằng khóa mà thiết bị tin cậy. Cho phép gói chưa ký sẽ để Hệ thống > Phần mềm cài một tệp gói bạn tải lên hoặc gói từ nguồn không có chữ ký; chỉ làm vậy với gói từ nguồn bạn tin cậy."
+
+msgid "Unsigned packages are allowed"
+msgstr "Đang cho phép gói chưa ký"
+
+msgid "Only signed packages (default)"
+msgstr "Chỉ gói đã ký (mặc định)"
+
+msgid "Allow signed packages only"
+msgstr "Chỉ cho phép gói đã ký"
+
+msgid "Allow unsigned packages"
+msgstr "Cho phép gói chưa ký"
+
+msgid "Allow unsigned packages?"
+msgstr "Cho phép gói chưa ký?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Một gói không có chữ ký hợp lệ có thể chứa bất cứ thứ gì và chạy với quyền root. Chỉ cho phép trong lúc cài một gói bạn tin cậy, rồi tắt lại sau đó."
 
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Các gói được cài trên thiết bị không thuộc ảnh phát hành. Bản cập nhật ghi lại chúng, và hệ thống mới cài lại chúng ở lần khởi động đầu tiên, ngay khi có mạng. Cho đến khi gói trở lại, cài đặt của nó được để riêng."
@@ -3540,6 +3588,9 @@ msgstr "Không lấy được thông tin bảng trạng thái"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "Các kênh modem đang bận với các lần đọc khác; tín hiệu trực tiếp sẽ có ngay"
+
 msgid "Live signal read failed"
 msgstr "Đọc tín hiệu trực tiếp thất bại"
 
@@ -3666,6 +3717,9 @@ msgstr "Chế độ mạng USB không hợp lệ"
 
 msgid "Invalid USB network scope"
 msgstr "Phạm vi áp dụng mạng USB không hợp lệ"
+
+msgid "Invalid USB network name"
+msgstr "Tên mạng USB không hợp lệ"
 
 msgid "Unknown USB setting"
 msgstr "Cài đặt USB không xác định"
@@ -4333,33 +4387,3 @@ msgstr "Tệp này cũ hơn bản đã cài: cần xác nhận"
 
 msgid "The release source was not changed"
 msgstr "Nguồn phát hành không được thay đổi"
-
-msgid "No SIM card"
-msgstr "Không có thẻ SIM"
-
-msgid "Roaming now"
-msgstr "Đang chuyển vùng"
-
-msgid "Home network"
-msgstr "Mạng nhà"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "Các kênh modem đang bận với các lần đọc khác; tín hiệu trực tiếp sẽ có ngay"
-
-msgid "Name on a Linux computer"
-msgstr "Tên trên máy tính Linux"
-
-msgid "usb0 (the default)"
-msgstr "usb0 (mặc định)"
-
-msgid "eth0, as with Android"
-msgstr "eth0, như với Android"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: một sợi cáp dùng được với Windows cũ và mới, macOS và Linux. Windows mới hơn và Linux hiển thị hai bộ điều hợp mạng. Nhân không có RNDIS chỉ tạo NCM."
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: máy tính nhận địa chỉ trong dải của nhà sản xuất, như Android cấp, và Linux đặt tên kết nối là eth0 thay vì usb0. Windows và macOS không bị ảnh hưởng."
-
-msgid "Invalid USB network name"
-msgstr "Tên mạng USB không hợp lệ"

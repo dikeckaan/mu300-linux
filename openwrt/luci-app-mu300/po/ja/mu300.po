@@ -649,11 +649,26 @@ msgstr "恒久的"
 msgid "Enable selected protocol"
 msgstr "選択したプロトコルを有効化"
 
+msgid "Name on a Linux computer"
+msgstr "Linux コンピューターでの名前"
+
+msgid "usb0 (the default)"
+msgstr "usb0（既定）"
+
+msgid "eth0, as with Android"
+msgstr "eth0（Android と同じ）"
+
 msgid "Save; apply after reboot"
 msgstr "保存し、再起動後に適用"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "既定は NCM です。Windows は ECM をネイティブにサポートしていません。RNDIS では列挙方法が変わります。「選択したプロトコルを有効化」がオフの場合は選択内容のみ保存されます。「次回の再起動のみ」は一度だけ適用され、その後 NCM に戻ります。"
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: 新旧の Windows、macOS、Linux で使える 1 本のケーブル。新しい Windows と Linux ではネットワークアダプターが 2 つ表示されます。RNDIS のないカーネルでは NCM のみになります。"
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: コンピューターは Android と同じくメーカーの範囲のアドレスを受け取り、Linux は接続を usb0 ではなく eth0 と名付けます。Windows と macOS には影響しません。"
 
 msgid "USB adapters"
 msgstr "USB アダプタ"
@@ -1345,6 +1360,9 @@ msgstr "使用中"
 msgid "Uptime %s"
 msgstr "稼働時間 %s"
 
+msgid "No SIM card"
+msgstr "SIM カードなし"
+
 msgid "Radio off"
 msgstr "無線オフ"
 
@@ -1398,6 +1416,12 @@ msgstr "許可"
 
 msgid "Off"
 msgstr "オフ"
+
+msgid "Roaming now"
+msgstr "現在ローミング中"
+
+msgid "Home network"
+msgstr "ホームネットワーク"
 
 msgid "LTE anchor"
 msgstr "LTE アンカー"
@@ -1788,6 +1812,30 @@ msgstr "インストールされなくなったパッケージの DNS 転送先�
 
 msgid "Repair DNS"
 msgstr "DNS を修復"
+
+msgid "Unsigned packages"
+msgstr "署名のないパッケージ"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt はデバイスが信頼する鍵で署名されたパッケージのみをインストールします。署名のないパッケージを許可すると、システム > ソフトウェアでアップロードしたパッケージファイルや署名のない配布元のパッケージをインストールできます。信頼できる配布元のパッケージにのみ使ってください。"
+
+msgid "Unsigned packages are allowed"
+msgstr "署名のないパッケージを許可中"
+
+msgid "Only signed packages (default)"
+msgstr "署名済みパッケージのみ（既定）"
+
+msgid "Allow signed packages only"
+msgstr "署名済みパッケージのみ許可"
+
+msgid "Allow unsigned packages"
+msgstr "署名のないパッケージを許可"
+
+msgid "Allow unsigned packages?"
+msgstr "署名のないパッケージを許可しますか？"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "有効な署名のないパッケージには何が含まれていてもおかしくなく、root として実行されます。信頼できるパッケージをインストールする間だけ許可し、終わったら無効に戻してください。"
 
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "デバイスに入れたパッケージはリリースイメージに含まれません。アップデートがそれらを記録し、新しいシステムは初回起動時にオンラインになると再インストールします。パッケージが戻るまで、その設定は退避されます。"
@@ -3540,6 +3588,9 @@ msgstr "ダッシュボード情報の取得に失敗しました"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "モデムのチャネルが他の読み取りで使用中です。ライブ信号はまもなく表示されます"
+
 msgid "Live signal read failed"
 msgstr "ライブ信号の読み取りに失敗しました"
 
@@ -3666,6 +3717,9 @@ msgstr "無効な USB ネットワークモード"
 
 msgid "Invalid USB network scope"
 msgstr "無効な USB ネットワークの適用範囲"
+
+msgid "Invalid USB network name"
+msgstr "USB ネットワーク名が無効です"
 
 msgid "Unknown USB setting"
 msgstr "不明な USB 設定"
@@ -4333,33 +4387,3 @@ msgstr "このファイルはインストール済みのものより古いです
 
 msgid "The release source was not changed"
 msgstr "リリース元は変更されませんでした"
-
-msgid "No SIM card"
-msgstr "SIM カードなし"
-
-msgid "Roaming now"
-msgstr "現在ローミング中"
-
-msgid "Home network"
-msgstr "ホームネットワーク"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "モデムのチャネルが他の読み取りで使用中です。ライブ信号はまもなく表示されます"
-
-msgid "Name on a Linux computer"
-msgstr "Linux コンピューターでの名前"
-
-msgid "usb0 (the default)"
-msgstr "usb0（既定）"
-
-msgid "eth0, as with Android"
-msgstr "eth0（Android と同じ）"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: 新旧の Windows、macOS、Linux で使える 1 本のケーブル。新しい Windows と Linux ではネットワークアダプターが 2 つ表示されます。RNDIS のないカーネルでは NCM のみになります。"
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: コンピューターは Android と同じくメーカーの範囲のアドレスを受け取り、Linux は接続を usb0 ではなく eth0 と名付けます。Windows と macOS には影響しません。"
-
-msgid "Invalid USB network name"
-msgstr "USB ネットワーク名が無効です"

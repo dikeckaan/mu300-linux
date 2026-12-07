@@ -649,11 +649,26 @@ msgstr "Permanent"
 msgid "Enable selected protocol"
 msgstr "Aktivér valgt protokol"
 
+msgid "Name on a Linux computer"
+msgstr "Navn på en Linux-computer"
+
+msgid "usb0 (the default)"
+msgstr "usb0 (standard)"
+
+msgid "eth0, as with Android"
+msgstr "eth0, som med Android"
+
 msgid "Save; apply after reboot"
 msgstr "Gem; anvend efter genstart"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "NCM er standard. Windows understøtter ikke ECM indbygget; RNDIS ændrer enumereringen. Når Aktivér valgt protokol er slået fra, gemmes kun dit valg. Kun næste genstart anvendes én gang og vender derefter tilbage til NCM."
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: ét kabel, der virker med gamle og nye Windows, macOS og Linux. Nyere Windows og Linux viser to netværksadaptere. En kerne uden RNDIS laver kun NCM."
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: computeren får en adresse fra producentens område, som Android giver den, og Linux kalder forbindelsen eth0 i stedet for usb0. Windows og macOS påvirkes ikke."
 
 msgid "USB adapters"
 msgstr "USB-adaptere"
@@ -1345,6 +1360,9 @@ msgstr "i brug"
 msgid "Uptime %s"
 msgstr "Oppetid %s"
 
+msgid "No SIM card"
+msgstr "Intet SIM-kort"
+
 msgid "Radio off"
 msgstr "Radio slukket"
 
@@ -1398,6 +1416,12 @@ msgstr "Tilladt"
 
 msgid "Off"
 msgstr "Fra"
+
+msgid "Roaming now"
+msgstr "Roaming nu"
+
+msgid "Home network"
+msgstr "Hjemmenetværk"
 
 msgid "LTE anchor"
 msgstr "LTE-anker"
@@ -1788,6 +1812,30 @@ msgstr "Dette fjerner DNS-videresendelsen for en pakke, der ikke længere er ins
 
 msgid "Repair DNS"
 msgstr "Reparér DNS"
+
+msgid "Unsigned packages"
+msgstr "Usignerede pakker"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt installerer kun pakker, der er signeret med en nøgle, enheden har tillid til. Tillader du usignerede pakker, kan System > Software installere en pakkefil, du uploader, eller en pakke fra en kilde uden signatur; gør det kun for pakker fra en kilde, du stoler på."
+
+msgid "Unsigned packages are allowed"
+msgstr "Usignerede pakker er tilladt"
+
+msgid "Only signed packages (default)"
+msgstr "Kun signerede pakker (standard)"
+
+msgid "Allow signed packages only"
+msgstr "Tillad kun signerede pakker"
+
+msgid "Allow unsigned packages"
+msgstr "Tillad usignerede pakker"
+
+msgid "Allow unsigned packages?"
+msgstr "Tillad usignerede pakker?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "En pakke uden gyldig signatur kan indeholde hvad som helst og kører som root. Tillad det kun, mens du installerer en pakke, du stoler på, og slå det fra igen bagefter."
 
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Pakker installeret på enheden er ikke en del af udgivelsens billede. En opdatering noterer dem, og det nye system installerer dem igen ved første opstart, så snart det er online. Indtil en pakke er tilbage, lægges dens indstillinger til side."
@@ -3540,6 +3588,9 @@ msgstr "Kunne ikke hente oversigtsdata"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "Modemets kanaler er optaget af andre aflæsninger; det aktuelle signal kommer om lidt"
+
 msgid "Live signal read failed"
 msgstr "Læsning af live-signal mislykkedes"
 
@@ -3666,6 +3717,9 @@ msgstr "Ugyldig USB-netværkstilstand"
 
 msgid "Invalid USB network scope"
 msgstr "Ugyldig varighed for USB-netværk"
+
+msgid "Invalid USB network name"
+msgstr "Ugyldigt USB-netværksnavn"
 
 msgid "Unknown USB setting"
 msgstr "Ukendt USB-indstilling"
@@ -4333,33 +4387,3 @@ msgstr "Denne fil er ældre end det, der er installeret: det kræver bekræftels
 
 msgid "The release source was not changed"
 msgstr "Udgivelseskilden blev ikke ændret"
-
-msgid "No SIM card"
-msgstr "Intet SIM-kort"
-
-msgid "Roaming now"
-msgstr "Roaming nu"
-
-msgid "Home network"
-msgstr "Hjemmenetværk"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "Modemets kanaler er optaget af andre aflæsninger; det aktuelle signal kommer om lidt"
-
-msgid "Name on a Linux computer"
-msgstr "Navn på en Linux-computer"
-
-msgid "usb0 (the default)"
-msgstr "usb0 (standard)"
-
-msgid "eth0, as with Android"
-msgstr "eth0, som med Android"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: ét kabel, der virker med gamle og nye Windows, macOS og Linux. Nyere Windows og Linux viser to netværksadaptere. En kerne uden RNDIS laver kun NCM."
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: computeren får en adresse fra producentens område, som Android giver den, og Linux kalder forbindelsen eth0 i stedet for usb0. Windows og macOS påvirkes ikke."
-
-msgid "Invalid USB network name"
-msgstr "Ugyldigt USB-netværksnavn"

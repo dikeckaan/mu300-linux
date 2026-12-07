@@ -367,6 +367,8 @@ class Refusals(Mu300Dash):
         ('packages_act', {}, 'op', 'retry'),
         ('packages_act', {}, 'op', 'repair_dns'),
         ('packages_act', {}, 'op', 'dismiss'),
+        ('packages_act', {}, 'op', 'untrusted_on'),
+        ('packages_act', {}, 'op', 'untrusted_off'),
         # the Update page: every parameter is a fixed word, a release tag, a size or a SHA-256
         ('update_get', {}, 'sizes', '1'),
         ('update_act', {'op': 'check'}, 'op', 'check'),
@@ -775,6 +777,8 @@ class Passthrough(Mu300Dash):
         ('packages_act', {'op': 'retry'}, [['packages', 'act', 'retry']]),
         ('packages_act', {'op': 'repair_dns'}, [['packages', 'act', 'repair_dns']]),
         ('packages_act', {'op': 'dismiss'}, [['packages', 'act', 'dismiss']]),
+        ('packages_act', {'op': 'untrusted_on'}, [['packages', 'act', 'untrusted_on']]),
+        ('packages_act', {'op': 'untrusted_off'}, [['packages', 'act', 'untrusted_off']]),
         # the Update page: always the same eight arguments, in the same places (an empty one stays an argument)
         ('update_get', {}, [['update', 'get']]),
         ('update_get', {'sizes': '1'}, [['update', 'get', '1']]),
@@ -2043,6 +2047,22 @@ class PackagesAdapter(ShellTest):
         t = p.read_text() if p.exists() else ''
         p.unlink(missing_ok=True)
         return t
+
+    def test_unsigned_packages_setting(self):
+        """untrusted_on/off write unisoc_modem.main.apk_allow_untrusted (1/0) and commit; get says it, also without
+        mu300-user-packages"""
+        self.stub('uci', 'echo "$*" >> "$STUBLOG/uci.log"; case "$*" in "-q get unisoc_modem.main.apk_allow_untrusted") '
+                         'cat "$STUBLOG/untrusted" 2>/dev/null ;; *set*) echo "${3#*=}" > "$STUBLOG/untrusted" ;; esac; exit 0')
+        for shell in self.each_shell():
+            (self.tmp / 'untrusted').unlink(missing_ok=True)
+            self.assertEqual(self.run_ad(shell, 'get')['untrusted'], 0)
+            self.assertEqual(self.run_ad(shell, 'act', 'untrusted_on'), {'ok': 1})
+            self.assertIn('-q commit unisoc_modem', (self.tmp / 'uci.log').read_text())
+            self.assertEqual(self.run_ad(shell, 'get')['untrusted'], 1)
+            r = self.script(shell, ADAPTERS / 'packages', 'get', MU300_UPK_CMD=self.tmp / 'none')
+            self.assertEqual(json.loads(r.stdout), {'ok': 1, 'recorded': 0, 'untrusted': 1})
+            self.assertEqual(self.run_ad(shell, 'act', 'untrusted_off'), {'ok': 1})
+            self.assertEqual(self.run_ad(shell, 'get')['untrusted'], 0)
 
     def test_get(self):
         for shell in self.each_shell():

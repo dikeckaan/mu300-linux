@@ -649,11 +649,26 @@ msgstr "Постійно"
 msgid "Enable selected protocol"
 msgstr "Увімкнути вибраний протокол"
 
+msgid "Name on a Linux computer"
+msgstr "Ім’я на комп’ютері з Linux"
+
+msgid "usb0 (the default)"
+msgstr "usb0 (типово)"
+
+msgid "eth0, as with Android"
+msgstr "eth0, як в Android"
+
 msgid "Save; apply after reboot"
 msgstr "Зберегти; застосувати після перезавантаження"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "Типово використовується NCM. Windows не підтримує ECM штатно; RNDIS змінює перелічення пристрою. Якщо «Увімкнути вибраний протокол» вимкнено, зберігається лише ваш вибір. «Лише до наступного перезавантаження» застосовується один раз, потім знову використовується NCM."
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: один кабель для старих і нових Windows, macOS і Linux. Новіші Windows і Linux показують два мережеві адаптери. Ядро без RNDIS створює лише NCM."
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: комп’ютер отримує адресу з діапазону виробника, як її дає Android, і Linux називає з’єднання eth0 замість usb0. Windows і macOS це не стосується."
 
 msgid "USB adapters"
 msgstr "USB-адаптери"
@@ -1345,6 +1360,9 @@ msgstr "використовується"
 msgid "Uptime %s"
 msgstr "Час роботи %s"
 
+msgid "No SIM card"
+msgstr "Немає SIM-картки"
+
 msgid "Radio off"
 msgstr "Радіо вимкнено"
 
@@ -1398,6 +1416,12 @@ msgstr "Дозволено"
 
 msgid "Off"
 msgstr "Вимк."
+
+msgid "Roaming now"
+msgstr "Зараз у роумінгу"
+
+msgid "Home network"
+msgstr "Домашня мережа"
 
 msgid "LTE anchor"
 msgstr "Опорна сота LTE"
@@ -1788,6 +1812,30 @@ msgstr "Буде видалено DNS-переадресацію пакета, �
 
 msgid "Repair DNS"
 msgstr "Відновити DNS"
+
+msgid "Unsigned packages"
+msgstr "Непідписані пакети"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt встановлює лише пакети, підписані ключем, якому довіряє пристрій. Дозвіл непідписаних пакетів дає змогу в Система > Програмне забезпечення встановити завантажений файл пакета або пакет із джерела без підпису; робіть це лише для пакетів із надійного джерела."
+
+msgid "Unsigned packages are allowed"
+msgstr "Непідписані пакети дозволено"
+
+msgid "Only signed packages (default)"
+msgstr "Лише підписані пакети (типово)"
+
+msgid "Allow signed packages only"
+msgstr "Дозволити лише підписані пакети"
+
+msgid "Allow unsigned packages"
+msgstr "Дозволити непідписані пакети"
+
+msgid "Allow unsigned packages?"
+msgstr "Дозволити непідписані пакети?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Пакет без дійсного підпису може містити будь-що і працює від root. Дозволяйте це лише на час встановлення довіреного пакета, а потім знову вимкніть."
 
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Пакети, встановлені на пристрої, не входять до образу випуску. Оновлення записує їх, і нова система встановлює їх знову під час першого запуску, щойно з'явиться інтернет. Поки пакет не повернеться, його налаштування відкладено."
@@ -3540,6 +3588,9 @@ msgstr "Помилка отримання даних панелі"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "Канали модема зайняті іншими зчитуваннями; живий сигнал з'явиться незабаром"
+
 msgid "Live signal read failed"
 msgstr "Помилка зчитування поточного сигналу"
 
@@ -3666,6 +3717,9 @@ msgstr "Неприпустимий режим USB-мережі"
 
 msgid "Invalid USB network scope"
 msgstr "Неприпустима область дії USB-мережі"
+
+msgid "Invalid USB network name"
+msgstr "Неприпустиме ім’я USB-мережі"
 
 msgid "Unknown USB setting"
 msgstr "Невідоме налаштування USB"
@@ -4333,33 +4387,3 @@ msgstr "Цей файл старіший за встановлене: потрі
 
 msgid "The release source was not changed"
 msgstr "Джерело випуску не змінено"
-
-msgid "No SIM card"
-msgstr "Немає SIM-картки"
-
-msgid "Roaming now"
-msgstr "Зараз у роумінгу"
-
-msgid "Home network"
-msgstr "Домашня мережа"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "Канали модема зайняті іншими зчитуваннями; живий сигнал з'явиться незабаром"
-
-msgid "Name on a Linux computer"
-msgstr "Ім’я на комп’ютері з Linux"
-
-msgid "usb0 (the default)"
-msgstr "usb0 (типово)"
-
-msgid "eth0, as with Android"
-msgstr "eth0, як в Android"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: один кабель для старих і нових Windows, macOS і Linux. Новіші Windows і Linux показують два мережеві адаптери. Ядро без RNDIS створює лише NCM."
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: комп’ютер отримує адресу з діапазону виробника, як її дає Android, і Linux називає з’єднання eth0 замість usb0. Windows і macOS це не стосується."
-
-msgid "Invalid USB network name"
-msgstr "Неприпустиме ім’я USB-мережі"

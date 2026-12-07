@@ -649,11 +649,26 @@ msgstr "Постоянно"
 msgid "Enable selected protocol"
 msgstr "Включить выбранный протокол"
 
+msgid "Name on a Linux computer"
+msgstr "Имя на компьютере с Linux"
+
+msgid "usb0 (the default)"
+msgstr "usb0 (по умолчанию)"
+
+msgid "eth0, as with Android"
+msgstr "eth0, как в Android"
+
 msgid "Save; apply after reboot"
 msgstr "Сохранить; применить после перезагрузки"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "По умолчанию используется NCM. Windows не поддерживает ECM штатно; RNDIS меняет перечисление устройства. Если «Включить выбранный протокол» выключено, сохраняется только ваш выбор. «Только до следующей перезагрузки» применяется один раз, затем снова используется NCM."
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: один кабель для старых и новых Windows, macOS и Linux. Новые Windows и Linux показывают два сетевых адаптера. Ядро без RNDIS создаёт только NCM."
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: компьютер получает адрес из диапазона производителя, как его даёт Android, и Linux называет соединение eth0 вместо usb0. Windows и macOS это не затрагивает."
 
 msgid "USB adapters"
 msgstr "USB-адаптеры"
@@ -1345,6 +1360,9 @@ msgstr "используется"
 msgid "Uptime %s"
 msgstr "Время работы %s"
 
+msgid "No SIM card"
+msgstr "Нет SIM-карты"
+
 msgid "Radio off"
 msgstr "Радио выключено"
 
@@ -1398,6 +1416,12 @@ msgstr "Разрешён"
 
 msgid "Off"
 msgstr "Выкл."
+
+msgid "Roaming now"
+msgstr "Сейчас в роуминге"
+
+msgid "Home network"
+msgstr "Домашняя сеть"
 
 msgid "LTE anchor"
 msgstr "Опорная сота LTE"
@@ -1788,6 +1812,30 @@ msgstr "Будет удалена DNS-переадресация пакета, �
 
 msgid "Repair DNS"
 msgstr "Восстановить DNS"
+
+msgid "Unsigned packages"
+msgstr "Неподписанные пакеты"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt устанавливает только пакеты, подписанные ключом, которому доверяет устройство. Разрешение неподписанных пакетов позволяет в Система > ПО установить загруженный файл пакета или пакет из источника без подписи; делайте это только для пакетов из надёжного источника."
+
+msgid "Unsigned packages are allowed"
+msgstr "Неподписанные пакеты разрешены"
+
+msgid "Only signed packages (default)"
+msgstr "Только подписанные пакеты (по умолчанию)"
+
+msgid "Allow signed packages only"
+msgstr "Разрешить только подписанные пакеты"
+
+msgid "Allow unsigned packages"
+msgstr "Разрешить неподписанные пакеты"
+
+msgid "Allow unsigned packages?"
+msgstr "Разрешить неподписанные пакеты?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Пакет без действительной подписи может содержать что угодно и работает от root. Разрешайте это только на время установки доверенного пакета и затем снова отключите."
 
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Пакеты, установленные на устройстве, не входят в образ выпуска. Обновление записывает их, и новая система устанавливает их заново при первой загрузке, как только появится интернет. Пока пакет не вернётся, его настройки отложены."
@@ -3540,6 +3588,9 @@ msgstr "Ошибка получения данных панели"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "Каналы модема заняты другими чтениями; живой сигнал появится вскоре"
+
 msgid "Live signal read failed"
 msgstr "Ошибка чтения текущего сигнала"
 
@@ -3666,6 +3717,9 @@ msgstr "Недопустимый режим USB-сети"
 
 msgid "Invalid USB network scope"
 msgstr "Недопустимая область действия USB-сети"
+
+msgid "Invalid USB network name"
+msgstr "Недопустимое имя USB-сети"
 
 msgid "Unknown USB setting"
 msgstr "Неизвестная настройка USB"
@@ -4333,33 +4387,3 @@ msgstr "Этот файл старее установленного: требу�
 
 msgid "The release source was not changed"
 msgstr "Источник выпуска не изменён"
-
-msgid "No SIM card"
-msgstr "Нет SIM-карты"
-
-msgid "Roaming now"
-msgstr "Сейчас в роуминге"
-
-msgid "Home network"
-msgstr "Домашняя сеть"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "Каналы модема заняты другими чтениями; живой сигнал появится вскоре"
-
-msgid "Name on a Linux computer"
-msgstr "Имя на компьютере с Linux"
-
-msgid "usb0 (the default)"
-msgstr "usb0 (по умолчанию)"
-
-msgid "eth0, as with Android"
-msgstr "eth0, как в Android"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: один кабель для старых и новых Windows, macOS и Linux. Новые Windows и Linux показывают два сетевых адаптера. Ядро без RNDIS создаёт только NCM."
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: компьютер получает адрес из диапазона производителя, как его даёт Android, и Linux называет соединение eth0 вместо usb0. Windows и macOS это не затрагивает."
-
-msgid "Invalid USB network name"
-msgstr "Недопустимое имя USB-сети"

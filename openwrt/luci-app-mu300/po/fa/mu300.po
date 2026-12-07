@@ -649,11 +649,26 @@ msgstr "دائمی"
 msgid "Enable selected protocol"
 msgstr "فعال‌سازی پروتکل انتخاب‌شده"
 
+msgid "Name on a Linux computer"
+msgstr "نام در رایانه Linux"
+
+msgid "usb0 (the default)"
+msgstr "usb0 (پیش‌فرض)"
+
+msgid "eth0, as with Android"
+msgstr "eth0، مانند Android"
+
 msgid "Save; apply after reboot"
 msgstr "ذخیره؛ اعمال پس از راه‌اندازی مجدد"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "NCM پیش‌فرض است. Windows به‌طور بومی از ECM پشتیبانی نمی‌کند؛ RNDIS نحوهٔ شناسایی دستگاه را تغییر می‌دهد. اگر «فعال‌سازی پروتکل انتخاب‌شده» خاموش باشد، فقط انتخاب شما ذخیره می‌شود. «فقط راه‌اندازی مجدد بعدی» یک بار اعمال می‌شود و سپس به NCM بازمی‌گردد."
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: یک کابل که با Windows قدیمی و جدید، macOS و Linux کار می‌کند. Windows جدیدتر و Linux دو آداپتور شبکه نشان می‌دهند. هسته بدون RNDIS فقط NCM می‌سازد."
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: رایانه نشانی‌ای از محدوده سازنده می‌گیرد، همان‌طور که Android می‌دهد، و Linux اتصال را به‌جای usb0، eth0 می‌نامد. Windows و macOS تأثیری نمی‌پذیرند."
 
 msgid "USB adapters"
 msgstr "آداپتورهای USB"
@@ -1345,6 +1360,9 @@ msgstr "در حال استفاده"
 msgid "Uptime %s"
 msgstr "زمان کارکرد %s"
 
+msgid "No SIM card"
+msgstr "سیم‌کارت وجود ندارد"
+
 msgid "Radio off"
 msgstr "رادیو خاموش"
 
@@ -1398,6 +1416,12 @@ msgstr "مجاز"
 
 msgid "Off"
 msgstr "خاموش"
+
+msgid "Roaming now"
+msgstr "اکنون در رومینگ"
+
+msgid "Home network"
+msgstr "شبکه خانگی"
 
 msgid "LTE anchor"
 msgstr "لنگر LTE"
@@ -1788,6 +1812,30 @@ msgstr "این کار ارسال DNS بسته‌ای را که دیگر نصب �
 
 msgid "Repair DNS"
 msgstr "ترمیم DNS"
+
+msgid "Unsigned packages"
+msgstr "بسته‌های بدون امضا"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt فقط بسته‌هایی را نصب می‌کند که با کلیدی مورد اعتماد دستگاه امضا شده‌اند. اجازه دادن به بسته‌های بدون امضا به سیستم > نرم‌افزار امکان می‌دهد فایل بسته‌ای را که بارگذاری می‌کنید یا بسته‌ای از منبع بدون امضا نصب کند؛ فقط برای بسته‌های منبع مورد اعتماد این کار را بکنید."
+
+msgid "Unsigned packages are allowed"
+msgstr "بسته‌های بدون امضا مجاز هستند"
+
+msgid "Only signed packages (default)"
+msgstr "فقط بسته‌های امضاشده (پیش‌فرض)"
+
+msgid "Allow signed packages only"
+msgstr "فقط بسته‌های امضاشده مجاز"
+
+msgid "Allow unsigned packages"
+msgstr "اجازه به بسته‌های بدون امضا"
+
+msgid "Allow unsigned packages?"
+msgstr "به بسته‌های بدون امضا اجازه داده شود؟"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "بسته بدون امضای معتبر می‌تواند هر چیزی داشته باشد و با دسترسی root اجرا می‌شود. فقط هنگام نصب بسته‌ای که به آن اعتماد دارید اجازه دهید و سپس دوباره خاموشش کنید."
 
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "بسته‌هایی که روی دستگاه نصب شده‌اند بخشی از ایمیج نسخه نیستند. به‌روزرسانی آن‌ها را ثبت می‌کند و سیستم جدید در اولین راه‌اندازی، به محض آنلاین شدن، دوباره نصبشان می‌کند. تا بازگشت بسته، تنظیماتش کنار گذاشته می‌شود."
@@ -3540,6 +3588,9 @@ msgstr "دریافت اطلاعات داشبورد ناموفق بود"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "کانال‌های مودم مشغول خواندن‌های دیگر هستند؛ سیگنال زنده به‌زودی می‌رسد"
+
 msgid "Live signal read failed"
 msgstr "خواندن سیگنال زنده ناموفق بود"
 
@@ -3666,6 +3717,9 @@ msgstr "حالت شبکهٔ USB نامعتبر"
 
 msgid "Invalid USB network scope"
 msgstr "دامنهٔ اعمال شبکهٔ USB نامعتبر"
+
+msgid "Invalid USB network name"
+msgstr "نام شبکه USB نامعتبر است"
 
 msgid "Unknown USB setting"
 msgstr "تنظیم USB نامشخص"
@@ -4333,33 +4387,3 @@ msgstr "این فایل از نسخهٔ نصب‌شده قدیمی‌تر است
 
 msgid "The release source was not changed"
 msgstr "منبع انتشار تغییر نکرد"
-
-msgid "No SIM card"
-msgstr "سیم‌کارت وجود ندارد"
-
-msgid "Roaming now"
-msgstr "اکنون در رومینگ"
-
-msgid "Home network"
-msgstr "شبکه خانگی"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "کانال‌های مودم مشغول خواندن‌های دیگر هستند؛ سیگنال زنده به‌زودی می‌رسد"
-
-msgid "Name on a Linux computer"
-msgstr "نام در رایانه Linux"
-
-msgid "usb0 (the default)"
-msgstr "usb0 (پیش‌فرض)"
-
-msgid "eth0, as with Android"
-msgstr "eth0، مانند Android"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: یک کابل که با Windows قدیمی و جدید، macOS و Linux کار می‌کند. Windows جدیدتر و Linux دو آداپتور شبکه نشان می‌دهند. هسته بدون RNDIS فقط NCM می‌سازد."
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: رایانه نشانی‌ای از محدوده سازنده می‌گیرد، همان‌طور که Android می‌دهد، و Linux اتصال را به‌جای usb0، eth0 می‌نامد. Windows و macOS تأثیری نمی‌پذیرند."
-
-msgid "Invalid USB network name"
-msgstr "نام شبکه USB نامعتبر است"

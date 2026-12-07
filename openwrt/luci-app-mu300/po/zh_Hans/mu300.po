@@ -648,11 +648,26 @@ msgstr "永久生效"
 msgid "Enable selected protocol"
 msgstr "启用所选协议"
 
+msgid "Name on a Linux computer"
+msgstr "在 Linux 电脑上的名称"
+
+msgid "usb0 (the default)"
+msgstr "usb0（默认）"
+
+msgid "eth0, as with Android"
+msgstr "eth0，与 Android 相同"
+
 msgid "Save; apply after reboot"
 msgstr "保存，重启后生效"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "NCM 为默认模式。Windows 不原生支持 ECM；RNDIS 会改变枚举方式。关闭“启用所选协议”时仅保存选择；选择“仅下次重启”则成功应用一次后恢复默认 NCM。"
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS：一根数据线即可用于新旧 Windows、macOS 和 Linux。较新的 Windows 和 Linux 会显示两个网络适配器。没有 RNDIS 的内核只建立 NCM。"
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0：电脑获得厂商地址段中的地址（与 Android 相同），Linux 将连接命名为 eth0 而不是 usb0。Windows 和 macOS 不受影响。"
 
 msgid "USB adapters"
 msgstr "USB 网卡"
@@ -1344,6 +1359,9 @@ msgstr "使用中"
 msgid "Uptime %s"
 msgstr "已运行 %s"
 
+msgid "No SIM card"
+msgstr "未插卡"
+
 msgid "Radio off"
 msgstr "无线电已关"
 
@@ -1397,6 +1415,12 @@ msgstr "允许"
 
 msgid "Off"
 msgstr "关"
+
+msgid "Roaming now"
+msgstr "当前漫游"
+
+msgid "Home network"
+msgstr "本地网络"
 
 msgid "LTE anchor"
 msgstr "LTE 锚点"
@@ -1787,6 +1811,30 @@ msgstr "这会删除一个已不再安装的软件包的 DNS 转发。如果没�
 
 msgid "Repair DNS"
 msgstr "修复 DNS"
+
+msgid "Unsigned packages"
+msgstr "未签名软件包"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt 只安装由设备信任的密钥签名的软件包。允许未签名软件包后，系统 > 软件可以安装你上传的软件包文件或来自无签名源的软件包；仅对来自可信来源的软件包这样做。"
+
+msgid "Unsigned packages are allowed"
+msgstr "已允许未签名软件包"
+
+msgid "Only signed packages (default)"
+msgstr "仅已签名软件包（默认）"
+
+msgid "Allow signed packages only"
+msgstr "仅允许已签名软件包"
+
+msgid "Allow unsigned packages"
+msgstr "允许未签名软件包"
+
+msgid "Allow unsigned packages?"
+msgstr "允许未签名软件包？"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "没有有效签名的软件包可能包含任何内容，并以 root 身份运行。仅在安装你信任的软件包时允许，完成后请再次关闭。"
 
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "设备上自行安装的软件包不属于发布镜像。更新会记录它们，新系统在首次启动并联网后会重新安装。软件包恢复之前，其设置会被暂存。"
@@ -3520,6 +3568,9 @@ msgstr "获取仪表盘信息失败"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "调制解调器正在重启（网络锁定或 SIM 切换）：暂时没有实时信号"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "模组通道正被其他读取占用，实时信号稍后更新"
+
 msgid "Live signal read failed"
 msgstr "读取实时信号失败"
 
@@ -3645,6 +3696,9 @@ msgstr "USB 网络模式无效"
 
 msgid "Invalid USB network scope"
 msgstr "USB 网络生效范围无效"
+
+msgid "Invalid USB network name"
+msgstr "无效的 USB 网络名称"
 
 msgid "Unknown USB setting"
 msgstr "未知的 USB 设置"
@@ -4312,33 +4366,3 @@ msgstr "此文件比已安装的版本旧：需要确认"
 
 msgid "The release source was not changed"
 msgstr "发布源未更改"
-
-msgid "No SIM card"
-msgstr "未插卡"
-
-msgid "Roaming now"
-msgstr "当前漫游"
-
-msgid "Home network"
-msgstr "本地网络"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "模组通道正被其他读取占用，实时信号稍后更新"
-
-msgid "Name on a Linux computer"
-msgstr "在 Linux 电脑上的名称"
-
-msgid "usb0 (the default)"
-msgstr "usb0（默认）"
-
-msgid "eth0, as with Android"
-msgstr "eth0，与 Android 相同"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS：一根数据线即可用于新旧 Windows、macOS 和 Linux。较新的 Windows 和 Linux 会显示两个网络适配器。没有 RNDIS 的内核只建立 NCM。"
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0：电脑获得厂商地址段中的地址（与 Android 相同），Linux 将连接命名为 eth0 而不是 usb0。Windows 和 macOS 不受影响。"
-
-msgid "Invalid USB network name"
-msgstr "无效的 USB 网络名称"

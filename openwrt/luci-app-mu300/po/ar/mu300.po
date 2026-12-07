@@ -649,11 +649,26 @@ msgstr "دائم"
 msgid "Enable selected protocol"
 msgstr "تفعيل البروتوكول المحدد"
 
+msgid "Name on a Linux computer"
+msgstr "الاسم على حاسوب Linux"
+
+msgid "usb0 (the default)"
+msgstr "usb0 (الافتراضي)"
+
+msgid "eth0, as with Android"
+msgstr "eth0، كما في Android"
+
 msgid "Save; apply after reboot"
 msgstr "حفظ؛ التطبيق بعد إعادة التشغيل"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "NCM هو الافتراضي. لا يدعم Windows بروتوكول ECM أصلاً؛ ويغيّر RNDIS طريقة التعداد. عند إيقاف «تفعيل البروتوكول المحدد» يُحفظ اختيارك فقط. خيار «إعادة التشغيل التالية فقط» يُطبَّق مرة واحدة ثم يعود إلى NCM."
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: كابل واحد يعمل مع Windows القديم والجديد وmacOS وLinux. يعرض Windows الأحدث وLinux محوّلَي شبكة. النواة التي لا تدعم RNDIS تنشئ NCM وحده."
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: يحصل الحاسوب على عنوان من نطاق الشركة المصنّعة كما يعطيه Android، ويسمّي Linux الاتصال eth0 بدلًا من usb0. لا يتأثر Windows وmacOS."
 
 msgid "USB adapters"
 msgstr "محوّلات USB"
@@ -1345,6 +1360,9 @@ msgstr "قيد الاستخدام"
 msgid "Uptime %s"
 msgstr "مدة التشغيل %s"
 
+msgid "No SIM card"
+msgstr "لا توجد شريحة SIM"
+
 msgid "Radio off"
 msgstr "الراديو متوقف"
 
@@ -1398,6 +1416,12 @@ msgstr "مسموح"
 
 msgid "Off"
 msgstr "متوقف"
+
+msgid "Roaming now"
+msgstr "تجوال الآن"
+
+msgid "Home network"
+msgstr "الشبكة المحلية"
 
 msgid "LTE anchor"
 msgstr "ارتكاز LTE"
@@ -1788,6 +1812,30 @@ msgstr "يزيل هذا إعادة توجيه DNS لحزمة لم تعد مثب�
 
 msgid "Repair DNS"
 msgstr "إصلاح DNS"
+
+msgid "Unsigned packages"
+msgstr "الحزم غير الموقّعة"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "يثبّت OpenWrt فقط الحزم الموقّعة بمفتاح يثق به الجهاز. السماح بالحزم غير الموقّعة يتيح لـ النظام > البرمجيات تثبيت ملف حزمة ترفعه، أو حزمة من مصدر بلا توقيع؛ افعل ذلك فقط لحزم من مصدر تثق به."
+
+msgid "Unsigned packages are allowed"
+msgstr "الحزم غير الموقّعة مسموح بها"
+
+msgid "Only signed packages (default)"
+msgstr "الحزم الموقّعة فقط (افتراضي)"
+
+msgid "Allow signed packages only"
+msgstr "السماح بالحزم الموقّعة فقط"
+
+msgid "Allow unsigned packages"
+msgstr "السماح بالحزم غير الموقّعة"
+
+msgid "Allow unsigned packages?"
+msgstr "السماح بالحزم غير الموقّعة؟"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "قد تحتوي الحزمة التي ليس لها توقيع صالح على أي شيء، وتعمل بصلاحيات الجذر. اسمح بذلك فقط أثناء تثبيت حزمة تثق بها، ثم أوقفه بعد ذلك."
 
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "الحزم المثبتة على الجهاز ليست جزءًا من صورة الإصدار. يسجّلها التحديث، ويعيد النظام الجديد تثبيتها عند أول إقلاع بمجرد اتصاله بالإنترنت. إلى أن تعود الحزمة تُحفظ إعداداتها جانبًا."
@@ -3540,6 +3588,9 @@ msgstr "فشل جلب معلومات اللوحة"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "قنوات المودم مشغولة بقراءات أخرى؛ ستصل الإشارة المباشرة قريبًا"
+
 msgid "Live signal read failed"
 msgstr "فشلت قراءة الإشارة الحية"
 
@@ -3666,6 +3717,9 @@ msgstr "وضع شبكة USB غير صالح"
 
 msgid "Invalid USB network scope"
 msgstr "مدى تطبيق شبكة USB غير صالح"
+
+msgid "Invalid USB network name"
+msgstr "اسم شبكة USB غير صالح"
 
 msgid "Unknown USB setting"
 msgstr "إعداد USB غير معروف"
@@ -4333,33 +4387,3 @@ msgstr "هذا الملف أقدم من المثبت: هذا يحتاج إلى �
 
 msgid "The release source was not changed"
 msgstr "لم يتم تغيير مصدر الإصدار"
-
-msgid "No SIM card"
-msgstr "لا توجد شريحة SIM"
-
-msgid "Roaming now"
-msgstr "تجوال الآن"
-
-msgid "Home network"
-msgstr "الشبكة المحلية"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "قنوات المودم مشغولة بقراءات أخرى؛ ستصل الإشارة المباشرة قريبًا"
-
-msgid "Name on a Linux computer"
-msgstr "الاسم على حاسوب Linux"
-
-msgid "usb0 (the default)"
-msgstr "usb0 (الافتراضي)"
-
-msgid "eth0, as with Android"
-msgstr "eth0، كما في Android"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: كابل واحد يعمل مع Windows القديم والجديد وmacOS وLinux. يعرض Windows الأحدث وLinux محوّلَي شبكة. النواة التي لا تدعم RNDIS تنشئ NCM وحده."
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: يحصل الحاسوب على عنوان من نطاق الشركة المصنّعة كما يعطيه Android، ويسمّي Linux الاتصال eth0 بدلًا من usb0. لا يتأثر Windows وmacOS."
-
-msgid "Invalid USB network name"
-msgstr "اسم شبكة USB غير صالح"

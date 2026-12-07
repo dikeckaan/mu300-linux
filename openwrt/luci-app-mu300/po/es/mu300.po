@@ -649,11 +649,26 @@ msgstr "Permanente"
 msgid "Enable selected protocol"
 msgstr "Activar el protocolo seleccionado"
 
+msgid "Name on a Linux computer"
+msgstr "Nombre en un equipo Linux"
+
+msgid "usb0 (the default)"
+msgstr "usb0 (predeterminado)"
+
+msgid "eth0, as with Android"
+msgstr "eth0, como en Android"
+
 msgid "Save; apply after reboot"
 msgstr "Guardar; aplicar tras reiniciar"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "NCM es el predeterminado. Windows no admite ECM de forma nativa; RNDIS cambia la enumeración. Con «Activar el protocolo seleccionado» desactivado, solo se guarda su elección. «Solo el próximo reinicio» se aplica una vez y luego vuelve a NCM."
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: un solo cable que funciona con Windows antiguo y nuevo, macOS y Linux. Windows reciente y Linux muestran dos adaptadores de red. Un kernel sin RNDIS crea solo NCM."
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: el equipo recibe una dirección del rango del fabricante, como la da Android, y Linux llama a la conexión eth0 en lugar de usb0. Windows y macOS no se ven afectados."
 
 msgid "USB adapters"
 msgstr "Adaptadores USB"
@@ -1345,6 +1360,9 @@ msgstr "en uso"
 msgid "Uptime %s"
 msgstr "Tiempo activo %s"
 
+msgid "No SIM card"
+msgstr "Sin tarjeta SIM"
+
 msgid "Radio off"
 msgstr "Radio apagada"
 
@@ -1398,6 +1416,12 @@ msgstr "Permitida"
 
 msgid "Off"
 msgstr "Apagado"
+
+msgid "Roaming now"
+msgstr "En itinerancia ahora"
+
+msgid "Home network"
+msgstr "Red local"
 
 msgid "LTE anchor"
 msgstr "Ancla LTE"
@@ -1788,6 +1812,30 @@ msgstr "Esto elimina el reenvío DNS de un paquete que ya no está instalado. Si
 
 msgid "Repair DNS"
 msgstr "Reparar el DNS"
+
+msgid "Unsigned packages"
+msgstr "Paquetes sin firmar"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt solo instala paquetes firmados con una clave de confianza del dispositivo. Permitir paquetes sin firmar deja que Sistema > Software instale un archivo de paquete que subas o uno de una fuente sin firma; hazlo solo con paquetes de una fuente de confianza."
+
+msgid "Unsigned packages are allowed"
+msgstr "Se permiten paquetes sin firmar"
+
+msgid "Only signed packages (default)"
+msgstr "Solo paquetes firmados (predeterminado)"
+
+msgid "Allow signed packages only"
+msgstr "Permitir solo paquetes firmados"
+
+msgid "Allow unsigned packages"
+msgstr "Permitir paquetes sin firmar"
+
+msgid "Allow unsigned packages?"
+msgstr "¿Permitir paquetes sin firmar?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Un paquete sin firma válida puede contener cualquier cosa y se ejecuta como root. Permítelo solo mientras instalas un paquete de confianza y desactívalo después."
 
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Los paquetes instalados en el dispositivo no forman parte de la imagen de la versión. Una actualización los anota y el nuevo sistema los vuelve a instalar en su primer arranque, en cuanto tenga conexión. Hasta que un paquete vuelva, sus ajustes se apartan."
@@ -3540,6 +3588,9 @@ msgstr "Error en la información del panel"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "Los canales del módem están ocupados con otras lecturas; la señal en vivo llegará en breve"
+
 msgid "Live signal read failed"
 msgstr "Error al leer la señal en directo"
 
@@ -3666,6 +3717,9 @@ msgstr "Modo de red USB no válido"
 
 msgid "Invalid USB network scope"
 msgstr "Ámbito de red USB no válido"
+
+msgid "Invalid USB network name"
+msgstr "Nombre de red USB no válido"
 
 msgid "Unknown USB setting"
 msgstr "Ajuste USB desconocido"
@@ -4333,33 +4387,3 @@ msgstr "Este archivo es más antiguo que lo instalado: eso requiere confirmació
 
 msgid "The release source was not changed"
 msgstr "La fuente de la versión no se cambió"
-
-msgid "No SIM card"
-msgstr "Sin tarjeta SIM"
-
-msgid "Roaming now"
-msgstr "En itinerancia ahora"
-
-msgid "Home network"
-msgstr "Red local"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "Los canales del módem están ocupados con otras lecturas; la señal en vivo llegará en breve"
-
-msgid "Name on a Linux computer"
-msgstr "Nombre en un equipo Linux"
-
-msgid "usb0 (the default)"
-msgstr "usb0 (predeterminado)"
-
-msgid "eth0, as with Android"
-msgstr "eth0, como en Android"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: un solo cable que funciona con Windows antiguo y nuevo, macOS y Linux. Windows reciente y Linux muestran dos adaptadores de red. Un kernel sin RNDIS crea solo NCM."
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: el equipo recibe una dirección del rango del fabricante, como la da Android, y Linux llama a la conexión eth0 en lugar de usb0. Windows y macOS no se ven afectados."
-
-msgid "Invalid USB network name"
-msgstr "Nombre de red USB no válido"

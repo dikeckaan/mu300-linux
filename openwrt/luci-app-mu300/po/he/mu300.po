@@ -649,11 +649,26 @@ msgstr "קבוע"
 msgid "Enable selected protocol"
 msgstr "הפעלת הפרוטוקול הנבחר"
 
+msgid "Name on a Linux computer"
+msgstr "השם במחשב Linux"
+
+msgid "usb0 (the default)"
+msgstr "usb0 (ברירת מחדל)"
+
+msgid "eth0, as with Android"
+msgstr "eth0, כמו ב-Android"
+
 msgid "Save; apply after reboot"
 msgstr "שמירה; החלה לאחר אתחול מחדש"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "NCM הוא ברירת המחדל. Windows אינו תומך ב-ECM באופן מובנה; RNDIS משנה את אופן הזיהוי. כאשר “הפעלת הפרוטוקול הנבחר” כבויה, רק הבחירה נשמרת. “באתחול הבא בלבד” מוחל פעם אחת ולאחר מכן חוזר ל-NCM."
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS: כבל אחד שעובד עם Windows ישן וחדש, macOS ו-Linux. Windows חדש ו-Linux מציגים שני מתאמי רשת. ליבה ללא RNDIS יוצרת NCM בלבד."
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0: המחשב מקבל כתובת מטווח היצרן, כפי ש-Android נותן, ו-Linux קורא לחיבור eth0 במקום usb0. אין השפעה על Windows ו-macOS."
 
 msgid "USB adapters"
 msgstr "מתאמי USB"
@@ -1345,6 +1360,9 @@ msgstr "בשימוש"
 msgid "Uptime %s"
 msgstr "זמן פעולה %s"
 
+msgid "No SIM card"
+msgstr "אין כרטיס SIM"
+
 msgid "Radio off"
 msgstr "הרדיו כבוי"
 
@@ -1398,6 +1416,12 @@ msgstr "מותר"
 
 msgid "Off"
 msgstr "כבוי"
+
+msgid "Roaming now"
+msgstr "בנדידה כעת"
+
+msgid "Home network"
+msgstr "רשת ביתית"
 
 msgid "LTE anchor"
 msgstr "עוגן LTE"
@@ -1788,6 +1812,30 @@ msgstr "פעולה זו מסירה את העברת ה-DNS של חבילה שכב
 
 msgid "Repair DNS"
 msgstr "תיקון DNS"
+
+msgid "Unsigned packages"
+msgstr "חבילות לא חתומות"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt מתקין רק חבילות שנחתמו במפתח שהמכשיר סומך עליו. התרת חבילות לא חתומות מאפשרת למערכת > תוכנה להתקין קובץ חבילה שהעלית או חבילה ממקור ללא חתימה; עשה זאת רק עבור חבילות ממקור שאתה סומך עליו."
+
+msgid "Unsigned packages are allowed"
+msgstr "חבילות לא חתומות מותרות"
+
+msgid "Only signed packages (default)"
+msgstr "רק חבילות חתומות (ברירת מחדל)"
+
+msgid "Allow signed packages only"
+msgstr "התר רק חבילות חתומות"
+
+msgid "Allow unsigned packages"
+msgstr "התר חבילות לא חתומות"
+
+msgid "Allow unsigned packages?"
+msgstr "להתיר חבילות לא חתומות?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "חבילה ללא חתימה תקפה יכולה להכיל כל דבר והיא רצה כ-root. התר זאת רק בזמן התקנת חבילה שאתה סומך עליה, וכבה שוב אחר כך."
 
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "חבילות שהותקנו במכשיר אינן חלק מתמונת הגרסה. העדכון רושם אותן, והמערכת החדשה מתקינה אותן מחדש באתחול הראשון, ברגע שהיא מחוברת. עד שחבילה חוזרת, ההגדרות שלה נשמרות בצד."
@@ -3540,6 +3588,9 @@ msgstr "קבלת נתוני לוח המצב נכשלה"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "The modem is restarting (network locks or a SIM switch): no live signal right now"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "ערוצי המודם תפוסים בקריאות אחרות; האות החי יגיע בקרוב"
+
 msgid "Live signal read failed"
 msgstr "קריאת האות החי נכשלה"
 
@@ -3666,6 +3717,9 @@ msgstr "מצב רשת USB לא חוקי"
 
 msgid "Invalid USB network scope"
 msgstr "טווח החלה לא חוקי לרשת USB"
+
+msgid "Invalid USB network name"
+msgstr "שם רשת USB לא תקין"
 
 msgid "Unknown USB setting"
 msgstr "הגדרת USB לא ידועה"
@@ -4333,33 +4387,3 @@ msgstr "הקובץ הזה ישן יותר ממה שמותקן: נדרש לכך �
 
 msgid "The release source was not changed"
 msgstr "מקור הגרסה לא שונה"
-
-msgid "No SIM card"
-msgstr "אין כרטיס SIM"
-
-msgid "Roaming now"
-msgstr "בנדידה כעת"
-
-msgid "Home network"
-msgstr "רשת ביתית"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "ערוצי המודם תפוסים בקריאות אחרות; האות החי יגיע בקרוב"
-
-msgid "Name on a Linux computer"
-msgstr "השם במחשב Linux"
-
-msgid "usb0 (the default)"
-msgstr "usb0 (ברירת מחדל)"
-
-msgid "eth0, as with Android"
-msgstr "eth0, כמו ב-Android"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS: כבל אחד שעובד עם Windows ישן וחדש, macOS ו-Linux. Windows חדש ו-Linux מציגים שני מתאמי רשת. ליבה ללא RNDIS יוצרת NCM בלבד."
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0: המחשב מקבל כתובת מטווח היצרן, כפי ש-Android נותן, ו-Linux קורא לחיבור eth0 במקום usb0. אין השפעה על Windows ו-macOS."
-
-msgid "Invalid USB network name"
-msgstr "שם רשת USB לא תקין"

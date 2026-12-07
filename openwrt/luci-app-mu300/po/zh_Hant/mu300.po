@@ -649,11 +649,26 @@ msgstr "永久"
 msgid "Enable selected protocol"
 msgstr "啟用所選協定"
 
+msgid "Name on a Linux computer"
+msgstr "在 Linux 電腦上的名稱"
+
+msgid "usb0 (the default)"
+msgstr "usb0（預設）"
+
+msgid "eth0, as with Android"
+msgstr "eth0，與 Android 相同"
+
 msgid "Save; apply after reboot"
 msgstr "儲存，重新開機後套用"
 
 msgid "NCM is the default. Windows does not natively support ECM; RNDIS changes enumeration. With Enable selected protocol off, only your choice is saved. Next reboot only applies once, then returns to NCM."
 msgstr "預設為 NCM。Windows 未原生支援 ECM；RNDIS 會改變列舉方式。關閉「啟用所選協定」時只會儲存選擇；「僅限下次重新開機」只套用一次，之後恢復為 NCM。"
+
+msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
+msgstr "NCM + RNDIS：一條傳輸線即可用於新舊 Windows、macOS 與 Linux。較新的 Windows 與 Linux 會顯示兩個網路介面卡。沒有 RNDIS 的核心只建立 NCM。"
+
+msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
+msgstr "eth0：電腦取得廠商位址範圍內的位址（與 Android 相同），Linux 會將連線命名為 eth0 而非 usb0。Windows 與 macOS 不受影響。"
 
 msgid "USB adapters"
 msgstr "USB 網路卡"
@@ -1345,6 +1360,9 @@ msgstr "使用中"
 msgid "Uptime %s"
 msgstr "已運作 %s"
 
+msgid "No SIM card"
+msgstr "未插卡"
+
 msgid "Radio off"
 msgstr "射頻已關閉"
 
@@ -1398,6 +1416,12 @@ msgstr "允許"
 
 msgid "Off"
 msgstr "關"
+
+msgid "Roaming now"
+msgstr "目前漫遊"
+
+msgid "Home network"
+msgstr "本地網路"
 
 msgid "LTE anchor"
 msgstr "LTE 錨點"
@@ -1788,6 +1812,30 @@ msgstr "這會移除一個已不再安裝的套件的 DNS 轉發。如果沒有�
 
 msgid "Repair DNS"
 msgstr "修復 DNS"
+
+msgid "Unsigned packages"
+msgstr "未簽署套件"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt 只安裝由裝置信任的金鑰簽署的套件。允許未簽署套件後，系統 > 軟體可以安裝你上傳的套件檔案或來自無簽章來源的套件；僅對來自可信來源的套件這樣做。"
+
+msgid "Unsigned packages are allowed"
+msgstr "已允許未簽署套件"
+
+msgid "Only signed packages (default)"
+msgstr "僅已簽署套件（預設）"
+
+msgid "Allow signed packages only"
+msgstr "僅允許已簽署套件"
+
+msgid "Allow unsigned packages"
+msgstr "允許未簽署套件"
+
+msgid "Allow unsigned packages?"
+msgstr "允許未簽署套件？"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "沒有有效簽章的套件可能包含任何內容，並以 root 身分執行。僅在安裝你信任的套件時允許，完成後請再次關閉。"
 
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "裝置上自行安裝的套件不屬於發行映像。更新會記錄它們，新系統在首次開機並連網後會重新安裝。套件恢復之前，其設定會被暫存。"
@@ -3534,6 +3582,9 @@ msgstr "取得儀表板資訊失敗"
 msgid "The modem is restarting (network locks or a SIM switch): no live signal right now"
 msgstr "數據機正在重新啟動（網路鎖定或 SIM 切換）：暫時沒有即時訊號"
 
+msgid "The modem channels are busy with other readings; the live signal follows shortly"
+msgstr "模組通道正被其他讀取佔用，即時訊號稍後更新"
+
 msgid "Live signal read failed"
 msgstr "讀取即時訊號失敗"
 
@@ -3659,6 +3710,9 @@ msgstr "USB 網路模式無效"
 
 msgid "Invalid USB network scope"
 msgstr "USB 網路生效範圍無效"
+
+msgid "Invalid USB network name"
+msgstr "無效的 USB 網路名稱"
 
 msgid "Unknown USB setting"
 msgstr "未知的 USB 設定"
@@ -4326,33 +4380,3 @@ msgstr "此檔案比已安裝的版本舊：需要確認"
 
 msgid "The release source was not changed"
 msgstr "發行來源未變更"
-
-msgid "No SIM card"
-msgstr "未插卡"
-
-msgid "Roaming now"
-msgstr "目前漫遊"
-
-msgid "Home network"
-msgstr "本地網路"
-
-msgid "The modem channels are busy with other readings; the live signal follows shortly"
-msgstr "模組通道正被其他讀取佔用，即時訊號稍後更新"
-
-msgid "Name on a Linux computer"
-msgstr "在 Linux 電腦上的名稱"
-
-msgid "usb0 (the default)"
-msgstr "usb0（預設）"
-
-msgid "eth0, as with Android"
-msgstr "eth0，與 Android 相同"
-
-msgid "NCM + RNDIS: one cable that works on old and new Windows, macOS and Linux. Newer Windows and Linux show two network adapters. A kernel without RNDIS makes NCM alone."
-msgstr "NCM + RNDIS：一條傳輸線即可用於新舊 Windows、macOS 與 Linux。較新的 Windows 與 Linux 會顯示兩個網路介面卡。沒有 RNDIS 的核心只建立 NCM。"
-
-msgid "eth0: the computer gets an address from the maker's range, as Android gives it, and Linux names the link eth0 rather than usb0. Windows and macOS are not affected."
-msgstr "eth0：電腦取得廠商位址範圍內的位址（與 Android 相同），Linux 會將連線命名為 eth0 而非 usb0。Windows 與 macOS 不受影響。"
-
-msgid "Invalid USB network name"
-msgstr "無效的 USB 網路名稱"
