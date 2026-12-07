@@ -1,0 +1,87 @@
+--- a/usr/share/ucode/luci/dispatcher.uc
++++ b/usr/share/ucode/luci/dispatcher.uc
+@@ -492,8 +492,45 @@
+ 		push(bytes, sprintf('%02x', rand() % 256));
+ 
+ 	return join('', bytes);
++}
++
++/* MU300: NFC tap-to-approve (mu300-tap-login enable web, docs/design/NFC-TAP-LOGIN.md). With WEB=1 a login with the
++ * right password becomes a session - gets its token - only once a phone was held to the device within the window. */
++function mu300_tap_on() {
++	let f = open('/etc/mu300/tap-login.conf');
++	let on = false;
++
++	if (f) {
++		for (let l = f.read('line'); length(l); l = f.read('line'))
++			on = (trim(l) == 'WEB=1') ? true : (match(trim(l), /^WEB=/) ? false : on);
++		f.close();
++	}
++
++	return on;
++}
++
++/* the login page says that a tap follows the password, and once it is sent, to hold the phone to the device now (the
++ * request waits for the tap): a script after the theme's page, so no theme template is touched */
++function mu300_tap_hint() {
++	if (!mu300_tap_on())
++		return;
++
++	http.write(`<script>(function(){
++var l=(navigator.language||'').toLowerCase(),t=l.indexOf('tr')==0?['Bu cihaz şifreden sonra bir NFC dokunuşu ister.','Şimdi telefonu cihaza yaklaştırın (30 saniye içinde).']:l.indexOf('zh')==0?['此设备在密码之后还需要一次 NFC 碰触。','请现在把手机靠近设备（30 秒内）。']:['This device asks for an NFC tap after the password.','Hold a phone to the device now (within 30 seconds).'];
++var f=document.querySelector('form');if(!f)return;
++var n=document.createElement('p');n.id='mu300-tap-note';n.textContent=t[0];n.style.cssText='margin:12px 0;opacity:.8';f.appendChild(n);
++f.addEventListener('submit',function(){n.textContent=t[1];n.style.cssText='margin:12px 0;padding:10px;border-radius:8px;font-weight:600;background:#2a6;color:#fff';});
++})();</script>`);
+ }
+ 
++function mu300_tap(path) {
++	if (!mu300_tap_on())
++		return true;
++
++	return system([ '/opt/mu300/bin/mu300-tap-login', 'wait', '',
++		`luci /${join('/', path)} from ${http.getenv('REMOTE_ADDR') || '?'}` ]) == 0;
++}
++
+ function session_setup(user, pass, path) {
+ 	let timeout = uci.get('luci', 'sauth', 'sessiontime');
+ 	let login = ubus.call("session", "login", {
+@@ -503,6 +540,15 @@
+ 	});
+ 
+ 	openlog('dispatcher.uc');
++	if (type(login?.ubus_rpc_session) == 'string' && !mu300_tap(path)) {
++		ubus.call("session", "destroy", { ubus_rpc_session: login.ubus_rpc_session });
++		syslog(LOG_WARNING|LOG_AUTHPRIV, "luci: login without the NFC tap on /%s for %s from %s",
++			join('/', map(path, p => urlencode(p))), urlencode(user || "?"), http.getenv("REMOTE_ADDR") || "?");
++		closelog();
++
++		return null;
++	}
++
+ 	if (type(login?.ubus_rpc_session) == 'string') {
+ 		ubus.call("session", "set", {
+ 			ubus_rpc_session: login.ubus_rpc_session,
+@@ -950,14 +996,20 @@
+ 
+ 					if (runtime.is_ucode_template(theme_sysauth) || runtime.is_lua_template(theme_sysauth)) {
+ 						try {
+-							return runtime.render(theme_sysauth, scope);
++							runtime.render(theme_sysauth, scope);
++							mu300_tap_hint();
++
++							return;
+ 						}
+ 						catch (e) {
+ 							runtime.env.media_error = `${e}`;
+ 						}
+ 					}
+ 
+-					return runtime.render('sysauth', scope);
++					runtime.render('sysauth', scope);
++					mu300_tap_hint();
++
++					return;
+ 				}
+ 
+ 				let cookie_name = (http.getenv('HTTPS') == 'on') ? 'sysauth_https' : 'sysauth_http',

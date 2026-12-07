@@ -27,7 +27,7 @@ case ${1:-} in
 esac'''
 
 
-class TapLogin(ShellTest):
+class TapBase(ShellTest):
     def setUp(self):
         super().setUp()
         self.root = self.tmp / 'root'
@@ -62,6 +62,8 @@ class TapLogin(ShellTest):
         p = self.tmp / 'nfc.log'
         return p.read_text().splitlines() if p.exists() else []
 
+
+class TapLogin(TapBase):
     def test_a_tap_approves_and_the_tag_gets_its_wifi_back(self):
         for shell in self.each_shell():
             self.fresh(['active', 'active', 'inactive', 'active'])
@@ -303,8 +305,92 @@ class TapLogin(ShellTest):
     def test_usage(self):
         for shell in self.each_shell():
             self.assertEqual(self.run_tap(shell, 'wait', 'x').returncode, 2)
-            self.assertEqual(self.run_tap(shell, 'enable', 'web').returncode, 2)
+            self.assertEqual(self.run_tap(shell, 'enable', 'bluetooth').returncode, 2)
             self.assertEqual(self.run_tap(shell, 'nonsense').returncode, 2)
+
+
+class WebGate(TapBase):
+    """enable web: WEB=1 and rpcd's ACL without session.login for unauthenticated /ubus callers (so LuCI's page, which
+    asks for the tap, is the only way in); apply puts the ACL as the setting says (an update brings the image's back)"""
+
+    STOCK_ACL = ('{\n\t"unauthenticated": {\n\t\t"description": "Access controls for unauthenticated requests",\n'
+                 '\t\t"read": {\n\t\t\t"ubus": {\n\t\t\t\t"session": [\n\t\t\t\t\t"access",\n\t\t\t\t\t"login"\n'
+                 '\t\t\t\t]\n\t\t\t}\n\t\t}\n\t}\n}\n')
+
+    def setUp(self):
+        super().setUp()
+        (self.root / 'usr' / 'share' / 'rpcd' / 'acl.d').mkdir(parents=True)
+        (self.root / 'usr' / 'share' / 'ucode' / 'luci').mkdir(parents=True)
+        (self.root / 'etc' / 'openwrt_release').write_text('DISTRIB_ID=OpenWrt\n')
+        self.acl = self.root / 'usr' / 'share' / 'rpcd' / 'acl.d' / 'unauthenticated.json'
+        self.disp = self.root / 'usr' / 'share' / 'ucode' / 'luci' / 'dispatcher.uc'
+
+    def session_methods(self):
+        import json
+        return json.loads(self.acl.read_text())['unauthenticated']['read']['ubus']['session']
+
+    def test_enable_and_disable_web(self):
+        for shell in self.each_shell():
+            self.acl.write_text(self.STOCK_ACL)
+            self.disp.write_text('function session_setup() {}\n')   # a LuCI without the gate
+            self.fresh(['active', 'inactive'])
+            r = self.run_tap(shell, 'enable', 'web')
+            self.assertEqual(r.returncode, 1)
+            self.assertIn('no tap gate', r.stderr)
+            self.disp.write_text('function mu300_tap_on() {}\n')
+            self.fresh(['active'])
+            r = self.run_tap(shell, 'enable', 'web')                  # the test tap is required
+            self.assertEqual(r.returncode, 1)
+            self.assertEqual(self.session_methods(), ['access', 'login'])
+            self.fresh(['active', 'inactive'])
+            r = self.run_tap(shell, 'enable', 'web')
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(self.session_methods(), ['access'])
+            self.assertIn('WEB=1\n', (self.root / 'etc' / 'mu300' / 'tap-login.conf').read_text())
+            self.assertIn('web: on', self.run_tap(shell, 'status').stdout)
+            r = self.run_tap(shell, 'disable', 'web')
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(self.session_methods(), ['access', 'login'])
+            self.assertIn('web: off', self.run_tap(shell, 'status').stdout)
+            (self.root / 'etc' / 'mu300' / 'tap-login.conf').unlink()
+
+    def test_apply_after_an_update(self):
+        for shell in self.each_shell():
+            # the update brought the image's ACL back while WEB=1: apply closes it again; with WEB=0 it is left alone
+            (self.root / 'etc' / 'mu300' / 'tap-login.conf').write_text('WEB=1\n')
+            self.acl.write_text(self.STOCK_ACL)
+            self.assertEqual(self.run_tap(shell, 'apply').returncode, 0)
+            self.assertEqual(self.session_methods(), ['access'])
+            (self.root / 'etc' / 'mu300' / 'tap-login.conf').write_text('WEB=0\n')
+            self.acl.write_text(self.STOCK_ACL)
+            self.assertEqual(self.run_tap(shell, 'apply').returncode, 0)
+            self.assertEqual(self.acl.read_text(), self.STOCK_ACL)    # untouched
+            (self.root / 'etc' / 'mu300' / 'tap-login.conf').unlink()
+            self.assertEqual(self.run_tap(shell, 'apply').returncode, 0)
+            self.assertEqual(self.acl.read_text(), self.STOCK_ACL)
+
+
+class WebGateBuild(unittest.TestCase):
+    """the dispatcher patch and where the build applies it"""
+
+    def test_the_patch(self):
+        from helpers import TOP
+        patch = (TOP / 'openwrt' / 'patches' / 'luci-dispatcher-tap-login.patch').read_text()
+        self.assertIn('+++ b/usr/share/ucode/luci/dispatcher.uc', patch)
+        # the session is destroyed and no token set when the tap does not come; the tool is called without a shell
+        self.assertIn("+\tif (type(login?.ubus_rpc_session) == 'string' && !mu300_tap(path)) {", patch)
+        self.assertIn('+\t\tubus.call("session", "destroy", { ubus_rpc_session: login.ubus_rpc_session });', patch)
+        self.assertIn("+\treturn system([ '/opt/mu300/bin/mu300-tap-login', 'wait', '',", patch)
+        # the login page's hint, after the theme's page
+        self.assertIn('+\t\t\t\t\t\t\tmu300_tap_hint();', patch)
+        build = (TOP / 'openwrt' / 'build-rootfs.sh').read_text()
+        self.assertIn('-v "$TAPPATCH":/in/luci-dispatcher-tap-login.patch:ro', build)
+        apply = 'patch --batch --fuzz=0 -d $R -p1 -i /in/luci-dispatcher-tap-login.patch'
+        self.assertIn(apply, build)
+        self.assertLess(build.index(apply), build.index('apk del patch'))
+        self.assertIn('mu300-user-packages mu300-tap-login mu300-adbd; do', build)
+        init = (TOP / 'openwrt' / 'overlay' / 'etc' / 'init.d' / 'mu300-tap-login').read_text()
+        self.assertIn('START=11', init)   # before rpcd (12): the ACL in force when it reads it
 
 
 class TapShell(ShellTest):

@@ -1,0 +1,6 @@
+#!/bin/sh /etc/rc.common
+# NFC tap-to-approve for LuCI logins (mu300-tap-login enable web): before rpcd starts, its ACL for unauthenticated
+# /ubus callers as the settings say. An update brings the image's ACL file back; this puts the setting in force again.
+START=11
+boot() { /opt/mu300/bin/mu300-tap-login apply; }
+start() { /opt/mu300/bin/mu300-tap-login apply; }

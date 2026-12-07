@@ -1052,12 +1052,17 @@ class Rules(unittest.TestCase):
                  'openwrt/patches/fw4-old-kernel-flowtable.patch': 'x\n',
                  'openwrt/patches/wifi-scripts-no-dfs.patch': 'x\n',
                  'openwrt/patches/wifi-scripts-wpa2-only.patch': 'x\n',
-                 'openwrt/patches/sysntpd-ip-first.patch': 'x\n'}
+                 'openwrt/patches/sysntpd-ip-first.patch': 'x\n',
+                 'openwrt/patches/luci-dispatcher-tap-login.patch': 'x\n'}
         for system in ('openwrt', 'openwrt-luci'):
             with self.subTest(system=system, missing='the sysntpd patch'):
                 r = run({cell: 'x\n', v6: 'x\n', **{k: v for k, v in patch.items() if 'sysntpd' not in k}}, system)
                 self.assertEqual(r.returncode, 1, r.stderr)
                 self.assertIn('sysntpd-ip-first.patch', r.stderr)
+            with self.subTest(system=system, missing='the LuCI tap-login patch'):
+                r = run({cell: 'x\n', v6: 'x\n', **{k: v for k, v in patch.items() if 'tap-login' not in k}}, system)
+                self.assertEqual(r.returncode, 1, r.stderr)
+                self.assertIn('luci-dispatcher-tap-login.patch', r.stderr)
             with self.subTest(system=system, missing='the WPA2-only patch'):
                 r = run({cell: 'x\n', v6: 'x\n', **{k: v for k, v in patch.items() if 'wpa2' not in k}}, system)
                 self.assertEqual(r.returncode, 1, r.stderr)

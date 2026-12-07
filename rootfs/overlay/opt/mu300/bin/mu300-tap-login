@@ -16,6 +16,12 @@
 #                                     detect does not work cannot lock its owner out); root's login shell becomes
 #                                     mu300-tapshell, which asks for the tap and then starts the usual shell
 #   mu300-tap-login disable ssh       back to the password or key alone
+#   mu300-tap-login enable web        OpenWrt: a LuCI login with the right password waits for the tap before it becomes
+#                                     a session (a patch of LuCI's dispatcher asks "wait"); rpcd's session.login is no
+#                                     longer open to unauthenticated /ubus callers, which would skip LuCI's page
+#   mu300-tap-login disable web       LuCI and /ubus as before
+#   mu300-tap-login apply             at boot (/etc/init.d/mu300-tap-login): rpcd's ACL as the settings say (an update
+#                                     brings the image's file back)
 #   Settings (/etc/mu300/tap-login.conf): MODE=tap (default) or code (an interactive SSH login asks for the code; scp,
 #   sftp and commands, which cannot type it, take a tap); WINDOW=30 seconds; TAG=url (default) or keep;
 #   CODE_URL=https://... (the code is appended to it).
@@ -224,13 +230,24 @@ cmd_code() {
 }
 
 cmd_enable() {
-    [ "${1:-}" = ssh ] || die "usage: mu300-tap-login enable ssh" 2
+    case ${1:-} in ssh|web) ;; *) die "usage: mu300-tap-login enable ssh|web" 2 ;; esac
     [ -n "$R" ] || [ "$(id -u)" = 0 ] || die "run as root"
     [ -n "$(line)" ] || die "this device has no NFC field detect" 4
-    [ -x "$R$TAPSHELL" ] || die "$TAPSHELL is missing"
+    if [ "$1" = web ]; then
+        [ -e "$R/etc/openwrt_release" ] && [ -f "$R/usr/share/ucode/luci/dispatcher.uc" ] || die "no LuCI on this system"
+        grep -q mu300_tap "$R/usr/share/ucode/luci/dispatcher.uc" || die "this LuCI has no tap gate (an older image?)"
+    else
+        [ -x "$R$TAPSHELL" ] || die "$TAPSHELL is missing"
+    fi
     if [ "${2:-}" != --no-test ]; then
-        echo "Hold a phone to the device now (60 s): a tap that is not seen leaves SSH as it is." >&2
-        cmd_wait 60 "enable ssh" || die "no tap seen: SSH logins are not gated"
+        echo "Hold a phone to the device now (60 s): a tap that is not seen leaves the logins as they are." >&2
+        cmd_wait 60 "enable $1" || die "no tap seen: $1 logins are not gated"
+    fi
+    if [ "$1" = web ]; then
+        conf_put WEB 1 || die "cannot write $CONF"
+        cmd_apply
+        echo "LuCI logins need a tap from now on (SSH, the serial console and adb do not, unless enable ssh)."
+        return 0
     fi
     cur=$(root_shell)
     [ "$cur" = "$TAPSHELL" ] || conf_put SHELL "${cur:-/bin/ash}" || die "cannot write $CONF"
@@ -243,18 +260,45 @@ cmd_enable() {
     echo "SSH logins need a tap from now on (the serial console and adb do not)."
 }
 cmd_disable() {
-    [ "${1:-}" = ssh ] || die "usage: mu300-tap-login disable ssh" 2
+    case ${1:-} in ssh|web) ;; *) die "usage: mu300-tap-login disable ssh|web" 2 ;; esac
     [ -n "$R" ] || [ "$(id -u)" = 0 ] || die "run as root"
+    if [ "$1" = web ]; then
+        conf_put WEB 0 || die "cannot write $CONF"
+        cmd_apply
+        echo "LuCI logins need no tap."
+        return 0
+    fi
     sh=$(conf SHELL /bin/ash)
     case $sh in /*) ;; *) sh=/bin/ash ;; esac
     [ "$(root_shell)" != "$TAPSHELL" ] || passwd_shell "$sh" || die "cannot change root's login shell"
     conf_put SSH 0 || die "cannot write $CONF"
     echo "SSH logins need no tap."
 }
+# rpcd's ACL for unauthenticated /ubus callers: session.login there would make a session without LuCI's page (and so
+# without the tap); with the web gate on only "access" stays
+ACL=$R/usr/share/rpcd/acl.d/unauthenticated.json
+acl_write() {  # acl_write login|nologin
+    _m='"access", "login"'; [ "$1" = nologin ] && _m='"access"'
+    [ -f "$ACL" ] || return 0
+    printf '{\n\t"unauthenticated": {\n\t\t"description": "Access controls for unauthenticated requests",\n\t\t"read": {\n\t\t\t"ubus": {\n\t\t\t\t"session": [ %s ]\n\t\t\t}\n\t\t}\n\t}\n}\n' "$_m" > "$ACL.new" &&
+        mv "$ACL.new" "$ACL"
+}
+rpcd_reload() { [ -n "$R" ] || /etc/init.d/rpcd reload >/dev/null 2>&1 || :; }
+cmd_apply() {
+    if [ "$(conf WEB 0)" = 1 ]; then
+        grep -q '"login"' "$ACL" 2>/dev/null || return 0
+        acl_write nologin && rpcd_reload
+    else
+        [ -f "$ACL" ] && ! grep -q '"login"' "$ACL" || return 0
+        acl_write login && rpcd_reload
+    fi
+}
+
 cmd_status() {
     set -- $(line)
     if [ $# = 2 ]; then echo "field detect: $1 line $2 ($(level "$1" "$2"))"; else echo "field detect: none on this device"; fi
     echo "ssh: $([ "$(conf SSH 0)" = 1 ] && [ "$(root_shell)" = "$TAPSHELL" ] && echo on || echo off)"
+    echo "web: $([ "$(conf WEB 0)" = 1 ] && echo on || echo off)"
     echo "mode: $(conf MODE tap)"
     echo "window: $(conf WINDOW 30) s"
 }
@@ -263,7 +307,8 @@ case ${1:-status} in
     status) cmd_status ;;
     wait) shift; cmd_wait "$@" ;;
     code) shift; cmd_code "$@" ;;
-    _restore) nap "$2"; RESTORE=$3; tag_restore ;;   # internal: the record back, a few seconds after a tap
+    _restore) nap "$2"; RESTORE=$3; tag_restore ;;
+    apply) cmd_apply ;;   # internal: the record back, a few seconds after a tap
     enable) shift; cmd_enable "$@" ;;
     disable) shift; cmd_disable "$@" ;;
     *) sed -n '2,20s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;

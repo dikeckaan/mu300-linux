@@ -1,7 +1,7 @@
 # NFC "tap to approve" login (design, proposal)
 
-Status: SSH in tap and code mode implemented (mu300-tap-login, mu300-tapshell, the site's /login/ page) and run on a V50;
-the web (LuCI) gate is the next step. Devices: U30 Air and V50 (they have the tag); not the F50 or the M3 (no
+Status: SSH (tap and code mode) and LuCI (tap mode) implemented and run on a V50: mu300-tap-login, mu300-tapshell, the
+site's /login/ page, a patch of LuCI's dispatcher. Cockpit (Ubuntu) and a code mode for LuCI are not done. Devices: U30 Air and V50 (they have the tag); not the F50 or the M3 (no
 NFC). Off by default.
 
 ## What the hardware can do
@@ -84,6 +84,17 @@ field-detect plumbing that both need), then mode 2's URL form.
 ## Where it hooks in
 
 ### Web (LuCI, OpenWrt)
+
+**As built (2026-12-07):** simpler than the plan below, and checked on a V50: `openwrt/patches/luci-dispatcher-tap-login.patch`
+makes `session_setup()` call `mu300-tap-login wait` (as an argument array, no shell) right after rpcd accepted the
+password and before the session gets its token; no tap within the window and the session is destroyed and the login
+page comes back (the browser shows the login as loading meanwhile). With the gate on the login page gets a line
+("This device asks for an NFC tap after the password", Turkish and Chinese by the browser's language), which on submit
+turns into "Hold a phone to the device now". `mu300-tap-login enable web` also takes `login` out of rpcd's
+`unauthenticated` ACL (only `access` stays), because a `session.login` over `/ubus` would otherwise make a full root
+session without LuCI's page; `/etc/init.d/mu300-tap-login` (START=11, before rpcd) puts it back that way after an
+update brings the image's file. On the V50: the ACL check `session access ... login` gave false, a LuCI login in a
+browser waited and went through with a tap.
 
 LuCI logs in through rpcd's `session.login`. A build patch to LuCI's dispatcher (applied with `--fuzz=0`, like the
 fw4 and wifi-scripts patches) changes what happens after a correct password when tap login is on:
