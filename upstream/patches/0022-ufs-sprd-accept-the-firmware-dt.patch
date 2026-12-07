@@ -12,7 +12,7 @@
 +			legacy = "ufs_soft_rst";
 +		else if (!strcmp(rci->name, "device"))
 +			legacy = "ufsdev_soft_rst";
-+		if (legacy)
++		if (legacy && PTR_ERR(rci->rc) != -EPROBE_DEFER)
 +			rci->rc = devm_reset_control_get(dev, legacy);
 +	}
 +	if (IS_ERR(rci->rc)) {
@@ -39,7 +39,7 @@
 +			legacy = "phy_sram_init_done";
 +		else if (!strcmp(sysci->name, "sprd,aon-apb-syscon"))
 +			legacy = "aon_apb_ufs_clk_en";
-+		if (legacy)
++		if (legacy && PTR_ERR(sysci->regmap) != -EPROBE_DEFER)
 +			sysci->regmap = syscon_regmap_lookup_by_phandle_args(dev->of_node, legacy, 2, args);
 +	}
  	if (IS_ERR(sysci->regmap)) {
