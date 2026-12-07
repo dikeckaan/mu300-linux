@@ -811,9 +811,11 @@ return view.extend({
 		var regmap = { 0: _('Not registered'), 1: _('Registered'), 2: _('Searching'), 3: _('Registration denied'), 4: _('Unknown'), 5: _('Registered (roaming)'), 7: _('Emergency only'), 8: _('Emergency only'), 10: _('Registered') };
 		var reg = simAbsent ? _('No SIM card') : '--';
 		if (c && c.reg) {
-			reg = regmap[c.reg.stat] || _('Status %s').format(c.reg.stat);
+			/* a stat 8 that names the serving cell is a registration on this firmware (issue #471) */
+			var rs = function(r) { return r.stat == 8 && M.servingReg(r) ? 1 : r.stat; };
+			reg = regmap[rs(c.reg)] || _('Status %s').format(c.reg.stat);
 			if (c.reg.tac) reg += ' · TAC ' + c.reg.tac;
-			if (c.reg5g && (c.reg5g.stat == 1 || c.reg5g.stat == 5)) reg += ' · 5G ' + regmap[c.reg5g.stat];
+			if (M.servingReg(c.reg5g)) reg += ' · 5G ' + regmap[rs(c.reg5g)];
 		} else if (c && c.error) reg = M.errText(c);
 		M.set('reg', reg);
 		/* the setting (and the hold), then whether the card is roaming now (kanoqwq's c84da8ba): from the 5G and the

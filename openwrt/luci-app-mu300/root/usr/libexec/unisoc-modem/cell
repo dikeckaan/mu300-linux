@@ -542,6 +542,14 @@ R4=$(printf '%s\n' "$CEREG" | tr -d '"' | awk -F',' '{ gsub(/ /,"",$2); print $2
 R5=$(printf '%s\n' "$C5GREG" | tr -d '"' | awk -F',' '{ gsub(/ /,"",$2); print $2 }')
 REGISTERED=0
 case "$R4:$R5" in 1:*|5:*|10:*|*:1|*:5|*:10) REGISTERED=1 ;; esac
+# Issue #471: some firmware (a U30 Air on 5G SA, China Telecom) says stat 8 ("emergency only" in 27.007) while it is
+# registered, data up, with the serving cell's TAC and cell ID in the same answer. A stat 8 that names a cell counts.
+if [ "$REGISTERED" = 0 ]; then
+    for L in "$CEREG" "$C5GREG"; do
+        printf '%s\n' "$L" | tr -d '"' | awk -F',' '{ gsub(/ /,"",$2); gsub(/ /,"",$3); gsub(/ /,"",$4)
+            exit !($2 == "8" && $3 ~ /^[0-9A-Fa-f]+$/ && $4 ~ /^[0-9A-Fa-f]+$/) }' && REGISTERED=1
+    done
+fi
 SP_LTE=; SP_LTEPHY=; SP_NR=; SP_LN=; SP_NRNB=; QOS=; COPS=
 if [ "$REGISTERED" = 1 ]; then
     SP_LTE=$(at 'AT+SPENGMD=0,6,0' 2 | grep -v '^AT' | grep -- '-' | head -n1)
