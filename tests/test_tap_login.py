@@ -49,7 +49,7 @@ class TapBase(ShellTest):
         return base
 
     def fresh(self, levels, tag='wifi: Home (with its password)'):
-        for f in ('calls', 'nfc.log', 'syslog'):
+        for f in ('calls', 'nfc.log', 'syslog', 'run/tap-login.cooldown'):
             (self.tmp / f).unlink(missing_ok=True)
         (self.tmp / 'levels').write_text('\n'.join(levels) + '\n')
         (self.tmp / 'uptime').write_text('100.00 0.00\n')
@@ -302,6 +302,49 @@ class TapLogin(TapBase):
             self.assertEqual(self.nfc_log()[-1], 'wifi')
             self.assertFalse((self.tmp / 'run' / 'tap-login.lock').exists())
 
+    def test_a_login_without_a_tap_holds_the_next_ones_off(self):
+        """after a wait without approval new ones are refused for 60 s, then 120 s, ... (1 h at most), so a login
+        cannot be kept waiting round the clock for the owner's next tap; an approval resets it"""
+        for shell in self.each_shell():
+            (self.tmp / 'run' / 'tap-login.cooldown').unlink(missing_ok=True)
+            self.fresh(['active'])
+            self.assertEqual(self.run_tap(shell, 'wait', '3').returncode, 1)
+            cool = self.tmp / 'run' / 'tap-login.cooldown'
+            until, n = cool.read_text().split()
+            self.assertEqual(n, '1')
+            now = int((self.tmp / 'uptime').read_text().split('.')[0])
+            self.assertEqual(int(until) - now, 60)
+            # within it: refused at once, the tag untouched, said in the log
+            for f in ('calls', 'nfc.log', 'syslog'):   # not fresh(): that clears the cooldown too
+                (self.tmp / f).unlink(missing_ok=True)
+            (self.tmp / 'levels').write_text('active\ninactive\n')
+            (self.tmp / 'uptime').write_text(f'{now + 10}.00 0.00\n')
+            r = self.run_tap(shell, 'wait', '5', 'ssh 10.0.0.66')
+            self.assertEqual(r.returncode, 3)
+            self.assertIn('too soon', r.stderr)
+            self.assertEqual(self.nfc_log(), [])
+            self.assertIn('refused (too soon after a login without a tap): ssh 10.0.0.66', (self.tmp / 'syslog').read_text())
+            # after it, another one without a tap doubles it; a tap afterwards clears it
+            (self.tmp / 'uptime').write_text(f'{int(until) + 1}.00 0.00\n')
+            (self.tmp / 'levels').write_text('active\n'); (self.tmp / 'calls').unlink(missing_ok=True)
+            self.assertEqual(self.run_tap(shell, 'wait', '3', MU300_TAP_UPTIME=self.tmp / 'uptime').returncode, 1)
+            until2, n2 = cool.read_text().split()
+            self.assertEqual(n2, '2')
+            now2 = int((self.tmp / 'uptime').read_text().split('.')[0])
+            self.assertEqual(int(until2) - now2, 120)
+            (self.tmp / 'uptime').write_text(f'{int(until2) + 1}.00 0.00\n')
+            (self.tmp / 'levels').write_text('active\ninactive\n'); (self.tmp / 'calls').unlink(missing_ok=True)
+            self.assertEqual(self.run_tap(shell, 'wait', '5').returncode, 0)
+            self.assertFalse(cool.exists())
+            # the cap is an hour
+            cool.write_text('0 9\n')
+            (self.tmp / 'levels').write_text('active\n'); (self.tmp / 'calls').unlink(missing_ok=True)
+            self.assertEqual(self.run_tap(shell, 'wait', '3').returncode, 1)
+            until3, _ = cool.read_text().split()
+            now3 = int((self.tmp / 'uptime').read_text().split('.')[0])
+            self.assertEqual(int(until3) - now3, 3600)
+            cool.unlink()
+
     def test_usage(self):
         for shell in self.each_shell():
             self.assertEqual(self.run_tap(shell, 'wait', 'x').returncode, 2)
@@ -352,6 +395,23 @@ class WebGate(TapBase):
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(self.session_methods(), ['access', 'login'])
             self.assertIn('web: off', self.run_tap(shell, 'status').stdout)
+            (self.root / 'etc' / 'mu300' / 'tap-login.conf').unlink()
+
+    def test_status_says_when_the_gate_is_not_in_force(self):
+        for shell in self.each_shell():
+            (self.root / 'etc' / 'mu300' / 'tap-login.conf').write_text('WEB=1\n')
+            self.acl.write_text(self.STOCK_ACL)
+            self.disp.write_text('function session_setup() {}\n')   # a LuCI upgrade replaced the patched one
+            r = self.run_tap(shell, 'status')
+            self.assertIn('NOT IN FORCE', r.stdout)
+            r = self.run_tap(shell, 'apply')
+            self.assertIn('WARNING', r.stderr)
+            self.assertIn("LuCI's dispatcher has no tap gate", (self.tmp / 'syslog').read_text())
+            self.disp.write_text('function mu300_tap_on() {}\n')
+            self.acl.write_text(self.STOCK_ACL)
+            self.assertIn('/ubus session.login is open', self.run_tap(shell, 'status').stdout)
+            self.run_tap(shell, 'apply')
+            self.assertIn('web: on\n', self.run_tap(shell, 'status').stdout)
             (self.root / 'etc' / 'mu300' / 'tap-login.conf').unlink()
 
     def test_apply_after_an_update(self):

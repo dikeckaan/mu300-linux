@@ -153,6 +153,23 @@ edge() {
     esac
 }
 
+# After a wait that ended without approval (no tap, a wrong code) the next ones are refused for a while, longer each
+# time (60 s, 120 s, ... 1 h) until one is approved: a tap approves whichever login is waiting, so someone with the
+# password must not be able to keep one waiting, round the clock, for the owner's next tap for the Wi-Fi.
+COOL=$RUN/tap-login.cooldown
+cooling() {  # true while refused; says until when
+    set -- $(cat "$COOL" 2>/dev/null)
+    [ -n "${1:-}" ] && [ "$(now)" -lt "$1" ]
+}
+cool_more() {
+    set -- $(cat "$COOL" 2>/dev/null)
+    _n=$(( ${2:-0} + 1 )); _d=60; _i=1
+    while [ "$_i" -lt "$_n" ] && [ "$_d" -lt 3600 ]; do _d=$((_d * 2)); _i=$((_i + 1)); done
+    [ "$_d" -le 3600 ] || _d=3600
+    mkdir -p "$RUN" 2>/dev/null; echo "$(( $(now) + _d )) $_n" > "$COOL"
+}
+cool_reset() { rm -f "$COOL"; }
+
 take_lock() {
     mkdir -p "$RUN" 2>/dev/null
     if ! mkdir "$LOCK" 2>/dev/null; then
@@ -172,21 +189,23 @@ cmd_wait() {
     [ $# = 2 ] || die "this device has no NFC field detect" 4
     chip=$1 pin=$2
     take_lock || { say "refused (another login is waiting): $why"; die "another login is waiting for its tap" 3; }
+    if cooling; then say "refused (too soon after a login without a tap): $why"; die "too soon after a login that was not approved; try again later" 3; fi
     tag_prepare
     say "waiting ${secs}s for a tap: $why"
     EDGE=none
     if [ "${MU300_TAP_GPIOMON:-1}" = 1 ] && edge "$chip" "$pin" "$secs"; then
-        say "approved by a tap: $why"; APPROVED=1; return 0
+        say "approved by a tap: $why"; APPROVED=1; cool_reset; return 0
     elif [ "$EDGE" = none ]; then
         end=$(( $(now) + secs )); prev=$(level "$chip" "$pin")
         while [ "$(now)" -lt "$end" ]; do
             nap "$POLL"
             cur=$(level "$chip" "$pin")
-            if [ "$prev" = active ] && [ "$cur" = inactive ]; then say "approved by a tap: $why"; APPROVED=1; return 0; fi
+            if [ "$prev" = active ] && [ "$cur" = inactive ]; then say "approved by a tap: $why"; APPROVED=1; cool_reset; return 0; fi
             [ "$cur" = unknown ] || prev=$cur
         done
     fi
     say "no tap within ${secs}s: $why"
+    cool_more
     return 1
 }
 
@@ -202,6 +221,7 @@ cmd_code() {
     case $secs in ''|*[!0-9]*) die "usage: mu300-tap-login code [SECONDS] [WHY]" 2 ;; esac
     "$NFC" supported 2>/dev/null || die "this device has no NFC tag" 4
     take_lock || { say "refused (another login is waiting): $why"; die "another login is waiting for its tap" 3; }
+    if cooling; then say "refused (too soon after a login without a tap): $why"; die "too soon after a login that was not approved; try again later" 3; fi
     # 6 digits from the kernel's random source, never on a command line or in the log
     code=$(od -An -N4 -tu4 /dev/urandom | tr -d ' \n')
     code=$(printf '%06d' $((code % 1000000)))
@@ -211,7 +231,7 @@ cmd_code() {
     # the window ends the wait whatever the reading does: the read below has no timeout of its own in every shell
     ( nap "$secs"; kill -TERM $$ 2>/dev/null ) </dev/null >/dev/null 2>&1 &
     timer=$!
-    trap 'say "no code within ${secs}s: $why"; exit 1' TERM
+    trap 'say "no code within ${secs}s: $why"; cool_more; exit 1' TERM
     n=0
     while [ "$n" -lt 3 ]; do
         n=$((n + 1))
@@ -220,12 +240,13 @@ cmd_code() {
         got=$(printf '%s' "$got" | tr -cd 0-9)
         if [ "$got" = "$code" ]; then
             kill "$timer" 2>/dev/null; trap - TERM
-            say "approved by the code: $why"; APPROVED=1; return 0
+            say "approved by the code: $why"; APPROVED=1; cool_reset; return 0
         fi
         echo "Wrong code." >&2
     done
     kill "$timer" 2>/dev/null; trap - TERM
     say "refused (wrong code or none): $why"
+    cool_more
     return 1
 }
 
@@ -285,6 +306,12 @@ acl_write() {  # acl_write login|nologin
 }
 rpcd_reload() { [ -n "$R" ] || /etc/init.d/rpcd reload >/dev/null 2>&1 || :; }
 cmd_apply() {
+    if [ "$(conf WEB 0)" = 1 ] && [ -f "$R/usr/share/ucode/luci/dispatcher.uc" ] &&
+       ! grep -q mu300_tap_on "$R/usr/share/ucode/luci/dispatcher.uc"; then
+        # a LuCI package replaced the dispatcher: logins in LuCI need no tap now, whatever the setting says
+        say "WARNING: LuCI's dispatcher has no tap gate (a package upgrade?): LuCI logins are NOT gated"
+        echo "mu300-tap-login: WARNING: LuCI's dispatcher has no tap gate: LuCI logins are not gated" >&2
+    fi
     if [ "$(conf WEB 0)" = 1 ]; then
         grep -q '"login"' "$ACL" 2>/dev/null || return 0
         acl_write nologin && rpcd_reload
@@ -298,7 +325,18 @@ cmd_status() {
     set -- $(line)
     if [ $# = 2 ]; then echo "field detect: $1 line $2 ($(level "$1" "$2"))"; else echo "field detect: none on this device"; fi
     echo "ssh: $([ "$(conf SSH 0)" = 1 ] && [ "$(root_shell)" = "$TAPSHELL" ] && echo on || echo off)"
-    echo "web: $([ "$(conf WEB 0)" = 1 ] && echo on || echo off)"
+    if [ "$(conf WEB 0)" = 1 ]; then
+        if [ -f "$R/usr/share/ucode/luci/dispatcher.uc" ] && ! grep -q mu300_tap_on "$R/usr/share/ucode/luci/dispatcher.uc"; then
+            echo "web: on, but NOT IN FORCE: LuCI's dispatcher has no tap gate (a package upgrade replaced it)"
+        elif grep -q '"login"' "$ACL" 2>/dev/null; then
+            echo "web: on, but /ubus session.login is open (run: mu300-tap-login apply)"
+        else
+            echo "web: on"
+        fi
+    else
+        echo "web: off"
+    fi
+    cooling && echo "cooldown: new logins refused until uptime $(cut -d' ' -f1 "$COOL")"
     echo "mode: $(conf MODE tap)"
     echo "window: $(conf WINDOW 30) s"
 }
