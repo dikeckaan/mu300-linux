@@ -79,6 +79,10 @@ esac
 # (the U30 Air's firmware SAE offload is disabled, FINDINGS 80)
 WPA2PATCH=$TOP/openwrt/patches/wifi-scripts-wpa2-only.patch
 [ -s "$WPA2PATCH" ] || { echo "missing $WPA2PATCH" >&2; exit 1; }
+# the clock after a power cycle (#501): while the stock pool is set, sysntpd starts opt/mu300/bin/mu300-ntpd, which
+# tries NTP by IP first and falls back to the pool names (kanoqwq a9f0f951; applied below, with the static busybox)
+NTPPATCH=$TOP/openwrt/patches/sysntpd-ip-first.patch
+[ -s "$NTPPATCH" ] || { echo "missing $NTPPATCH" >&2; exit 1; }
 # the docker mounts of the panel system, as the positional parameters (OUT is read above): each path stays one
 # argument, spaces and all
 set --
@@ -162,6 +166,7 @@ docker run --rm --platform linux/arm64 \
   -v "$FW4FTPATCH":/in/fw4-old-kernel-flowtable.patch:ro \
   -v "$NODFSPATCH":/in/wifi-scripts-no-dfs.patch:ro \
   -v "$WPA2PATCH":/in/wifi-scripts-wpa2-only.patch:ro \
+  -v "$NTPPATCH":/in/sysntpd-ip-first.patch:ro \
   -v "$TOP/boot/module-order.txt":/in/module-order.txt:ro -v "$IN/out/modules":/in/modules:ro \
   $(opt out/modules.builtin modules.builtin) $(opt out/modules.builtin.modinfo modules.builtin.modinfo) \
   $(opt firmware firmware) $(opt android-subset android-subset) $(opt android-gpu-subset android-gpu-subset) \
@@ -296,6 +301,18 @@ grep -q "^.option alt_config_file ./etc/docker/daemon.json.$" $R/etc/config/dock
 # says WPA2-PSK only - the U30 Air firmware SAE offload is disabled (FINDINGS 80), and plain SAE never worked here
 patch --batch --fuzz=0 -d $R -p1 -i /in/wifi-scripts-wpa2-only.patch
 grep -q "mu300_sae_refused(k, interface.config)" $R/usr/share/ucode/wifi/hostapd.uc || { echo "wifi-scripts WPA2-only patch not applied" >&2; exit 1; }
+# NTP by IP first while the stock pool is set (#501): a clock left hours behind by a power cycle breaks the TLS of a
+# DNS proxy, and then the pool names never resolve. opt/mu300/bin/mu300-ntpd (overlay) needs the static busybox
+# (timeout, copied below); without it the stock sysntpd stays. The service keeps its own options, DHCP servers and
+# jail; a server list of the user is left as it is. It exempts nothing from the firewall or the VPN: the probe goes
+# the way all of the router traffic goes. --fuzz=0: a changed sysntpd fails the build
+if [ -e /in/busybox ]; then
+    patch --batch --fuzz=0 -d $R -p1 -i /in/sysntpd-ip-first.patch
+    grep -q "^PROG=/opt/mu300/bin/mu300-ntpd" $R/etc/init.d/sysntpd || { echo "sysntpd NTP patch not applied" >&2; exit 1; }
+    chmod 755 $R/opt/mu300/bin/mu300-ntpd
+else
+    rm -f $R/opt/mu300/bin/mu300-ntpd
+fi
 apk del patch >/dev/null   # out of packages.txt below, which lists what the image has
 if [ -d /in/luci-plugin ]; then
     [ -d /in/luci-overlay ] && cp -a /in/luci-overlay/. $R/
