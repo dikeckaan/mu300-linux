@@ -1,6 +1,6 @@
 # Hardware Notes
 
-**In one sentence:** the F50 and the U30 Air (and the experimental V50) are the same small Unisoc computer inside, and getting Linux to run on it
+**In one sentence:** the F50 and the U30 Air (and the V50) are the same small Unisoc computer inside, and getting Linux to run on it
 meant borrowing a few of Android's own programs and working around some quirky hardware.
 
 This is a friendly summary of [docs/FINDINGS.md](https://github.com/dikeckaan/mu300-linux/blob/main/docs/FINDINGS.md), the
@@ -19,7 +19,7 @@ project's lab notebook (symptom, cause, fix for every problem met). Section numb
 | GPU | Mali-G57 |
 | Bootloader | Unisoc LK, Trusty TEE, A/B slots |
 | U30 Air extras | 4050 mAh battery, SGM41511 (bq25601) charger, fuel gauge, NFC tag, Wi-Fi key |
-| V50 extras (experimental, §95) | two SIM slots, NFC, AW9523B LED controller; no battery |
+| V50 extras (§95) | two SIM slots, NFC, AW9523B LED controller; no battery |
 
 ## Where the memory goes (§27)
 
@@ -130,10 +130,11 @@ the device lands in Android about 20 minutes later. The cause is still open.
 * LEDs: network (blue 4G, white 5G, red no service) and Wi-Fi (on while the hotspot is up).
 * An SD card slot that can hold the Linux filesystem.
 
-## ZTE V50 (MU3351): experimental (§95)
+## ZTE V50 (MU3351) (§95)
 
 The V50 is the F50's platform (`ums9620_2h10_feimao`, T760) with two SIM slots, NFC and three front lamps. kano
-(kanoqwq) ported the project to it in his line; **nobody here has a V50 or has tested one**.
+(kanoqwq) ported the project to it; since 2026-12-07 it is also tested here (OpenWrt, 6.18.60: USB network, hotspot,
+mobile data, lamps, keys, NFC).
 
 * **How Linux tells it:** its device tree has an AW9523B LED controller at 0x5b on I2C3, which no F50's or U30 Air's
   has (both checked: no such node). The installers take only model `V50`, device `MU3351`, platform `ums9620`.
