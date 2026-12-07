@@ -976,8 +976,10 @@ class Rules(unittest.TestCase):
         # system (outside the panel block), so a changed fw4 fails the build instead of shipping without it.
         patch = (TOP / 'openwrt' / 'patches' / 'fw4-sipa-offload.patch').read_text()
         self.assertIn('+++ b/usr/share/ucode/fw4.uc', patch)
-        self.assertIn("+\t\t\tif (fs.access('/sys/class/net/sipa_eth0'))", patch)
-        self.assertIn("+\t\t\t\tpush(devices, 'sipa_eth0');", patch)
+        # the real ports under the bridge and each zone's L3 device that is up, from netifd (kanoqwq's 1ba12fd4)
+        self.assertIn('+\t\t// unisoc-flowtable-ports-v1', patch)
+        self.assertIn('+\t\t\t\tpush(devices, ...resolve_lower_devices(devstatus, device));', patch)
+        self.assertIn('+\t\t\t\t\tif (!e.invert && net?.up && net.device)', patch)
         text = (TOP / 'openwrt' / 'build-rootfs.sh').read_text()
         self.assertIn('-v "$FW4PATCH":/in/fw4-sipa-offload.patch:ro', text)
         apply = 'patch --batch --fuzz=0 -d $R -p1 -i /in/fw4-sipa-offload.patch'

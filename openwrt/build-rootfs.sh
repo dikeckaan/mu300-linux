@@ -274,12 +274,14 @@ printf "127.0.0.1\tlocalhost\n\n::1\tlocalhost ip6-localhost ip6-loopback\nff02:
 printf "mu300\n" > $R/etc/hostname   # the real one comes from uci (etc/uci-defaults/90-mu300)
 cp -a /in/opt-mu300 $R/opt/mu300
 cp -a /in/overlay/. $R/
-# mu300cell reports sipa_eth0 as l3_device only, so fw4 leaves it out of its software flowtable and the cellular
-# downlink takes the slow forwarding path. --fuzz=0: a changed fw4 that no longer matches fails the build.
+# The software flowtable of fw4 on the devices the traffic really crosses (kanoqwq 1ba12fd4): the bridge ports under br-lan
+# (usb0, wlan0) and the L3 device of each zone network that is up (mu300cell reports sipa_eth0 as l3_device only),
+# read from netifd - stock fw4 took br-lan itself, so every LAN flow failed to offload (ENOENT). --fuzz=0: a changed
+# fw4 that no longer matches fails the build.
 # (patch goes into the build container only: the image was copied above)
 apk add patch >/dev/null
 patch --batch --fuzz=0 -d $R -p1 -i /in/fw4-sipa-offload.patch
-grep -q sipa_eth0 $R/usr/share/ucode/fw4.uc || { echo "fw4 patch not applied" >&2; exit 1; }
+grep -q unisoc-flowtable-ports-v1 $R/usr/share/ucode/fw4.uc || { echo "fw4 patch not applied" >&2; exit 1; }
 patch --batch --fuzz=0 -d $R -p1 -i /in/fw4-old-kernel-flowtable.patch
 grep -q drop_old_flowtable $R/sbin/fw4 || { echo "fw4 flowtable patch not applied" >&2; exit 1; }
 # wifi-scripts: a driver without radar detection (no radar_detect_widths, the SC2355) never gets an access point on a
