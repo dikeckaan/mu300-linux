@@ -312,7 +312,7 @@ class TapLogin(TapBase):
             cool = self.tmp / 'run' / 'tap-login.cooldown'
             until, n = cool.read_text().split()
             self.assertEqual(n, '1')
-            self.assertEqual(int(until), 100 + 60)   # from the start of the wait (fresh() puts the clock at 100)
+            self.assertEqual(int(until), 100 + 3 + 60)   # from the end of the 3 s window (fresh() puts the clock at 100)
             now = int((self.tmp / 'uptime').read_text().split('.')[0])
             # within it: refused at once, the tag untouched, said in the log
             for f in ('calls', 'nfc.log', 'syslog'):   # not fresh(): that clears the cooldown too
@@ -330,7 +330,7 @@ class TapLogin(TapBase):
             self.assertEqual(self.run_tap(shell, 'wait', '3', MU300_TAP_UPTIME=self.tmp / 'uptime').returncode, 1)
             until2, n2 = cool.read_text().split()
             self.assertEqual(n2, '2')
-            self.assertEqual(int(until2), int(until) + 1 + 120)
+            self.assertEqual(int(until2), int(until) + 1 + 3 + 120)
             (self.tmp / 'uptime').write_text(f'{int(until2) + 1}.00 0.00\n')
             (self.tmp / 'levels').write_text('active\ninactive\n'); (self.tmp / 'calls').unlink(missing_ok=True)
             self.assertEqual(self.run_tap(shell, 'wait', '5').returncode, 0)
@@ -341,7 +341,7 @@ class TapLogin(TapBase):
             start3 = int((self.tmp / 'uptime').read_text().split('.')[0])
             self.assertEqual(self.run_tap(shell, 'wait', '3').returncode, 1)
             until3, _ = cool.read_text().split()
-            self.assertEqual(int(until3), start3 + 3600)
+            self.assertEqual(int(until3), start3 + 3 + 3600)
             cool.unlink()
 
     def test_a_wait_cut_short_counts_as_not_approved(self):

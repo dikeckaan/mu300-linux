@@ -150,7 +150,8 @@ make the factor worthless.
 * **Tap mode does not bind the tap to a login:** a tap approves whichever login is waiting. Someone with the password
   who starts a login just before the owner holds a phone to the device for another reason (the Wi-Fi record) gets in.
   Narrowed, not closed: one login waits at a time, every wait is logged with its address, and after a wait that ended
-  without approval new ones are refused for 60 s, doubling to an hour until one is approved, so a login cannot be kept
+  without approval new ones are refused for 60 s after its window, doubling to an hour until one is approved
+  (armed before the wait starts, so a dropped session counts too), so a login cannot be kept
   waiting round the clock. Code mode for LuCI is the fix (planned).
 * A package upgrade that replaces LuCI's dispatcher or rpcd's ACL file takes the web gate away until `apply` runs
   again: `/etc/init.d/mu300-tap-login` runs it every two minutes, and `status` and the log say when LuCI lost the gate.

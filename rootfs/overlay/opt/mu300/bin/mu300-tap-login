@@ -161,12 +161,13 @@ cooling() {  # true while refused; says until when
     set -- $(cat "$COOL" 2>/dev/null)
     [ -n "${1:-}" ] && [ "$(now)" -lt "$1" ]
 }
-cool_more() {
+cool_more() {  # cool_more WINDOW: armed before a wait of WINDOW seconds, counted from its end
+    _w=${1:-0}
     set -- $(cat "$COOL" 2>/dev/null)
     _n=$(( ${2:-0} + 1 )); _d=60; _i=1
     while [ "$_i" -lt "$_n" ] && [ "$_d" -lt 3600 ]; do _d=$((_d * 2)); _i=$((_i + 1)); done
     [ "$_d" -le 3600 ] || _d=3600
-    mkdir -p "$RUN" 2>/dev/null; echo "$(( $(now) + _d )) $_n" > "$COOL"
+    mkdir -p "$RUN" 2>/dev/null; echo "$(( $(now) + _w + _d )) $_n" > "$COOL"
 }
 cool_reset() { rm -f "$COOL"; }
 
@@ -190,7 +191,7 @@ cmd_wait() {
     chip=$1 pin=$2
     take_lock || { say "refused (another login is waiting): $why"; die "another login is waiting for its tap" 3; }
     if cooling; then say "refused (too soon after a login without a tap): $why"; die "too soon after a login that was not approved; try again later" 3; fi
-    cool_more   # counted as not approved from the start, whatever ends it (a dropped session, a signal); a tap clears it
+    cool_more "$secs"   # counted as not approved from the start, whatever ends it (a dropped session, a signal); a tap clears it
     tag_prepare
     say "waiting ${secs}s for a tap: $why"
     EDGE=none
@@ -222,7 +223,7 @@ cmd_code() {
     "$NFC" supported 2>/dev/null || die "this device has no NFC tag" 4
     take_lock || { say "refused (another login is waiting): $why"; die "another login is waiting for its tap" 3; }
     if cooling; then say "refused (too soon after a login without a tap): $why"; die "too soon after a login that was not approved; try again later" 3; fi
-    cool_more   # as in wait: only the right code clears it
+    cool_more "$secs"   # as in wait: only the right code clears it
     # 6 digits from the kernel's random source, never on a command line or in the log
     code=$(od -An -N4 -tu4 /dev/urandom | tr -d ' \n')
     code=$(printf '%06d' $((code % 1000000)))
