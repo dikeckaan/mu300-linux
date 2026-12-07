@@ -276,7 +276,7 @@ function cnext(start,   y, m) {
     if (m > 12) { m = 1; y++ }
     return ymd(y, m, rday(y, m))
 }
-# the first day of the billing year that starts in YEAR: yearly-start SS-MM-DD; 02-29 is 02-28 in a common year
+# the first day of the billing year that starts in YEAR: yearly-start MM-DD; 02-29 is 02-28 in a common year
 function yfirst(y,   m, d) {
     m = substr(ystart, 1, 2) + 0; d = substr(ystart, 4, 2) + 0
     if (m == 2 && d == 29 && !(y % 4 == 0 && (y % 100 != 0 || y % 400 == 0))) d = 28
@@ -453,8 +453,8 @@ END {
                 (cap > 0 ? level : "none"), alert, (docut > 0), (docut == 2 ? "daily" : docut == 3 ? "yearly" : docut ? "cap" : ""), restore, \
                 n(counted), n(used), n(cap), warn, cs, n(drx[today]), n(dtx[today]), n(prx_all + ptx_all), \
                 trusted, dlevel, dalert, n(dused), n(daily), \
-                n(cap > 0 ? cap - used : 0), n(yearly), (yearly > 0 ? ylevel : "none"), n(yused), \
-                n(yearly > 0 ? yearly - yused : 0), (yalert == "" ? "ok" : yalert), (docut == 3) > sumfile
+                n(cap > 0 && cap > used ? cap - used : 0), n(yearly), (yearly > 0 ? ylevel : "none"), n(yused), \
+                n(yearly > 0 && yearly > yused ? yearly - yused : 0), (yalert == "" ? "ok" : yalert), (docut == 3) > sumfile
     }
     if (fmt == "ledger") {
         print "mu300-traffic 1"
@@ -485,9 +485,9 @@ END {
         printf "\"cycle\":{\"start\":\"%s\",\"last\":\"%s\",\"days_left\":%d,\"rx\":%s,\"tx\":%s,\"adj\":%s,\"used\":%s},", \
             cs, last, left, n(crx_c), n(ctx_c), n(adj), n(used)
         printf "\"cap\":{\"bytes\":%s,\"remaining\":%s,\"warn\":%d,\"cut\":%d,\"level\":\"%s\",\"cut_active\":%d},", \
-            n(cap), n(cap > 0 ? cap - used : 0), warn, cut, (cap > 0 ? level : "none"), (ck[1] == cs && !co[1])
+            n(cap), n(cap > 0 && cap > used ? cap - used : 0), warn, cut, (cap > 0 ? level : "none"), (ck[1] == cs && !co[1])
         printf "\"yearly\":{\"start_day\":%s,\"start\":\"%s\",\"last\":\"%s\",\"days_left\":%d,\"bytes\":%s,\"used\":%s,\"remaining\":%s,\"cut\":%d,\"level\":\"%s\",\"cut_active\":%d},", \
-            jstr(ystart), ys, ylast, yleft, n(yearly), n(yused), n(yearly > 0 ? yearly - yused : 0), ycut, (yearly > 0 ? ylevel : "none"), (ck[3] == ys && !co[3])
+            jstr(ystart), ys, ylast, yleft, n(yearly), n(yused), n(yearly > 0 && yearly > yused ? yearly - yused : 0), ycut, (yearly > 0 ? ylevel : "none"), (ck[3] == ys && !co[3])
         printf "\"daily\":{\"bytes\":%s,\"used\":%s,\"cut\":%d,\"level\":\"%s\",\"cut_active\":%d},", \
             n(daily), n(dused), dcut, dlevel, (ck[2] == today && !co[2])
         printf "\"days\":["
