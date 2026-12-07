@@ -19,14 +19,14 @@ modem working. Android stays on the device, and you can go back to it at any tim
 
 Think of it as a Raspberry Pi that already has a 5G modem, a Wi-Fi access point and 32 GB of storage inside.
 
-The **ZTE U30 Air** is supported too: the same board and chip with a battery. The installer recognises which one it
-is talking to; see [Supported devices](#supported-devices).
+The **ZTE U30 Air** (the same board and chip with a battery) and the **ZTE V50** (two SIM slots, NFC, three front
+lamps) are supported too. The installer recognises which one it is talking to; see [Supported devices](#supported-devices).
 
 > **Türkçe:** ZTE F50 / MU300'ü küçük bir Linux bilgisayarına çevirir: Ubuntu (24.04 veya 26.04) veya OpenWrt
 > (düz ya da modem kontrol paneliyle); SSH, Wi-Fi, Bluetooth ve 5G modem çalışır. Android cihazda kalır,
 > istediğiniz an geri dönersiniz. Kurulum: önce `./install.sh --check` ile cihazınıza bakın, sonra `./install.sh`
 > ile kurun; `./uninstall.sh` ile kaldırın. Linux dahili belleğe ya da SD karta kurulur; bilgisayarsız kurulum için
-> Magisk zip'leri de var. ZTE U30 Air de desteklenir (aynı kart, pilli); kurulum programı cihazı kendisi tanır.
+> Magisk zip'leri de var. ZTE U30 Air (aynı kart, pilli) ve ZTE V50 de desteklenir; kurulum programı cihazı kendisi tanır.
 
 ---
 
@@ -92,21 +92,26 @@ M3 and U30 Air are separate models sharing the hardware design: M3 has no NFC, a
 buttons work like the U30 Air's. The existing command, service, module and path names stay unchanged.
 See [the device run and untested features](docs/M3-MU5352.md).
 
-### ZTE V50 (MU3351): experimental
+### ZTE V50 (MU3351)
 
 The ZTE **V50** (`ro.product.model` V50, `ro.product.device` MU3351, platform `ums9620`; not the Blade V50 phone) is
 the F50's platform with two SIM slots, NFC and three front lamps on an AW9523B LED controller. kano (kanoqwq) ported
-this project to it in his line of it; what he found and measured is in [FINDINGS 95](docs/FINDINGS.md). **Nobody in
-this project has a V50 or has tested one**: install it only if you can get back to Android on your own.
+this project to it; what he found and measured is in [FINDINGS 95](docs/FINDINGS.md). It has been supported since
+then, and since 2026-12-07 it is tested here as well, on a V50 running v2026.11.02.1: OpenWrt 25.12.6 with kernel
+6.18.60. That run covered USB network and SSH/LuCI at `192.168.79.1`, the 5 GHz hotspot (80 MHz), mobile data
+(LTE + NR n78) on built-in card 3, the network and Wi-Fi lamps, the keys (power, volume, function) and NFC (`show`,
+`on`/`off`; on OpenWrt from the release after v2026.11.02.1, which finds `od` in the static busybox). Not tried on it
+here yet: Ubuntu (and with it Bluetooth: the OpenWrt image carries no Bluetooth userspace), kernel 7.3 and switching
+SIM cards.
 
 | | ZTE V50 / MU3351 |
 |---|---|
 | Kernel | mainline only: 6.18 or 7.3 of a release that names the V50 (its kernel bundle lists `v50` in `devices`); 5.4 is refused |
 | What runs | what runs on an F50: the same systems, modules and settings, USB-powered (no battery) |
-| LEDs | NET1 lamp: blue 4G, white 5G, red no service; Wi-Fi lamp: white 5 GHz, blue 2.4 GHz; NET2 dark (`leds-aw9523b`, mainline) |
+| LEDs | the network LED is the lamp of the SIM slot in use, as in ZTE's firmware (FINDINGS 199): slot 0 lights NET2, slot 1 NET1; blue 4G, white 5G, red no service, the other lamp dark. Wi-Fi lamp: white 5 GHz, blue 2.4 GHz (`leds-aw9523b`, mainline) |
 | USB network | `192.168.79.1` (neither the F50's nor the U30 Air's subnet) |
-| SIM cards | one per boot: built-in SIM 1, 2, 3 or the external SIM, as the board has them (`mu300-sim card`, LuCI Cellular > SIM; [docs/SIM-SELECTION.md](docs/SIM-SELECTION.md), FINDINGS 204); untested on a V50 here |
-| NFC | the U30 Air's `mu300-nfc` on the same tag (reset line 189 from ZTE's device tree, FINDINGS 229); untested on a V50 here |
+| SIM cards | one per boot: built-in SIM 1, 2, 3 or the external SIM, as the board has them (`mu300-sim card`, LuCI Cellular > SIM; [docs/SIM-SELECTION.md](docs/SIM-SELECTION.md), FINDINGS 204); data tested here on built-in card 3, switching not yet |
+| NFC | the U30 Air's `mu300-nfc` on the same tag (reset line 189 from ZTE's device tree, FINDINGS 229); tested here: the hotspot record, on/off |
 | Not yet | the eMMC host is kept awake (kano's fix for lost files, patch 0017) |
 
 The installers say so in one line and stop a V50 that is not exactly that (a model V50 with another device or
