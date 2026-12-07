@@ -1834,6 +1834,30 @@ msgstr "Esto elimina el reenvío DNS de un paquete que ya no está instalado. Si
 msgid "Repair DNS"
 msgstr "Reparar el DNS"
 
+msgid "Unsigned packages"
+msgstr "Paquetes sin firmar"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt solo instala paquetes firmados con una clave de confianza del dispositivo. Permitir paquetes sin firmar deja que Sistema > Software instale un archivo de paquete que subas o uno de una fuente sin firma; hazlo solo con paquetes de una fuente de confianza."
+
+msgid "Unsigned packages are allowed"
+msgstr "Se permiten paquetes sin firmar"
+
+msgid "Only signed packages (default)"
+msgstr "Solo paquetes firmados (predeterminado)"
+
+msgid "Allow signed packages only"
+msgstr "Permitir solo paquetes firmados"
+
+msgid "Allow unsigned packages"
+msgstr "Permitir paquetes sin firmar"
+
+msgid "Allow unsigned packages?"
+msgstr "¿Permitir paquetes sin firmar?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Un paquete sin firma válida puede contener cualquier cosa y se ejecuta como root. Permítelo solo mientras instalas un paquete de confianza y desactívalo después."
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Los paquetes instalados en el dispositivo no forman parte de la imagen de la versión. Una actualización los anota y el nuevo sistema los vuelve a instalar en su primer arranque, en cuanto tenga conexión. Hasta que un paquete vuelva, sus ajustes se apartan."
 

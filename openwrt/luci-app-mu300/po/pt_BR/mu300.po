@@ -1834,6 +1834,30 @@ msgstr "Isto remove o encaminhamento DNS de um pacote que não está mais instal
 msgid "Repair DNS"
 msgstr "Reparar o DNS"
 
+msgid "Unsigned packages"
+msgstr "Pacotes não assinados"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "O OpenWrt instala apenas pacotes assinados por uma chave em que o dispositivo confia. Permitir pacotes não assinados deixa Sistema > Software instalar um arquivo de pacote enviado por você ou um pacote de uma fonte sem assinatura; faça isso só para pacotes de uma fonte confiável."
+
+msgid "Unsigned packages are allowed"
+msgstr "Pacotes não assinados são permitidos"
+
+msgid "Only signed packages (default)"
+msgstr "Somente pacotes assinados (padrão)"
+
+msgid "Allow signed packages only"
+msgstr "Permitir somente pacotes assinados"
+
+msgid "Allow unsigned packages"
+msgstr "Permitir pacotes não assinados"
+
+msgid "Allow unsigned packages?"
+msgstr "Permitir pacotes não assinados?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Um pacote sem assinatura válida pode conter qualquer coisa e roda como root. Permita apenas enquanto instala um pacote confiável e desative depois."
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Pacotes instalados no dispositivo não fazem parte da imagem da versão. Uma atualização os anota, e o novo sistema os reinstala na primeira inicialização, assim que estiver online. Até um pacote voltar, suas configurações ficam guardadas à parte."
 

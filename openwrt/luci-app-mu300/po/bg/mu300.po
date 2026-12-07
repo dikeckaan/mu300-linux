@@ -1834,6 +1834,30 @@ msgstr "Това премахва DNS пренасочването на паке
 msgid "Repair DNS"
 msgstr "Поправка на DNS"
 
+msgid "Unsigned packages"
+msgstr "Неподписани пакети"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt инсталира само пакети, подписани с ключ, на който устройството има доверие. Разрешаването на неподписани пакети позволява на Система > Софтуер да инсталира качен от вас файл или пакет от източник без подпис; правете го само за пакети от доверен източник."
+
+msgid "Unsigned packages are allowed"
+msgstr "Неподписаните пакети са разрешени"
+
+msgid "Only signed packages (default)"
+msgstr "Само подписани пакети (по подразбиране)"
+
+msgid "Allow signed packages only"
+msgstr "Само подписани пакети"
+
+msgid "Allow unsigned packages"
+msgstr "Разрешаване на неподписани пакети"
+
+msgid "Allow unsigned packages?"
+msgstr "Разрешаване на неподписани пакети?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Пакет без валиден подпис може да съдържа всичко и работи като root. Разрешавайте го само докато инсталирате пакет, на който имате доверие, и после го изключете."
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Пакетите, инсталирани на устройството, не са част от образа на изданието. Обновяването ги записва и новата система ги инсталира отново при първото си стартиране, щом има интернет. Докато пакетът не се върне, настройките му са оставени настрана."
 

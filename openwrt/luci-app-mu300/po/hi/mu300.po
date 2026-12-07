@@ -1834,6 +1834,30 @@ msgstr "यह उस पैकेज का DNS फ़ॉरवर्डर ह
 msgid "Repair DNS"
 msgstr "DNS ठीक करें"
 
+msgid "Unsigned packages"
+msgstr "बिना हस्ताक्षर वाले पैकेज"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt केवल वही पैकेज इंस्टॉल करता है जिन पर डिवाइस के भरोसेमंद कुंजी के हस्ताक्षर हों। बिना हस्ताक्षर वाले पैकेज की अनुमति देने से सिस्टम > सॉफ़्टवेयर आपकी अपलोड की गई पैकेज फ़ाइल या बिना हस्ताक्षर वाले स्रोत का पैकेज इंस्टॉल कर सकता है; ऐसा केवल भरोसेमंद स्रोत के पैकेज के लिए करें।"
+
+msgid "Unsigned packages are allowed"
+msgstr "बिना हस्ताक्षर वाले पैकेज की अनुमति है"
+
+msgid "Only signed packages (default)"
+msgstr "केवल हस्ताक्षरित पैकेज (डिफ़ॉल्ट)"
+
+msgid "Allow signed packages only"
+msgstr "केवल हस्ताक्षरित पैकेज की अनुमति दें"
+
+msgid "Allow unsigned packages"
+msgstr "बिना हस्ताक्षर वाले पैकेज की अनुमति दें"
+
+msgid "Allow unsigned packages?"
+msgstr "बिना हस्ताक्षर वाले पैकेज की अनुमति दें?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "वैध हस्ताक्षर के बिना पैकेज में कुछ भी हो सकता है, और वह root के रूप में चलता है। इसकी अनुमति केवल भरोसेमंद पैकेज इंस्टॉल करते समय दें, फिर इसे बंद कर दें।"
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "डिवाइस पर इंस्टॉल किए गए पैकेज रिलीज़ इमेज का हिस्सा नहीं होते। अपडेट उन्हें दर्ज करता है, और नया सिस्टम पहली बार चालू होने पर, ऑनलाइन होते ही, उन्हें फिर से इंस्टॉल करता है। पैकेज वापस आने तक उसकी सेटिंग्स अलग रखी जाती हैं।"
 

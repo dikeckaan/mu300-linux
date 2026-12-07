@@ -1834,6 +1834,30 @@ msgstr "Dies entfernt die DNS-Weiterleitung eines Pakets, das nicht mehr install
 msgid "Repair DNS"
 msgstr "DNS reparieren"
 
+msgid "Unsigned packages"
+msgstr "Unsignierte Pakete"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt installiert nur Pakete, die mit einem vertrauenswürdigen Schlüssel signiert sind. Erlaubst du unsignierte Pakete, kann System > Software eine hochgeladene Paketdatei oder ein Paket aus einer Quelle ohne Signatur installieren; tu das nur für Pakete aus einer Quelle, der du vertraust."
+
+msgid "Unsigned packages are allowed"
+msgstr "Unsignierte Pakete sind erlaubt"
+
+msgid "Only signed packages (default)"
+msgstr "Nur signierte Pakete (Standard)"
+
+msgid "Allow signed packages only"
+msgstr "Nur signierte Pakete erlauben"
+
+msgid "Allow unsigned packages"
+msgstr "Unsignierte Pakete erlauben"
+
+msgid "Allow unsigned packages?"
+msgstr "Unsignierte Pakete erlauben?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Ein Paket ohne gültige Signatur kann alles enthalten und läuft als root. Erlaube es nur, während du ein vertrauenswürdiges Paket installierst, und schalte es danach wieder aus."
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Auf dem Gerät installierte Pakete gehören nicht zum Release-Image. Ein Update notiert sie, und das neue System installiert sie beim ersten Start wieder, sobald es online ist. Bis ein Paket zurück ist, werden seine Einstellungen beiseitegelegt."
 

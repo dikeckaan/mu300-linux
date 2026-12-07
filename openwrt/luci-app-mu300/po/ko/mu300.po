@@ -1834,6 +1834,30 @@ msgstr "더 이상 설치되어 있지 않은 패키지의 DNS 전달을 제거�
 msgid "Repair DNS"
 msgstr "DNS 복구"
 
+msgid "Unsigned packages"
+msgstr "서명되지 않은 패키지"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt는 기기가 신뢰하는 키로 서명된 패키지만 설치합니다. 서명되지 않은 패키지를 허용하면 시스템 > 소프트웨어에서 업로드한 패키지 파일이나 서명 없는 저장소의 패키지를 설치할 수 있습니다. 신뢰할 수 있는 출처의 패키지에만 사용하세요."
+
+msgid "Unsigned packages are allowed"
+msgstr "서명되지 않은 패키지 허용됨"
+
+msgid "Only signed packages (default)"
+msgstr "서명된 패키지만 (기본값)"
+
+msgid "Allow signed packages only"
+msgstr "서명된 패키지만 허용"
+
+msgid "Allow unsigned packages"
+msgstr "서명되지 않은 패키지 허용"
+
+msgid "Allow unsigned packages?"
+msgstr "서명되지 않은 패키지를 허용할까요?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "유효한 서명이 없는 패키지는 무엇이든 담을 수 있으며 root로 실행됩니다. 신뢰하는 패키지를 설치하는 동안에만 허용하고 끝나면 다시 끄세요."
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "기기에 설치한 패키지는 릴리스 이미지에 포함되지 않습니다. 업데이트가 이를 기록하고, 새 시스템은 첫 부팅 시 온라인이 되면 다시 설치합니다. 패키지가 돌아올 때까지 설정은 따로 보관됩니다."
 

@@ -1834,6 +1834,30 @@ msgstr "Dette fjerner DNS-videresendelsen for en pakke, der ikke længere er ins
 msgid "Repair DNS"
 msgstr "Reparér DNS"
 
+msgid "Unsigned packages"
+msgstr "Usignerede pakker"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt installerer kun pakker, der er signeret med en nøgle, enheden har tillid til. Tillader du usignerede pakker, kan System > Software installere en pakkefil, du uploader, eller en pakke fra en kilde uden signatur; gør det kun for pakker fra en kilde, du stoler på."
+
+msgid "Unsigned packages are allowed"
+msgstr "Usignerede pakker er tilladt"
+
+msgid "Only signed packages (default)"
+msgstr "Kun signerede pakker (standard)"
+
+msgid "Allow signed packages only"
+msgstr "Tillad kun signerede pakker"
+
+msgid "Allow unsigned packages"
+msgstr "Tillad usignerede pakker"
+
+msgid "Allow unsigned packages?"
+msgstr "Tillad usignerede pakker?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "En pakke uden gyldig signatur kan indeholde hvad som helst og kører som root. Tillad det kun, mens du installerer en pakke, du stoler på, og slå det fra igen bagefter."
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Pakker installeret på enheden er ikke en del af udgivelsens billede. En opdatering noterer dem, og det nye system installerer dem igen ved første opstart, så snart det er online. Indtil en pakke er tilbage, lægges dens indstillinger til side."
 

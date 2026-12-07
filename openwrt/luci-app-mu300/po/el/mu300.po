@@ -1834,6 +1834,30 @@ msgstr "Αυτό αφαιρεί την προώθηση DNS ενός πακέτ�
 msgid "Repair DNS"
 msgstr "Επισκευή DNS"
 
+msgid "Unsigned packages"
+msgstr "Μη υπογεγραμμένα πακέτα"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "Το OpenWrt εγκαθιστά μόνο πακέτα υπογεγραμμένα με κλειδί που εμπιστεύεται η συσκευή. Αν επιτρέψετε μη υπογεγραμμένα πακέτα, το Σύστημα > Λογισμικό μπορεί να εγκαταστήσει αρχείο πακέτου που ανεβάζετε ή πακέτο από πηγή χωρίς υπογραφή· κάντε το μόνο για πακέτα από πηγή που εμπιστεύεστε."
+
+msgid "Unsigned packages are allowed"
+msgstr "Επιτρέπονται μη υπογεγραμμένα πακέτα"
+
+msgid "Only signed packages (default)"
+msgstr "Μόνο υπογεγραμμένα πακέτα (προεπιλογή)"
+
+msgid "Allow signed packages only"
+msgstr "Μόνο υπογεγραμμένα πακέτα"
+
+msgid "Allow unsigned packages"
+msgstr "Να επιτρέπονται μη υπογεγραμμένα πακέτα"
+
+msgid "Allow unsigned packages?"
+msgstr "Να επιτρέπονται μη υπογεγραμμένα πακέτα;"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Ένα πακέτο χωρίς έγκυρη υπογραφή μπορεί να περιέχει οτιδήποτε και εκτελείται ως root. Επιτρέψτε το μόνο όσο εγκαθιστάτε πακέτο που εμπιστεύεστε και απενεργοποιήστε το μετά."
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Τα πακέτα που εγκαταστάθηκαν στη συσκευή δεν ανήκουν στην εικόνα της έκδοσης. Μια ενημέρωση τα καταγράφει και το νέο σύστημα τα εγκαθιστά ξανά στην πρώτη εκκίνηση, μόλις είναι συνδεδεμένο. Μέχρι να επιστρέψει ένα πακέτο, οι ρυθμίσεις του φυλάσσονται στην άκρη."
 

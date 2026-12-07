@@ -47,7 +47,7 @@
 #                     cpu, mu300-cpu voltage); op set (offsets "A,B,C" in uV; confirm: the word, for anything but 0,0,0),
 #                     off, or stress (minutes 1-120: the CPU stress test, in the background)
 #   packages_get, packages_act op  the packages installed before an update, installed again (unisoc-modem/packages,
-#                     mu300-user-packages); op retry|repair_dns|dismiss
+#                     mu300-user-packages); op retry|repair_dns|dismiss|untrusted_on|untrusted_off
 #   backup_export, backup_import, backup_job  System > Backup of settings: mu300-api's backup.export, backup.import
 #                     and job.status (mu300-backup, FINDINGS 155); their replies are never kept in the call log
 #   update_get [sizes], update_job, update_act op ...  the System > Update page (unisoc-modem/update, mu300-update):
@@ -1014,7 +1014,7 @@ m_packages_get() { reply_obj "$("$PKGA" get 2>/dev/null)" 'The packages adapter 
 m_packages_act() {
     local op
     inp '@.op'; op=$V
-    allowed "$op" '(retry|repair_dns|dismiss)' || { refuse 'Invalid packages operation'; return; }
+    allowed "$op" '(retry|repair_dns|dismiss|untrusted_on|untrusted_off)' || { refuse 'Invalid packages operation'; return; }
     reply_obj "$("$PKGA" act "$op" 2>/dev/null)" 'The packages adapter gave no valid reply'
 }
 

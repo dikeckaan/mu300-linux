@@ -1834,6 +1834,30 @@ msgstr "Бұл енді орнатылмаған пакеттің DNS бағыт
 msgid "Repair DNS"
 msgstr "DNS қалпына келтіру"
 
+msgid "Unsigned packages"
+msgstr "Қолтаңбасыз пакеттер"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt тек құрылғы сенетін кілтпен қол қойылған пакеттерді орнатады. Қолтаңбасыз пакеттерге рұқсат берсеңіз, Жүйе > Бағдарламалар жүктелген пакет файлын немесе қолтаңбасыз көзден пакетті орната алады; мұны тек сенімді көздің пакеттері үшін жасаңыз."
+
+msgid "Unsigned packages are allowed"
+msgstr "Қолтаңбасыз пакеттерге рұқсат етілген"
+
+msgid "Only signed packages (default)"
+msgstr "Тек қол қойылған пакеттер (әдепкі)"
+
+msgid "Allow signed packages only"
+msgstr "Тек қол қойылған пакеттерге рұқсат ету"
+
+msgid "Allow unsigned packages"
+msgstr "Қолтаңбасыз пакеттерге рұқсат ету"
+
+msgid "Allow unsigned packages?"
+msgstr "Қолтаңбасыз пакеттерге рұқсат етілсін бе?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Жарамды қолтаңбасы жоқ пакетте кез келген нәрсе болуы мүмкін және ол root ретінде жұмыс істейді. Оған тек сенімді пакетті орнату кезінде рұқсат етіп, кейін қайта өшіріңіз."
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Құрылғыға орнатылған пакеттер шығарылым бейнесіне кірмейді. Жаңарту оларды жазып алады, ал жаңа жүйе алғашқы іске қосылғанда интернет пайда болысымен оларды қайта орнатады. Пакет қайтып келгенше оның баптаулары бөлек сақталады."
 

@@ -1834,6 +1834,30 @@ msgstr "يزيل هذا إعادة توجيه DNS لحزمة لم تعد مثب�
 msgid "Repair DNS"
 msgstr "إصلاح DNS"
 
+msgid "Unsigned packages"
+msgstr "الحزم غير الموقّعة"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "يثبّت OpenWrt فقط الحزم الموقّعة بمفتاح يثق به الجهاز. السماح بالحزم غير الموقّعة يتيح لـ النظام > البرمجيات تثبيت ملف حزمة ترفعه، أو حزمة من مصدر بلا توقيع؛ افعل ذلك فقط لحزم من مصدر تثق به."
+
+msgid "Unsigned packages are allowed"
+msgstr "الحزم غير الموقّعة مسموح بها"
+
+msgid "Only signed packages (default)"
+msgstr "الحزم الموقّعة فقط (افتراضي)"
+
+msgid "Allow signed packages only"
+msgstr "السماح بالحزم الموقّعة فقط"
+
+msgid "Allow unsigned packages"
+msgstr "السماح بالحزم غير الموقّعة"
+
+msgid "Allow unsigned packages?"
+msgstr "السماح بالحزم غير الموقّعة؟"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "قد تحتوي الحزمة التي ليس لها توقيع صالح على أي شيء، وتعمل بصلاحيات الجذر. اسمح بذلك فقط أثناء تثبيت حزمة تثق بها، ثم أوقفه بعد ذلك."
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "الحزم المثبتة على الجهاز ليست جزءًا من صورة الإصدار. يسجّلها التحديث، ويعيد النظام الجديد تثبيتها عند أول إقلاع بمجرد اتصاله بالإنترنت. إلى أن تعود الحزمة تُحفظ إعداداتها جانبًا."
 

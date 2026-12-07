@@ -1834,6 +1834,30 @@ msgstr "Tämä poistaa sellaisen paketin DNS-uudelleenohjauksen, joka ei ole en�
 msgid "Repair DNS"
 msgstr "Korjaa DNS"
 
+msgid "Unsigned packages"
+msgstr "Allekirjoittamattomat paketit"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt asentaa vain paketteja, jotka on allekirjoitettu laitteen luottamalla avaimella. Jos sallit allekirjoittamattomat paketit, Järjestelmä > Ohjelmistot voi asentaa lataamasi pakettitiedoston tai paketin allekirjoittamattomasta lähteestä; tee näin vain luotettavan lähteen paketeille."
+
+msgid "Unsigned packages are allowed"
+msgstr "Allekirjoittamattomat paketit sallittu"
+
+msgid "Only signed packages (default)"
+msgstr "Vain allekirjoitetut paketit (oletus)"
+
+msgid "Allow signed packages only"
+msgstr "Salli vain allekirjoitetut paketit"
+
+msgid "Allow unsigned packages"
+msgstr "Salli allekirjoittamattomat paketit"
+
+msgid "Allow unsigned packages?"
+msgstr "Sallitaanko allekirjoittamattomat paketit?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Paketti ilman kelvollista allekirjoitusta voi sisältää mitä tahansa, ja se toimii root-oikeuksin. Salli se vain luotettavan paketin asennuksen ajaksi ja poista se sitten käytöstä."
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Laitteeseen asennetut paketit eivät kuulu julkaisun levykuvaan. Päivitys kirjaa ne, ja uusi järjestelmä asentaa ne uudelleen ensimmäisellä käynnistyksellä heti, kun se on verkossa. Kunnes paketti on palannut, sen asetukset on siirretty sivuun."
 

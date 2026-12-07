@@ -1834,6 +1834,30 @@ msgstr "Detta tar bort DNS-vidarebefordran för ett paket som inte längre är i
 msgid "Repair DNS"
 msgstr "Reparera DNS"
 
+msgid "Unsigned packages"
+msgstr "Osignerade paket"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt installerar bara paket som signerats med en nyckel som enheten litar på. Tillåter du osignerade paket kan System > Programvara installera en paketfil du laddar upp eller ett paket från en källa utan signatur; gör det bara för paket från en källa du litar på."
+
+msgid "Unsigned packages are allowed"
+msgstr "Osignerade paket är tillåtna"
+
+msgid "Only signed packages (default)"
+msgstr "Endast signerade paket (standard)"
+
+msgid "Allow signed packages only"
+msgstr "Tillåt endast signerade paket"
+
+msgid "Allow unsigned packages"
+msgstr "Tillåt osignerade paket"
+
+msgid "Allow unsigned packages?"
+msgstr "Tillåta osignerade paket?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Ett paket utan giltig signatur kan innehålla vad som helst och körs som root. Tillåt det bara medan du installerar ett paket du litar på och stäng av det igen efteråt."
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Paket som installerats på enheten ingår inte i versionens avbild. En uppdatering antecknar dem, och det nya systemet installerar dem igen vid första starten, så snart det är online. Tills ett paket är tillbaka läggs dess inställningar åt sidan."
 

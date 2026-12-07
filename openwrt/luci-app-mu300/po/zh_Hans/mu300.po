@@ -1833,6 +1833,30 @@ msgstr "这会删除一个已不再安装的软件包的 DNS 转发。如果没�
 msgid "Repair DNS"
 msgstr "修复 DNS"
 
+msgid "Unsigned packages"
+msgstr "未签名软件包"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt 只安装由设备信任的密钥签名的软件包。允许未签名软件包后，系统 > 软件可以安装你上传的软件包文件或来自无签名源的软件包；仅对来自可信来源的软件包这样做。"
+
+msgid "Unsigned packages are allowed"
+msgstr "已允许未签名软件包"
+
+msgid "Only signed packages (default)"
+msgstr "仅已签名软件包（默认）"
+
+msgid "Allow signed packages only"
+msgstr "仅允许已签名软件包"
+
+msgid "Allow unsigned packages"
+msgstr "允许未签名软件包"
+
+msgid "Allow unsigned packages?"
+msgstr "允许未签名软件包？"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "没有有效签名的软件包可能包含任何内容，并以 root 身份运行。仅在安装你信任的软件包时允许，完成后请再次关闭。"
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "设备上自行安装的软件包不属于发布镜像。更新会记录它们，新系统在首次启动并联网后会重新安装。软件包恢复之前，其设置会被暂存。"
 

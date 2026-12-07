@@ -1834,6 +1834,30 @@ msgstr "Tím se odstraní přesměrování DNS balíčku, který už není nains
 msgid "Repair DNS"
 msgstr "Opravit DNS"
 
+msgid "Unsigned packages"
+msgstr "Nepodepsané balíčky"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt instaluje jen balíčky podepsané klíčem, kterému zařízení důvěřuje. Povolení nepodepsaných balíčků umožní v Systém > Software nainstalovat nahraný soubor balíčku nebo balíček ze zdroje bez podpisu; dělejte to jen u balíčků z důvěryhodného zdroje."
+
+msgid "Unsigned packages are allowed"
+msgstr "Nepodepsané balíčky jsou povoleny"
+
+msgid "Only signed packages (default)"
+msgstr "Jen podepsané balíčky (výchozí)"
+
+msgid "Allow signed packages only"
+msgstr "Povolit jen podepsané balíčky"
+
+msgid "Allow unsigned packages"
+msgstr "Povolit nepodepsané balíčky"
+
+msgid "Allow unsigned packages?"
+msgstr "Povolit nepodepsané balíčky?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Balíček bez platného podpisu může obsahovat cokoli a běží jako root. Povolte to jen při instalaci balíčku, kterému věříte, a pak to zase vypněte."
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Balíčky nainstalované v zařízení nejsou součástí obrazu vydání. Aktualizace si je zapíše a nový systém je při prvním spuštění znovu nainstaluje, jakmile bude online. Dokud se balíček nevrátí, jeho nastavení je odloženo."
 

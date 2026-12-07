@@ -1834,6 +1834,30 @@ msgstr "Cela supprime le transfert DNS d'un paquet qui n'est plus installé. S'i
 msgid "Repair DNS"
 msgstr "Réparer le DNS"
 
+msgid "Unsigned packages"
+msgstr "Paquets non signés"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt n'installe que des paquets signés par une clé de confiance. Autoriser les paquets non signés permet à Système > Logiciels d'installer un fichier de paquet téléversé ou un paquet d'une source sans signature ; ne le faites que pour des paquets d'une source de confiance."
+
+msgid "Unsigned packages are allowed"
+msgstr "Les paquets non signés sont autorisés"
+
+msgid "Only signed packages (default)"
+msgstr "Paquets signés uniquement (par défaut)"
+
+msgid "Allow signed packages only"
+msgstr "N'autoriser que les paquets signés"
+
+msgid "Allow unsigned packages"
+msgstr "Autoriser les paquets non signés"
+
+msgid "Allow unsigned packages?"
+msgstr "Autoriser les paquets non signés ?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Un paquet sans signature valide peut contenir n'importe quoi et s'exécute en root. Ne l'autorisez que le temps d'installer un paquet de confiance, puis désactivez-le."
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Les paquets installés sur l'appareil ne font pas partie de l'image de version. Une mise à jour les note, et le nouveau système les réinstalle à son premier démarrage, une fois en ligne. Tant qu'un paquet n'est pas revenu, ses réglages sont mis de côté."
 

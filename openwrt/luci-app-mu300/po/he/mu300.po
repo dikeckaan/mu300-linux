@@ -1834,6 +1834,30 @@ msgstr "פעולה זו מסירה את העברת ה-DNS של חבילה שכב
 msgid "Repair DNS"
 msgstr "תיקון DNS"
 
+msgid "Unsigned packages"
+msgstr "חבילות לא חתומות"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt מתקין רק חבילות שנחתמו במפתח שהמכשיר סומך עליו. התרת חבילות לא חתומות מאפשרת למערכת > תוכנה להתקין קובץ חבילה שהעלית או חבילה ממקור ללא חתימה; עשה זאת רק עבור חבילות ממקור שאתה סומך עליו."
+
+msgid "Unsigned packages are allowed"
+msgstr "חבילות לא חתומות מותרות"
+
+msgid "Only signed packages (default)"
+msgstr "רק חבילות חתומות (ברירת מחדל)"
+
+msgid "Allow signed packages only"
+msgstr "התר רק חבילות חתומות"
+
+msgid "Allow unsigned packages"
+msgstr "התר חבילות לא חתומות"
+
+msgid "Allow unsigned packages?"
+msgstr "להתיר חבילות לא חתומות?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "חבילה ללא חתימה תקפה יכולה להכיל כל דבר והיא רצה כ-root. התר זאת רק בזמן התקנת חבילה שאתה סומך עליה, וכבה שוב אחר כך."
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "חבילות שהותקנו במכשיר אינן חלק מתמונת הגרסה. העדכון רושם אותן, והמערכת החדשה מתקינה אותן מחדש באתחול הראשון, ברגע שהיא מחוברת. עד שחבילה חוזרת, ההגדרות שלה נשמרות בצד."
 

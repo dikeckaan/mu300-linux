@@ -1834,6 +1834,30 @@ msgstr "Dit verwijdert de DNS-doorverwijzing van een pakket dat niet meer geïns
 msgid "Repair DNS"
 msgstr "DNS herstellen"
 
+msgid "Unsigned packages"
+msgstr "Niet-ondertekende pakketten"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt installeert alleen pakketten die zijn ondertekend met een sleutel die het apparaat vertrouwt. Sta je niet-ondertekende pakketten toe, dan kan Systeem > Software een geüpload pakketbestand of een pakket uit een bron zonder handtekening installeren; doe dit alleen voor pakketten uit een bron die je vertrouwt."
+
+msgid "Unsigned packages are allowed"
+msgstr "Niet-ondertekende pakketten zijn toegestaan"
+
+msgid "Only signed packages (default)"
+msgstr "Alleen ondertekende pakketten (standaard)"
+
+msgid "Allow signed packages only"
+msgstr "Alleen ondertekende pakketten toestaan"
+
+msgid "Allow unsigned packages"
+msgstr "Niet-ondertekende pakketten toestaan"
+
+msgid "Allow unsigned packages?"
+msgstr "Niet-ondertekende pakketten toestaan?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Een pakket zonder geldige handtekening kan alles bevatten en draait als root. Sta het alleen toe terwijl je een vertrouwd pakket installeert en zet het daarna weer uit."
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Pakketten die op het apparaat zijn geïnstalleerd, horen niet bij de release-image. Een update noteert ze en het nieuwe systeem installeert ze bij de eerste start opnieuw, zodra het online is. Tot een pakket terug is, worden de instellingen apart gezet."
 

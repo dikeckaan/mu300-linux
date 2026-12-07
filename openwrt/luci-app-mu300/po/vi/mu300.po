@@ -1834,6 +1834,30 @@ msgstr "Thao tác này xóa chuyển tiếp DNS của một gói không còn đ�
 msgid "Repair DNS"
 msgstr "Sửa DNS"
 
+msgid "Unsigned packages"
+msgstr "Gói chưa ký"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt chỉ cài các gói được ký bằng khóa mà thiết bị tin cậy. Cho phép gói chưa ký sẽ để Hệ thống > Phần mềm cài một tệp gói bạn tải lên hoặc gói từ nguồn không có chữ ký; chỉ làm vậy với gói từ nguồn bạn tin cậy."
+
+msgid "Unsigned packages are allowed"
+msgstr "Đang cho phép gói chưa ký"
+
+msgid "Only signed packages (default)"
+msgstr "Chỉ gói đã ký (mặc định)"
+
+msgid "Allow signed packages only"
+msgstr "Chỉ cho phép gói đã ký"
+
+msgid "Allow unsigned packages"
+msgstr "Cho phép gói chưa ký"
+
+msgid "Allow unsigned packages?"
+msgstr "Cho phép gói chưa ký?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Một gói không có chữ ký hợp lệ có thể chứa bất cứ thứ gì và chạy với quyền root. Chỉ cho phép trong lúc cài một gói bạn tin cậy, rồi tắt lại sau đó."
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Các gói được cài trên thiết bị không thuộc ảnh phát hành. Bản cập nhật ghi lại chúng, và hệ thống mới cài lại chúng ở lần khởi động đầu tiên, ngay khi có mạng. Cho đến khi gói trở lại, cài đặt của nó được để riêng."
 

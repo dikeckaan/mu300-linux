@@ -1834,6 +1834,30 @@ msgstr "این کار ارسال DNS بسته‌ای را که دیگر نصب �
 msgid "Repair DNS"
 msgstr "ترمیم DNS"
 
+msgid "Unsigned packages"
+msgstr "بسته‌های بدون امضا"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt فقط بسته‌هایی را نصب می‌کند که با کلیدی مورد اعتماد دستگاه امضا شده‌اند. اجازه دادن به بسته‌های بدون امضا به سیستم > نرم‌افزار امکان می‌دهد فایل بسته‌ای را که بارگذاری می‌کنید یا بسته‌ای از منبع بدون امضا نصب کند؛ فقط برای بسته‌های منبع مورد اعتماد این کار را بکنید."
+
+msgid "Unsigned packages are allowed"
+msgstr "بسته‌های بدون امضا مجاز هستند"
+
+msgid "Only signed packages (default)"
+msgstr "فقط بسته‌های امضاشده (پیش‌فرض)"
+
+msgid "Allow signed packages only"
+msgstr "فقط بسته‌های امضاشده مجاز"
+
+msgid "Allow unsigned packages"
+msgstr "اجازه به بسته‌های بدون امضا"
+
+msgid "Allow unsigned packages?"
+msgstr "به بسته‌های بدون امضا اجازه داده شود؟"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "بسته بدون امضای معتبر می‌تواند هر چیزی داشته باشد و با دسترسی root اجرا می‌شود. فقط هنگام نصب بسته‌ای که به آن اعتماد دارید اجازه دهید و سپس دوباره خاموشش کنید."
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "بسته‌هایی که روی دستگاه نصب شده‌اند بخشی از ایمیج نسخه نیستند. به‌روزرسانی آن‌ها را ثبت می‌کند و سیستم جدید در اولین راه‌اندازی، به محض آنلاین شدن، دوباره نصبشان می‌کند. تا بازگشت بسته، تنظیماتش کنار گذاشته می‌شود."
 

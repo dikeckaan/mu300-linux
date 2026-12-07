@@ -1834,6 +1834,30 @@ msgstr "Aceasta elimină redirecționarea DNS a unui pachet care nu mai este ins
 msgid "Repair DNS"
 msgstr "Repară DNS-ul"
 
+msgid "Unsigned packages"
+msgstr "Pachete nesemnate"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt instalează doar pachete semnate cu o cheie în care dispozitivul are încredere. Permiterea pachetelor nesemnate lasă Sistem > Software să instaleze un fișier de pachet încărcat sau un pachet dintr-o sursă fără semnătură; fă asta doar pentru pachete dintr-o sursă de încredere."
+
+msgid "Unsigned packages are allowed"
+msgstr "Pachetele nesemnate sunt permise"
+
+msgid "Only signed packages (default)"
+msgstr "Doar pachete semnate (implicit)"
+
+msgid "Allow signed packages only"
+msgstr "Permite doar pachete semnate"
+
+msgid "Allow unsigned packages"
+msgstr "Permite pachete nesemnate"
+
+msgid "Allow unsigned packages?"
+msgstr "Permiți pachetele nesemnate?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Un pachet fără semnătură validă poate conține orice și rulează ca root. Permite-l doar cât instalezi un pachet de încredere, apoi dezactivează-l."
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Pachetele instalate pe dispozitiv nu fac parte din imaginea versiunii. O actualizare le notează, iar noul sistem le reinstalează la prima pornire, imediat ce este online. Până când un pachet revine, setările lui sunt puse deoparte."
 

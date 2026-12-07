@@ -1834,6 +1834,30 @@ msgstr "Ez eltávolítja egy már nem telepített csomag DNS-továbbítását. H
 msgid "Repair DNS"
 msgstr "DNS javítása"
 
+msgid "Unsigned packages"
+msgstr "Aláíratlan csomagok"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "Az OpenWrt csak olyan csomagokat telepít, amelyeket az eszköz által megbízhatónak tartott kulcs írt alá. Az aláíratlan csomagok engedélyezésével a Rendszer > Szoftver telepíthet feltöltött csomagfájlt vagy aláírás nélküli forrásból származó csomagot; csak megbízható forrásból származó csomagokhoz tedd ezt."
+
+msgid "Unsigned packages are allowed"
+msgstr "Aláíratlan csomagok engedélyezve"
+
+msgid "Only signed packages (default)"
+msgstr "Csak aláírt csomagok (alapértelmezett)"
+
+msgid "Allow signed packages only"
+msgstr "Csak aláírt csomagok engedélyezése"
+
+msgid "Allow unsigned packages"
+msgstr "Aláíratlan csomagok engedélyezése"
+
+msgid "Allow unsigned packages?"
+msgstr "Engedélyezed az aláíratlan csomagokat?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Az érvényes aláírás nélküli csomag bármit tartalmazhat, és rootként fut. Csak egy megbízható csomag telepítésének idejére engedélyezd, utána kapcsold ki."
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Az eszközre telepített csomagok nem részei a kiadás képfájljának. A frissítés feljegyzi őket, és az új rendszer az első indításkor újratelepíti őket, amint van internet. Amíg egy csomag vissza nem tér, a beállításai félre vannak téve."
 

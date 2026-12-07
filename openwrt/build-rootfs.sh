@@ -314,6 +314,16 @@ else
     rm -f $R/opt/mu300/bin/mu300-ntpd
 fi
 apk del patch >/dev/null   # out of packages.txt below, which lists what the image has
+# The package manager of LuCI (System > Software): an uploaded or repository package is installed with
+# --allow-untrusted only when the owner allowed unsigned packages on System > Packages (unisoc_modem.main.
+# apk_allow_untrusted, off by default; unisoc-modem/packages). Otherwise apk refuses an unsigned package, as before.
+PMC=$R/usr/libexec/package-manager-call
+if [ -f $PMC ]; then
+    [ "$(grep -c "^[[:space:]]*action=\"add\"\$" $PMC)" = 1 ] || { echo "package-manager-call: no single apk install branch" >&2; exit 1; }
+    sed -i "s/^\([[:space:]]*\)action=\"add\"\$/&\n\1# MU300: unsigned packages only when System > Packages allows them\n\1[ \"\$(uci -q get unisoc_modem.main.apk_allow_untrusted)\" = 1 ] \&\& action=\"add --allow-untrusted\"/" $PMC
+    grep -qF "unisoc_modem.main.apk_allow_untrusted)\" = 1 ] && action=\"add --allow-untrusted\"" $PMC ||
+        { echo "package-manager-call: the unsigned-package option was not added" >&2; exit 1; }
+fi
 if [ -d /in/luci-plugin ]; then
     [ -d /in/luci-overlay ] && cp -a /in/luci-overlay/. $R/
     cp -a /in/luci-plugin/root/. $R/

@@ -1834,6 +1834,30 @@ msgstr "Буде видалено DNS-переадресацію пакета, �
 msgid "Repair DNS"
 msgstr "Відновити DNS"
 
+msgid "Unsigned packages"
+msgstr "Непідписані пакети"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt встановлює лише пакети, підписані ключем, якому довіряє пристрій. Дозвіл непідписаних пакетів дає змогу в Система > Програмне забезпечення встановити завантажений файл пакета або пакет із джерела без підпису; робіть це лише для пакетів із надійного джерела."
+
+msgid "Unsigned packages are allowed"
+msgstr "Непідписані пакети дозволено"
+
+msgid "Only signed packages (default)"
+msgstr "Лише підписані пакети (типово)"
+
+msgid "Allow signed packages only"
+msgstr "Дозволити лише підписані пакети"
+
+msgid "Allow unsigned packages"
+msgstr "Дозволити непідписані пакети"
+
+msgid "Allow unsigned packages?"
+msgstr "Дозволити непідписані пакети?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Пакет без дійсного підпису може містити будь-що і працює від root. Дозволяйте це лише на час встановлення довіреного пакета, а потім знову вимкніть."
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Пакети, встановлені на пристрої, не входять до образу випуску. Оновлення записує їх, і нова система встановлює їх знову під час першого запуску, щойно з'явиться інтернет. Поки пакет не повернеться, його налаштування відкладено."
 

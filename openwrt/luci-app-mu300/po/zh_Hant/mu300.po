@@ -1834,6 +1834,30 @@ msgstr "這會移除一個已不再安裝的套件的 DNS 轉發。如果沒有�
 msgid "Repair DNS"
 msgstr "修復 DNS"
 
+msgid "Unsigned packages"
+msgstr "未簽署套件"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt 只安裝由裝置信任的金鑰簽署的套件。允許未簽署套件後，系統 > 軟體可以安裝你上傳的套件檔案或來自無簽章來源的套件；僅對來自可信來源的套件這樣做。"
+
+msgid "Unsigned packages are allowed"
+msgstr "已允許未簽署套件"
+
+msgid "Only signed packages (default)"
+msgstr "僅已簽署套件（預設）"
+
+msgid "Allow signed packages only"
+msgstr "僅允許已簽署套件"
+
+msgid "Allow unsigned packages"
+msgstr "允許未簽署套件"
+
+msgid "Allow unsigned packages?"
+msgstr "允許未簽署套件？"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "沒有有效簽章的套件可能包含任何內容，並以 root 身分執行。僅在安裝你信任的套件時允許，完成後請再次關閉。"
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "裝置上自行安裝的套件不屬於發行映像。更新會記錄它們，新系統在首次開機並連網後會重新安裝。套件恢復之前，其設定會被暫存。"
 

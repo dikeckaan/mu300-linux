@@ -1834,6 +1834,30 @@ msgstr "インストールされなくなったパッケージの DNS 転送先�
 msgid "Repair DNS"
 msgstr "DNS を修復"
 
+msgid "Unsigned packages"
+msgstr "署名のないパッケージ"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt はデバイスが信頼する鍵で署名されたパッケージのみをインストールします。署名のないパッケージを許可すると、システム > ソフトウェアでアップロードしたパッケージファイルや署名のない配布元のパッケージをインストールできます。信頼できる配布元のパッケージにのみ使ってください。"
+
+msgid "Unsigned packages are allowed"
+msgstr "署名のないパッケージを許可中"
+
+msgid "Only signed packages (default)"
+msgstr "署名済みパッケージのみ（既定）"
+
+msgid "Allow signed packages only"
+msgstr "署名済みパッケージのみ許可"
+
+msgid "Allow unsigned packages"
+msgstr "署名のないパッケージを許可"
+
+msgid "Allow unsigned packages?"
+msgstr "署名のないパッケージを許可しますか？"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "有効な署名のないパッケージには何が含まれていてもおかしくなく、root として実行されます。信頼できるパッケージをインストールする間だけ許可し、終わったら無効に戻してください。"
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "デバイスに入れたパッケージはリリースイメージに含まれません。アップデートがそれらを記録し、新しいシステムは初回起動時にオンラインになると再インストールします。パッケージが戻るまで、その設定は退避されます。"
 

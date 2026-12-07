@@ -1834,6 +1834,30 @@ msgstr "Bu, artık kurulu olmayan bir paketin DNS yönlendiricisini kaldırır. 
 msgid "Repair DNS"
 msgstr "DNS'i onar"
 
+msgid "Unsigned packages"
+msgstr "İmzasız paketler"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt yalnızca cihazın güvendiği bir anahtarla imzalanmış paketleri kurar. İmzasız paketlere izin vermek, Sistem > Yazılım'ın yüklediğiniz bir paket dosyasını ya da imzasız bir kaynaktan gelen paketi kurmasını sağlar; bunu yalnızca güvendiğiniz kaynaklardan gelen paketler için yapın."
+
+msgid "Unsigned packages are allowed"
+msgstr "İmzasız paketlere izin veriliyor"
+
+msgid "Only signed packages (default)"
+msgstr "Yalnızca imzalı paketler (varsayılan)"
+
+msgid "Allow signed packages only"
+msgstr "Yalnızca imzalı paketlere izin ver"
+
+msgid "Allow unsigned packages"
+msgstr "İmzasız paketlere izin ver"
+
+msgid "Allow unsigned packages?"
+msgstr "İmzasız paketlere izin verilsin mi?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Geçerli imzası olmayan bir paket her şeyi içerebilir ve root olarak çalışır. Yalnızca güvendiğiniz bir paketi kurarken izin verin, sonra yeniden kapatın."
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Cihaza kurulan paketler sürüm imajının parçası değildir. Güncelleme onları not eder ve yeni sistem, çevrimiçi olduğunda ilk açılışında onları yeniden kurar. Bir paket geri gelene kadar ayarları kenara alınır."
 

@@ -1834,6 +1834,30 @@ msgstr "Týmto sa odstráni presmerovanie DNS balíka, ktorý už nie je nainšt
 msgid "Repair DNS"
 msgstr "Opraviť DNS"
 
+msgid "Unsigned packages"
+msgstr "Nepodpísané balíky"
+
+msgid "OpenWrt installs only packages signed by a key the device trusts. Allowing unsigned packages lets System > Software install a package file you upload, or one from a feed without a signature; only do this for packages from a source you trust."
+msgstr "OpenWrt inštaluje iba balíky podpísané kľúčom, ktorému zariadenie dôveruje. Povolenie nepodpísaných balíkov umožní v Systém > Softvér nainštalovať nahraný súbor balíka alebo balík zo zdroja bez podpisu; robte to len pre balíky z dôveryhodného zdroja."
+
+msgid "Unsigned packages are allowed"
+msgstr "Nepodpísané balíky sú povolené"
+
+msgid "Only signed packages (default)"
+msgstr "Iba podpísané balíky (predvolené)"
+
+msgid "Allow signed packages only"
+msgstr "Povoliť iba podpísané balíky"
+
+msgid "Allow unsigned packages"
+msgstr "Povoliť nepodpísané balíky"
+
+msgid "Allow unsigned packages?"
+msgstr "Povoliť nepodpísané balíky?"
+
+msgid "A package without a valid signature can contain anything, and it runs as root. Allow it only while you install a package you trust, and switch it off again afterwards."
+msgstr "Balík bez platného podpisu môže obsahovať čokoľvek a beží ako root. Povoľte to len počas inštalácie dôveryhodného balíka a potom to opäť vypnite."
+
 msgid "Packages installed on the device are not part of a release image. An update writes them down, and the new system installs them again at its first boot, once it is online. Until a package is back its settings are set aside."
 msgstr "Balíky nainštalované v zariadení nie sú súčasťou obrazu vydania. Aktualizácia si ich zapíše a nový systém ich pri prvom spustení znova nainštaluje, len čo bude online. Kým sa balík nevráti, jeho nastavenia sú odložené."
 
