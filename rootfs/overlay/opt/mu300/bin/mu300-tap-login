@@ -23,13 +23,17 @@
 #   mu300-tap-login code-start ID [SECONDS] [WHY]  for LuCI's code mode (the dispatcher): a code onto the tag for the
 #                                     pending login ID (rpcd's session id, 32 hex digits); only its hash is kept. 0 when the
 #                                     code is on the tag, 3 while another login is pending or after one without approval, 4
+#   mu300-tap-login code-renew ID local|external  a new code for pending login ID, its link to the site named (the
+#                                     code page's choice: a phone without the internet opens the device's own page)
 #   mu300-tap-login code-check ID CODE  0: the code of login ID (it is done, the tag gets its record back); 1: not that
 #                                     code, tries left; 2: no such pending login (expired, 3 wrong codes, never started)
 #   mu300-tap-login apply             at boot (/etc/init.d/mu300-tap-login): rpcd's ACL as the settings say (an update
 #                                     brings the image's file back)
 #   Settings (/etc/mu300/tap-login.conf): MODE=tap (default) or code (an interactive SSH login asks for the code; scp,
 #   sftp and commands, which cannot type it, take a tap); WINDOW=30 seconds; TAG=url (default) or keep;
-#   CODE_URL=https://... (the code is appended to it).
+#   CODE_URL=https://... (the code is appended to it); CODE_SITE=external (default: the project's site) or local (the
+#   device's own /mu300-tap.html, OpenWrt; for a phone that cannot reach the internet - an iPhone may not open a link
+#   to the device's self-signed https from a tag).
 # Never gated: the serial console, adb, Android (su -c mu300-tap-login disable ssh through the Linux partition, or
 # delete /etc/mu300/tap-login.conf there). Boot, the hotspot, data and the VPN never depend on it.
 # The line is active at rest; a phone's field brings it low for a short pulse (about 50 ms on a V50, measured), so a
@@ -238,8 +242,7 @@ cmd_code() {
     cool_more "$secs"   # as in wait: only the right code clears it
     # 6 digits from the kernel's random source, never on a command line or in the log
     code=$(newcode) || die "no random source" 1
-    base=$(sed -n 's/^CODE_URL=\(https:\/\/[A-Za-z0-9.:\/_?=&%#-]*\)$/\1/p' "$CONF" 2>/dev/null | tail -n1)
-    tag_prepare "${base:-https://kaandikec.com/mu300-linux/login/#}$code" || die "the tag cannot take the code now (TAG=keep, or it holds a record of its own)" 4
+    tag_prepare "$(code_link "$code")" || die "the tag cannot take the code now (TAG=keep, or it holds a record of its own)" 4
     say "code on the tag for ${secs}s: $why"
     # the window ends the wait whatever the reading does: the read below has no timeout of its own in every shell
     # (only while this run still holds the lock: a pid of a run that has ended may belong to another process by then)
@@ -294,6 +297,30 @@ web_finish() {  # web_finish ID [approved]: the pending login gone, the tag's re
     [ "${2:-}" = approved ] && APPROVED=1
     tag_restore
 }
+# code_link CODE [local|external]: the link that shows CODE
+code_link() {
+    _site=${2:-$(conf CODE_SITE external)}
+    if [ "$_site" = local ]; then
+        _ip=$("${MU300_BIN:-/opt/mu300/bin}/mu300-lan-ip" 2>/dev/null)
+        case $_ip in *[!0-9.]*|'') ;; *) echo "https://$_ip/mu300-tap.html#$1"; return ;; esac
+    fi
+    _b=$(sed -n 's/^CODE_URL=\(https:\/\/[A-Za-z0-9.:\/_?=&%#-]*\)$/\1/p' "$CONF" 2>/dev/null | tail -n1)
+    echo "${_b:-https://kaandikec.com/mu300-linux/login/#}$1"
+}
+cmd_code_renew() {
+    id=${1:-}; site=${2:-}
+    web_id_ok "$id" || die "usage: mu300-tap-login code-renew ID local|external" 2
+    case $site in local|external) ;; *) die "usage: mu300-tap-login code-renew ID local|external" 2 ;; esac
+    f=$WEBDIR/$id
+    [ -f "$f" ] || return 2
+    set -- $(head -n1 "$f")
+    [ -n "${1:-}" ] && [ "$(now)" -lt "$1" ] || { web_finish "$id"; return 2; }
+    code=$(newcode) || die "no random source" 1
+    "$NFC" url "$(code_link "$code" "$site")" >/dev/null 2>&1 || return 1
+    { echo "$1 $(sha "$code") ${3:-3}"; sed -n '2,3p' "$f"; } > "$f.new" && mv "$f.new" "$f"
+    say "new code on the tag ($site): LuCI"
+    return 0
+}
 cmd_code_start() {
     id=${1:-}; secs=${2:-$(conf WINDOW 30)}; why=${3:-}
     web_id_ok "$id" || die "usage: mu300-tap-login code-start ID [SECONDS] [WHY]" 2
@@ -310,8 +337,7 @@ cmd_code_start() {
     # the pending login of the same address costs nothing.
     if cooling; then say "refused (too soon after a wrong code): $why"; die "too soon after a wrong code; try again later" 3; fi
     code=$(newcode) || die "no random source" 1
-    base=$(sed -n 's/^CODE_URL=\(https:\/\/[A-Za-z0-9.:\/_?=&%#-]*\)$/\1/p' "$CONF" 2>/dev/null | tail -n1)
-    tag_prepare "${base:-https://kaandikec.com/mu300-linux/login/#}$code" ||
+    tag_prepare "$(code_link "$code")" ||
         die "the tag cannot take the code now (TAG=keep, or it holds a record of its own)" 4
     umask 077
     printf '%s %s 3\n%s\n%s\n' "$(( $(now) + secs ))" "$(sha "$code")" "$RESTORE" "$from" > "$WEBDIR/$id"
@@ -443,6 +469,7 @@ case ${1:-status} in
     _web_expire) web_id_ok "${2:-}" && { nap "$3"; [ -f "$WEBDIR/$2" ] && { say "no code within ${3}s: LuCI"; web_finish "$2"; }; } ;;
     code-start) shift; cmd_code_start "$@" ;;
     code-check) shift; cmd_code_check "$@" ;;
+    code-renew) shift; cmd_code_renew "$@" ;;
     apply) cmd_apply ;;   # internal: the record back, a few seconds after a tap
     enable) shift; cmd_enable "$@" ;;
     disable) shift; cmd_disable "$@" ;;

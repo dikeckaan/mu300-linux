@@ -1,11 +1,9 @@
 --- a/usr/share/ucode/luci/dispatcher.uc
 +++ b/usr/share/ucode/luci/dispatcher.uc
-@@ -492,8 +492,122 @@
- 		push(bytes, sprintf('%02x', rand() % 256));
- 
+@@ -494,6 +494,137 @@
  	return join('', bytes);
-+}
-+
+ }
+ 
 +/* MU300: NFC tap-to-approve (mu300-tap-login enable web, docs/design/NFC-TAP-LOGIN.md). With WEB=1 a login with the
 + * right password becomes a session - gets its token - only once a phone was held to the device within the window. */
 +function mu300_tap_conf(key) {
@@ -57,9 +55,20 @@
 +}
 +
 +/* LuCI's code mode: the code typed for the pending login SID; its grants back and a token, or the page again */
-+function mu300_tap_finish(sid, code) {
++function mu300_tap_finish(sid, code, site) {
 +	if (type(sid) != 'string' || !match(sid, /^[0-9a-f]{32}$/))
 +		return null;
++
++	/* the code page's choice: a new code, its link to the project's site or to this device's own page */
++	if (site == 'local' || site == 'external') {
++		if (system([ '/opt/mu300/bin/mu300-tap-login', 'code-renew', sid, site ]) == 0)
++			return { mu300_pending: sid, renewed: site };
++
++		unlink(`/run/mu300/tap-web/${sid}.acl`);
++		ubus.call("session", "destroy", { ubus_rpc_session: sid });
++
++		return null;
++	}
 +
 +	let rc = system([ '/opt/mu300/bin/mu300-tap-login', 'code-check', sid, `${code ?? ''}` ]);
 +	let path = `/run/mu300/tap-web/${sid}.acl`;
@@ -99,10 +108,12 @@
 +	closelog();
 +
 +	return session_retrieve(sid);
- }
- 
++}
++
 +/* posts back to the address it came from (build_url is declared further down: ucode resolves names where they are used) */
-+function mu300_tap_code_page(sid, wrong) {
++function mu300_tap_code_page(sid, wrong, renewed) {
++	let cur = renewed || mu300_tap_conf('CODE_SITE') || 'external';
++
 +	http.status(200, 'OK');
 +	http.header('Content-Type', 'text/html; charset=UTF-8');
 +	http.header('Cache-Control', 'no-store');
@@ -111,19 +122,23 @@
 +main{max-width:360px;padding:24px;text-align:center}input{font:600 32px ui-monospace,monospace;letter-spacing:.15em;width:9ch;text-align:center;padding:8px;margin:12px 0}
 +button{font-size:18px;padding:10px 28px}.w{color:#c33}</style></head><body><main>
 +<h2 id="t0">NFC code</h2><p id="t1">Hold a phone to the device: it shows a 6-digit code. Type it here.</p>
-+${wrong ? '<p class="w" id="t2">Not that code.</p>' : ''}
++${wrong ? '<p class="w" id="t2">Not that code.</p>' : ''}${renewed ? '<p id="t4">A new code is on the tag.</p>' : ''}
 +<form method="post" action=""><input type="hidden" name="mu300_tap_sid" value="${sid}">
 +<input name="mu300_tap_code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" autofocus required><br>
-+<button type="submit" id="t3">Log in</button></form></main>
-+<script>(function(){var l=(navigator.language||'').toLowerCase(),t=l.indexOf('tr')==0?['NFC kodu','Telefonu cihaza yaklaştırın: 6 haneli bir kod gösterir. Kodu buraya yazın.','Kod bu değil.','Giriş']:l.indexOf('zh')==0?['NFC \\u767b\\u5f55\\u7801','\\u628a\\u624b\\u673a\\u9760\\u8fd1\\u8bbe\\u5907\\uff1a\\u624b\\u673a\\u4f1a\\u663e\\u793a 6 \\u4f4d\\u767b\\u5f55\\u7801\\uff0c\\u8bf7\\u5728\\u6b64\\u8f93\\u5165\\u3002','\\u767b\\u5f55\\u7801\\u4e0d\\u6b63\\u786e\\u3002','\\u767b\\u5f55']:null;
-+if(!t)return;['t0','t1','t2','t3'].forEach(function(id,i){var e=document.getElementById(id);if(e)e.textContent=t[i];});})();</script>
++<button type="submit" id="t3">Log in</button></form>
++<form method="post" action="" style="margin-top:18px;font-size:14px"><input type="hidden" name="mu300_tap_sid" value="${sid}">
++<span id="t5">Show the code on:</span><br>
++<button type="submit" name="mu300_tap_site" value="external" id="t6"${cur != 'local' ? ' disabled' : ''}>the internet (kaandikec.com)</button>
++<button type="submit" name="mu300_tap_site" value="local" id="t7"${cur == 'local' ? ' disabled' : ''}>this device (no internet needed)</button></form></main>
++<script>(function(){var l=(navigator.language||'').toLowerCase(),t=l.indexOf('tr')==0?['NFC kodu','Telefonu cihaza yaklaştırın: 6 haneli bir kod gösterir. Kodu buraya yazın.','Kod bu değil.','Giriş','Etikette yeni bir kod var.','Kodu şurada göster:','internette (kaandikec.com)','bu cihazda (internet gerekmez)']:l.indexOf('zh')==0?['NFC \\u767b\\u5f55\\u7801','\\u628a\\u624b\\u673a\\u9760\\u8fd1\\u8bbe\\u5907\\uff1a\\u624b\\u673a\\u4f1a\\u663e\\u793a 6 \\u4f4d\\u767b\\u5f55\\u7801\\uff0c\\u8bf7\\u5728\\u6b64\\u8f93\\u5165\\u3002','\\u767b\\u5f55\\u7801\\u4e0d\\u6b63\\u786e\\u3002','\\u767b\\u5f55','\\u6807\\u7b7e\\u4e0a\\u6709\\u65b0\\u7684\\u767b\\u5f55\\u7801\\u3002','\\u5728\\u6b64\\u5904\\u663e\\u793a\\u767b\\u5f55\\u7801\\uff1a','\\u4e92\\u8054\\u7f51 (kaandikec.com)','\\u672c\\u8bbe\\u5907\\uff08\\u65e0\\u9700\\u4e92\\u8054\\u7f51\\uff09']:null;
++if(!t)return;['t0','t1','t2','t3','t4','t5','t6','t7'].forEach(function(id,i){var e=document.getElementById(id);if(e)e.textContent=t[i];});})();</script>
 +</body></html>`);
 +}
 +
  function session_setup(user, pass, path) {
  	let timeout = uci.get('luci', 'sauth', 'sessiontime');
  	let login = ubus.call("session", "login", {
-@@ -503,6 +617,42 @@
+@@ -503,6 +634,42 @@
  	});
  
  	openlog('dispatcher.uc');
@@ -166,7 +181,7 @@
  	if (type(login?.ubus_rpc_session) == 'string') {
  		ubus.call("session", "set", {
  			ubus_rpc_session: login.ubus_rpc_session,
-@@ -936,9 +1086,19 @@
+@@ -936,9 +1103,19 @@
  					pass = http.formvalue('luci_password');
  				}
  
@@ -174,12 +189,12 @@
 +				let tsid = http.formvalue('mu300_tap_sid');
 +
 +				if (tsid != null)
-+					session = mu300_tap_finish(tsid, http.formvalue('mu300_tap_code'));
++					session = mu300_tap_finish(tsid, http.formvalue('mu300_tap_code'), http.formvalue('mu300_tap_site'));
 +				else if (user != null && pass != null)
  					session = session_setup(user, pass, resolved.ctx.request_path);
  
 +				if (session?.mu300_pending) {
-+					mu300_tap_code_page(session.mu300_pending, session.wrong);
++					mu300_tap_code_page(session.mu300_pending, session.wrong, session.renewed);
 +
 +					return;
 +				}
@@ -187,7 +202,7 @@
  				if (!session) {
  					resolved.ctx.path = [];
  
-@@ -950,14 +1110,20 @@
+@@ -950,14 +1127,20 @@
  
  					if (runtime.is_ucode_template(theme_sysauth) || runtime.is_lua_template(theme_sysauth)) {
  						try {

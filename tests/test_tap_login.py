@@ -237,7 +237,8 @@ class TapLogin(TapBase):
 
     def code_run(self, shell, feeder, secs='10', **extra):
         """mu300-tap-login code with stdin from FEEDER (sh code run once the code is on the fake tag; $T is the tag)"""
-        self.stub('slownap', 'sleep "$2"')
+        if not (self.stubs / 'slownap').exists():   # written once (see WebCode.env_for)
+            self.stub('slownap', 'sleep "$2"')
         extra.setdefault('MU300_BUSYBOX', self.stubs / 'slownap')   # the window's timer really waits
         env = self.env_for(**extra)
         cmd = (f'T="$STUBLOG/tag"; while ! grep -q -E "(code=|#)[0-9]{{6}}" "$T"; do sleep 0.05; done; {feeder}')
@@ -460,8 +461,10 @@ class WebCode(TapBase):
     SID = '0123456789abcdef0123456789abcdef'
 
     def env_for(self, **extra):
-        # the deadline's process really waits (the fake nap of the other tests ends at once, and so the login with it)
-        self.stub('slownap', 'sleep "$2"')
+        # the deadline's process really waits (the fake nap of the other tests ends at once, and so the login with it).
+        # Written once: rewriting it while an earlier run's timer reads it cut that read short and ended a login early
+        if not (self.stubs / 'slownap').exists():
+            self.stub('slownap', 'sleep "$2"')
         extra.setdefault('MU300_BUSYBOX', self.stubs / 'slownap')
         return super().env_for(**extra)
 
@@ -531,6 +534,29 @@ class WebCode(TapBase):
             r = self.run_tap(shell, 'code-check', self.SID, self.code())
             self.assertEqual(r.returncode, 0, r.stderr)
 
+    def test_the_code_on_this_device_or_the_internet(self):
+        """CODE_SITE=local (or code-renew ID local) puts the device's own page on the tag; code-renew gives a new code,
+        the old one is dead"""
+        conf = self.root / 'etc' / 'mu300' / 'tap-login.conf'
+        for shell in self.each_shell():
+            conf.write_text('CODE_SITE=local\n')
+            self.fresh(['active'])
+            self.assertEqual(self.start(shell).returncode, 0)
+            url = [l for l in self.nfc_log() if l.startswith('url ')][-1]
+            self.assertRegex(url, r'^url https://192\.168\.79\.1/mu300-tap\.html#[0-9]{6}$')
+            old = self.code()
+            self.assertEqual(self.run_tap(shell, 'code-renew', self.SID, 'external').returncode, 0)
+            url = [l for l in self.nfc_log() if l.startswith('url ')][-1]
+            self.assertRegex(url, r'^url https://kaandikec\.com/mu300-linux/login/#[0-9]{6}$')
+            new = self.code()
+            if new != old:
+                self.assertEqual(self.run_tap(shell, 'code-check', self.SID, old).returncode, 1)
+            self.assertEqual(self.run_tap(shell, 'code-check', self.SID, new).returncode, 0)
+            # renewing what is not pending, or a bad site
+            self.assertEqual(self.run_tap(shell, 'code-renew', self.SID, 'local').returncode, 2)
+            self.assertEqual(self.run_tap(shell, 'code-renew', self.SID, 'elsewhere').returncode, 2)
+            conf.unlink()
+
     def test_one_pending_login_and_bad_ids(self):
         for shell in self.each_shell():
             self.fresh(['active'])
@@ -561,6 +587,11 @@ class WebGateBuild(unittest.TestCase):
         self.assertIn("+\tlet rc = system([ '/opt/mu300/bin/mu300-tap-login', 'code-check', sid, `${code ?? ''}` ]);", patch)
         self.assertIn('+\t\tubus.call("session", "grant", { ubus_rpc_session: sid, scope, objects: list });', patch)
         self.assertIn("+\tif (type(sid) != 'string' || !match(sid, /^[0-9a-f]{32}$/))", patch)
+        # the code page's choice of site: a new code through code-renew, only local or external
+        self.assertIn("+\tif (site == 'local' || site == 'external') {", patch)
+        self.assertIn("+\t\tif (system([ '/opt/mu300/bin/mu300-tap-login', 'code-renew', sid, site ]) == 0)", patch)
+        page = (TOP / 'openwrt' / 'overlay' / 'www' / 'mu300-tap.html').read_text()
+        self.assertEqual(page.split('<html', 1)[1], (TOP / 'site' / 'login' / 'index.html').read_text().split('<html', 1)[1])
         # the login page's hint, after the theme's page
         self.assertIn('+\t\t\t\t\t\t\tmu300_tap_hint();', patch)
         build = (TOP / 'openwrt' / 'build-rootfs.sh').read_text()
