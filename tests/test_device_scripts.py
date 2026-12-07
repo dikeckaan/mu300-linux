@@ -4905,7 +4905,27 @@ class ThermalGuard(ShellTest):
 
 class Nfc(ShellTest):
     """mu300-nfc against a fake FM11NT08: 1 KiB behind a stub i2ctransfer, which answers only while a stub gpioset
-    holds the tag's reset line low (190 on the U30 Air, 189 on the V50, in $STUBLOG/line), as the tag does."""
+    holds the tag's reset line low (190 on the U30 Air, 189 on the V50, in $STUBLOG/line), as the tag does. Letting the
+    line go leaves it low: only an explicit high (CSN, $STUBLOG/csn) applies the RF switch ($STUBLOG/rf-off), as on
+    kanoqwq's U30 Air (1ebe6dd0). flock is a stub of its own (macOS has none) that locks the shell's fd as flock(1)."""
+    FLOCK = r'''
+import fcntl, sys, time
+args = sys.argv[1:]
+fd, wait = int(args[-1]), None
+if '-n' in args:
+    wait = 0
+elif '-w' in args:
+    wait = float(args[args.index('-w') + 1])
+deadline = time.monotonic() + (wait or 0)
+while True:
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | (fcntl.LOCK_NB if wait is not None else 0))
+        sys.exit(0)
+    except BlockingIOError:
+        if time.monotonic() >= deadline:
+            sys.exit(1)
+        time.sleep(0.02)
+'''
     EEPROM = r'''
 import os, sys
 mem = os.path.join(os.environ['STUBLOG'], 'tag.bin')
@@ -4917,6 +4937,8 @@ if not os.path.exists(os.path.join(os.environ['STUBLOG'], 'held')) or bus != '2'
 n = int(op[1:op.index('@')])
 addr = int(args[2], 16) << 8 | int(args[3], 16)
 if op.startswith('w') and len(args) > 4 and args[4].startswith('r'):
+    if str(addr) == os.environ.get('TEST_READ_FAIL_ADDR'):
+        sys.exit('Error: I2C read failed')
     print(' '.join('0x%02x' % b for b in data[addr:addr + int(args[4][1:])]))
 elif op.startswith('w'):
     body = [int(x, 16) for x in args[4:]]
@@ -4939,10 +4961,27 @@ elif op.startswith('w'):
         (self.root / 'sys/bus/gpio/devices/gpiochip4').symlink_to(chip)
         (self.tmp / 'eeprom.py').write_text(self.EEPROM)
         self.stub('i2ctransfer', 'exec python3 "$STUBLOG/eeprom.py" "$@"')
-        # libgpiod 2: holds the line until killed
-        self.stub('gpioset', '[ "$1" = --help ] && { echo "  -c, --chip"; exit 0; }; '
-                             '[ "$*" = "-c gpiochip4 $(cat "$STUBLOG/line")=0" ] || exit 1; touch "$STUBLOG/held"; '
-                             'trap \'rm -f "$STUBLOG/held"; exit 0\' TERM; while :; do sleep 0.05; done')
+        (self.tmp / 'flock.py').write_text(self.FLOCK)
+        self.stub('flock', 'exec python3 "$STUBLOG/flock.py" "$@"')
+        # libgpiod 2 (or 1.x with TEST_GPIOD_VERSION=1): holds the line low until killed; the deselect drives it high
+        self.stub('gpioset', '''
+if [ "$1" = --help ]; then
+    [ "${TEST_GPIOD_VERSION:-2}" = 1 ] || echo '  -c, --chip'
+    exit 0
+fi
+p=$(cat "$STUBLOG/line")
+case "$*" in
+    "-c gpiochip4 $p=0"|"--mode=signal gpiochip4 $p=0")
+        echo 0 > "$STUBLOG/csn"; touch "$STUBLOG/held"
+        trap 'rm -f "$STUBLOG/held"; exit 0' TERM
+        while :; do sleep 0.05; done ;;
+    "-c gpiochip4 -p 20ms -t 0 $p=1"|"--mode=time --usec=20000 gpiochip4 $p=1")
+        [ "${TEST_RELEASE_FAIL:-0}" = 0 ] || exit 1
+        [ ! -e "$STUBLOG/held" ] || exit 1
+        echo 1 > "$STUBLOG/csn"
+        python3 -c 'import os, pathlib; p = pathlib.Path(os.environ["STUBLOG"]); (p / "rf-off").write_text(str(bool((p / "tag.bin").read_bytes()[0x3bf] & 0x20)))' ;;
+    *) exit 1 ;;
+esac''')
         (self.tmp / 'line').write_text('190')
         self.conf = self.tmp / 'hotspot.conf'
         self.conf.write_text('SSID=U30 AIR\nPSK=secret pass!\nBAND=5\n')
@@ -4959,10 +4998,10 @@ elif op.startswith('w'):
         (self.tmp / 'tag.bin').write_bytes(self.ZTE + ndef + bytes(1024 - 16 - len(ndef)))
         (self.tmp / 'writes').unlink(missing_ok=True)
 
-    def nfc(self, shell, *args, device='u30air'):
+    def nfc(self, shell, *args, device='u30air', **env):
         (self.root / 'run/mu300/device').write_text(device + '\n')
         return self.script(shell, BIN / 'mu300-nfc', *args, MU300_SYSROOT=self.root, MU300_BIN=BIN,
-                           MU300_HOTSPOT_CONF=self.conf)
+                           MU300_HOTSPOT_CONF=self.conf, **env)
 
     def writes(self):
         w = self.tmp / 'writes'
@@ -5037,6 +5076,8 @@ elif op.startswith('w'):
         # ZTE's NFC switch: bit 5 of the configuration byte 0x3bf (set: phones get nothing); nothing else changes
         for shell in self.each_shell():
             self.blank()
+            # (Wi-Fi first: "on" writes the hotspot record onto an empty tag)
+            self.assertEqual(self.nfc(shell, 'wifi').returncode, 0)
             data = bytearray((self.tmp / 'tag.bin').read_bytes())
             data[0x3b0:0x3c0] = bytes.fromhex('0578f057806002 1e0000009e44000420'.replace(' ', ''))
             (self.tmp / 'tag.bin').write_bytes(bytes(data))
@@ -5050,6 +5091,118 @@ elif op.startswith('w'):
             self.assertNotIn('NFC is off', self.nfc(shell).stdout)
             self.assertEqual(self.nfc(shell, 'off').stdout.strip(), 'NFC off')
             self.assertEqual((self.tmp / 'tag.bin').read_bytes()[0x3bf], 0x20)
+
+    # kanoqwq's 144f2582 and 1ebe6dd0: a read-only state, the deselect that makes "off" stick, and the Wi-Fi record
+    # caught up when the tag is switched on again
+    def test_state_is_read_only_and_sync_keeps_the_tag_off(self):
+        for shell in self.each_shell():
+            self.blank()
+            self.assertEqual(self.nfc(shell, 'off').returncode, 0)
+            before, writes = (self.tmp / 'tag.bin').read_bytes(), self.writes()
+            r = self.nfc(shell, 'state')
+            self.assertEqual((r.returncode, r.stdout.strip()), (0, '0'), r.stderr)
+            self.assertEqual((self.tmp / 'tag.bin').read_bytes(), before)
+            self.assertEqual(self.writes(), writes)
+            self.assertEqual(self.nfc(shell, 'sync').returncode, 0)
+            self.assertEqual(self.nfc(shell, 'state').stdout.strip(), '0')
+            self.assertEqual(self.nfc(shell, 'on').returncode, 0)
+            self.assertEqual(self.nfc(shell, 'state').stdout.strip(), '1')
+
+    def test_a_failed_state_read_is_not_off(self):
+        self.blank()
+        self.stub('i2ctransfer', 'exit 1')
+        for shell in self.each_shell():
+            r = self.nfc(shell, 'state')
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertNotEqual(r.stdout.strip(), '0')
+            self.assertFalse(self.writes())
+
+    def test_the_switch_takes_effect_at_the_deselect_with_either_gpiod(self):
+        for shell in self.each_shell():
+            for version in (1, 2):
+                self.blank()
+                for command, off in (('off', 'True'), ('state', 'True'), ('on', 'False')):
+                    r = self.nfc(shell, command, TEST_GPIOD_VERSION=version)
+                    self.assertEqual(r.returncode, 0, r.stderr)
+                    self.assertEqual((self.tmp / 'csn').read_text().strip(), '1')
+                    self.assertEqual((self.tmp / 'rf-off').read_text(), off)
+                    self.assertFalse((self.tmp / 'held').exists())
+
+    def test_on_catches_up_a_wifi_change_made_while_off(self):
+        for shell in self.each_shell():
+            self.blank()
+            self.conf.write_text('SSID=Before\nPSK=old password\n')
+            self.assertEqual(self.nfc(shell, 'wifi').returncode, 0)
+            self.assertEqual(self.nfc(shell, 'off').returncode, 0)
+            self.conf.write_text('SSID=After\nPSK=new password\n')
+            self.assertEqual(self.nfc(shell, 'sync').returncode, 0)
+            data = (self.tmp / 'tag.bin').read_bytes()
+            self.assertIn(b'new password', data)
+            self.assertNotIn(b'old password', data)
+            self.assertEqual((self.tmp / 'rf-off').read_text(), 'True')
+            # a second change without a sync: written before the tag is readable again
+            self.conf.write_text('SSID=Latest\nPSK=latest password\n')
+            self.assertEqual(self.nfc(shell, 'on').returncode, 0)
+            data = (self.tmp / 'tag.bin').read_bytes()
+            self.assertIn(b'Latest', data)
+            self.assertIn(b'latest password', data)
+            self.assertEqual((self.tmp / 'rf-off').read_text(), 'False')
+            self.assertEqual(data[:16], self.ZTE)
+            self.assertNotIn('latest password', self.nfc(shell, 'show').stdout)
+
+    def test_on_keeps_a_url_and_a_failed_deselect_fails(self):
+        for shell in self.each_shell():
+            self.blank()
+            self.assertEqual(self.nfc(shell, 'url', 'https://example.com/').returncode, 0)
+            before = (self.tmp / 'tag.bin').read_bytes()[:0x3bf]
+            self.assertEqual(self.nfc(shell, 'on').returncode, 0)
+            self.assertEqual((self.tmp / 'tag.bin').read_bytes()[:0x3bf], before)
+            r = self.nfc(shell, 'off', TEST_RELEASE_FAIL=1)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn('cannot deselect', r.stderr)
+
+    def test_an_i2c_failure_still_deselects(self):
+        self.blank()
+        before = (self.tmp / 'tag.bin').read_bytes()
+        self.stub('i2ctransfer', 'exit 1')
+        for shell in self.each_shell():
+            r = self.nfc(shell, 'off')
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertEqual((self.tmp / 'csn').read_text().strip(), '1')
+            self.assertEqual((self.tmp / 'tag.bin').read_bytes(), before)
+
+    def test_sync_waits_for_a_reader_and_takes_the_latest_password(self):
+        import fcntl
+        for shell in self.each_shell():
+            self.blank()
+            (self.root / 'run/mu300/device').write_text('u30air\n')
+            lock = self.root / 'run/mu300-nfc.lock'
+            with lock.open('w') as stream:
+                fcntl.flock(stream, fcntl.LOCK_EX)
+                process = subprocess.Popen(shell + [str(BIN / 'mu300-nfc'), 'sync'], stdin=subprocess.DEVNULL,
+                                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                           env=self.env(MU300_SYSROOT=self.root, MU300_BIN=BIN,
+                                                        MU300_HOTSPOT_CONF=self.conf))
+                try:
+                    time.sleep(0.3)
+                    self.assertIsNone(process.poll(), 'the sync was dropped while the tag was busy')
+                    self.conf.write_text('SSID=Queued AP\nPSK=queued password\n')
+                finally:
+                    fcntl.flock(stream, fcntl.LOCK_UN)
+                    out, err = process.communicate(timeout=10)
+            self.assertEqual(process.returncode, 0, err)
+            self.assertIn(b'queued password', (self.tmp / 'tag.bin').read_bytes())
+
+    def test_on_never_publishes_a_stale_record_after_a_failed_read(self):
+        for shell in self.each_shell():
+            self.blank()
+            self.assertEqual(self.nfc(shell, 'wifi').returncode, 0)
+            self.assertEqual(self.nfc(shell, 'off').returncode, 0)
+            before = (self.tmp / 'tag.bin').read_bytes()
+            r = self.nfc(shell, 'on', TEST_READ_FAIL_ADDR=32)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertEqual((self.tmp / 'tag.bin').read_bytes(), before)
+            self.assertEqual((self.tmp / 'rf-off').read_text(), 'True')
 
     def test_refusals(self):
         for shell in self.each_shell():
