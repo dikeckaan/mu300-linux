@@ -660,10 +660,13 @@ class Forwarder(ShellTest):
             for _ in range(3):
                 r = self.fwd(shell, 'test-gate')
                 self.assertEqual((r.returncode, r.stdout + r.stderr), (1, ''))
-            # open again once the gap is over; a note that is no time, or one from the future, does not keep it shut
-            time.sleep(1.2)
-            self.assertEqual(self.fwd(shell, 'test-gate', MU300_FWD_TEST_GAP=1).returncode, 0)
-            self.assertEqual(self.fwd(shell, 'test-gate', MU300_FWD_TEST_GAP=1).returncode, 1)
+            # open again once the gap is over; a note that is no time, or one from the future, does not keep it shut.
+            # The gate counts whole seconds: with a gap of 1, two calls a few milliseconds apart that straddle a second
+            # boundary are 1 s apart to it and the second one opened again (a flaky CI run); a gap of 2 cannot be
+            # reached by two calls under a second apart.
+            time.sleep(2.2)
+            self.assertEqual(self.fwd(shell, 'test-gate', MU300_FWD_TEST_GAP=2).returncode, 0)
+            self.assertEqual(self.fwd(shell, 'test-gate', MU300_FWD_TEST_GAP=2).returncode, 1)
             for note in ('x;id\n', '', str(int(time.time()) + 86400) + '\n'):
                 (self.run_dir / 'test.at').write_text(note)
                 self.assertEqual(self.fwd(shell, 'test-gate').returncode, 0, note)
