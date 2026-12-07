@@ -1711,7 +1711,7 @@ Three separate traps, and the first one hid the other two for an evening. `mu300
   `BDADDR=` from `/etc/mu300/bluetooth.conf` or a stable locally administered address derived from `machine-id`.
 * Verified: `bluetoothd` powers the adapter and LE/BR-EDR scanning lists nearby devices.
 * Mainline: with the controller's address resolution on, an LE connection to a peer that advertises with a private
-  address can never start; `upstream/patches/0034` leaves address resolution to the host (243).
+  address can never start; `upstream/patches/0036` leaves address resolution to the host (243).
 * Rebuilding with a modified tree appends `-dirty` to the kernel release and breaks module loading; `.scmversion` with
   `-gb50db5b6224c` in the source tree keeps the release string stable.
 
@@ -12809,18 +12809,18 @@ and on (`HCI_Reset`, then `LE Clear Resolving List`) and after `LE Clear Resolvi
 the F50 the peer was reported as type 1 with its RPA, and minutes later, after connections to that peer (no SMP
 pairing in the peer's log), as 00:00:00:00:00:00 again. How the firmware comes to match that peer is not known.
 
-**Fix.** `upstream/patches/0034` clears `HCI_LE_LL_PRIVACY` from the LE features of Spreadtrum controllers
+**Fix.** `upstream/patches/0036` clears `HCI_LE_LL_PRIVACY` from the LE features of Spreadtrum controllers
 (manufacturer 0x01ec; the boards here have Marlin3 only), so the kernel never turns their address resolution on and
 resolves private addresses itself (`hci_find_irk_by_rpa()` on each report). Without LL Privacy the accept list cannot match a
 bonded peer that advertises with an RPA: mainline handles that since 397464709a20 ("scan unfiltered for host-resolved
 RPAs", the passive scan goes unfiltered while such a peer is pending), which neither 6.18 nor 7.3 has, so
-`upstream/patches/0033` backports it first. Mainline 5.4 never turns the controller's address resolution on, so 5.4
+`upstream/patches/0035` backports it first. Mainline 5.4 never turns the controller's address resolution on, so 5.4
 should not be affected (the vendor 5.4 tree was not checked).
 
 **Checked here** (F50, OpenWrt, 6.18.60 built by `build.sh` in an Ubuntu 26.04 container with its aarch64 gcc 15.2
-(`.config` the release's but for `CC_VERSION_TEXT` and `CC_CAN_LINK`), with the release's modules): with 0034 alone
+(`.config` the release's but for `CC_VERSION_TEXT` and `CC_CAN_LINK`), with the release's modules): with 0036 alone
 (an earlier wording of the same code), the same head unit connected within a second after boot, cast for 9 minutes,
-and connected again later; first pairings worked; BR/EDR to an iPhone worked as before. With 0033 and 0034, the head
+and connected again later; first pairings worked; BR/EDR to an iPhone worked as before. With 0035 and 0036, the head
 unit's LE link and its GATT exchange again within a second after boot, and BR/EDR to the iPhone.
 **Not checked:** 7.3 (both patches apply to 7.3.1; not built for it here), a bonded LE peer with an IRK
-(0033's path), Ubuntu, the U30 Air and the V50.
+(0035's path), Ubuntu, the U30 Air and the V50.

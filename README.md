@@ -19,14 +19,14 @@ modem working. Android stays on the device, and you can go back to it at any tim
 
 Think of it as a Raspberry Pi that already has a 5G modem, a Wi-Fi access point and 32 GB of storage inside.
 
-The **ZTE U30 Air** is supported too: the same board and chip with a battery. The installer recognises which one it
-is talking to; see [Supported devices](#supported-devices).
+The **ZTE U30 Air** (the same board and chip with a battery) and the **ZTE V50** (two SIM slots, NFC, three front
+lamps) are supported too. The installer recognises which one it is talking to; see [Supported devices](#supported-devices).
 
 > **Türkçe:** ZTE F50 / MU300'ü küçük bir Linux bilgisayarına çevirir: Ubuntu (24.04 veya 26.04) veya OpenWrt
 > (düz ya da modem kontrol paneliyle); SSH, Wi-Fi, Bluetooth ve 5G modem çalışır. Android cihazda kalır,
 > istediğiniz an geri dönersiniz. Kurulum: önce `./install.sh --check` ile cihazınıza bakın, sonra `./install.sh`
 > ile kurun; `./uninstall.sh` ile kaldırın. Linux dahili belleğe ya da SD karta kurulur; bilgisayarsız kurulum için
-> Magisk zip'leri de var. ZTE U30 Air de desteklenir (aynı kart, pilli); kurulum programı cihazı kendisi tanır.
+> Magisk zip'leri de var. ZTE U30 Air (aynı kart, pilli) ve ZTE V50 de desteklenir; kurulum programı cihazı kendisi tanır.
 
 ---
 
@@ -83,21 +83,35 @@ Air's charger and LEDs, which its boot image loads in place of the F50's ([`kern
 Nothing about the device has to be chosen by hand: the installer reads it from Android, and the boot image, the
 LEDs and the default address follow. The U30 **Pro** is a different chip (UMS9632) and is not supported.
 
-### ZTE V50 (MU3351): experimental
+### ZTE M3 (MU5352): shared U30 Air hardware profile
+
+The **ZTE M3 (MU5352)** is recognized only when Android reports `MU5352 / MU5352` on `ums9620`.
+OpenWrt 25.12.6 with kernel 7.3.0, 5G, the Wi-Fi hotspot, SSH/LuCI and Android/Linux switching have been
+tested on one M3. Linux keeps the `u30air` hardware profile and `.78.1` LAN, with a separate M3 model label.
+M3 and U30 Air are separate models sharing the hardware design: M3 has no NFC, and the owner reports that its
+buttons work like the U30 Air's. The existing command, service, module and path names stay unchanged.
+See [the device run and untested features](docs/M3-MU5352.md).
+
+### ZTE V50 (MU3351)
 
 The ZTE **V50** (`ro.product.model` V50, `ro.product.device` MU3351, platform `ums9620`; not the Blade V50 phone) is
 the F50's platform with two SIM slots, NFC and three front lamps on an AW9523B LED controller. kano (kanoqwq) ported
-this project to it in his line of it; what he found and measured is in [FINDINGS 95](docs/FINDINGS.md). **Nobody in
-this project has a V50 or has tested one**: install it only if you can get back to Android on your own.
+this project to it; what he found and measured is in [FINDINGS 95](docs/FINDINGS.md). It has been supported since
+then, and since 2026-12-07 it is tested here as well, on a V50 running v2026.11.02.1: OpenWrt 25.12.6 with kernel
+6.18.60. That run covered USB network and SSH/LuCI at `192.168.79.1`, the 5 GHz hotspot (80 MHz), mobile data
+(LTE + NR n78) on built-in card 3, the network and Wi-Fi lamps, the keys (power, volume, function) and NFC (`show`,
+`on`/`off`; on OpenWrt from the release after v2026.11.02.1, which finds `od` in the static busybox). Not tried on it
+here yet: Ubuntu (and with it Bluetooth: the OpenWrt image carries no Bluetooth userspace), kernel 7.3 and switching
+SIM cards.
 
 | | ZTE V50 / MU3351 |
 |---|---|
 | Kernel | mainline only: 6.18 or 7.3 of a release that names the V50 (its kernel bundle lists `v50` in `devices`); 5.4 is refused |
 | What runs | what runs on an F50: the same systems, modules and settings, USB-powered (no battery) |
-| LEDs | NET1 lamp: blue 4G, white 5G, red no service; Wi-Fi lamp: white 5 GHz, blue 2.4 GHz; NET2 dark (`leds-aw9523b`, mainline) |
+| LEDs | the network LED is the lamp of the SIM slot in use, as in ZTE's firmware (FINDINGS 199): slot 0 lights NET2, slot 1 NET1; blue 4G, white 5G, red no service, the other lamp dark. Wi-Fi lamp: white 5 GHz, blue 2.4 GHz (`leds-aw9523b`, mainline) |
 | USB network | `192.168.79.1` (neither the F50's nor the U30 Air's subnet) |
-| SIM cards | one per boot: built-in SIM 1, 2, 3 or the external SIM, as the board has them (`mu300-sim card`, LuCI Cellular > SIM; [docs/SIM-SELECTION.md](docs/SIM-SELECTION.md), FINDINGS 204); untested on a V50 here |
-| NFC | the U30 Air's `mu300-nfc` on the same tag (reset line 189 from ZTE's device tree, FINDINGS 229); untested on a V50 here |
+| SIM cards | one per boot: built-in SIM 1, 2, 3 or the external SIM, as the board has them (`mu300-sim card`, LuCI Cellular > SIM; [docs/SIM-SELECTION.md](docs/SIM-SELECTION.md), FINDINGS 204); data tested here on built-in card 3, switching not yet |
+| NFC | the U30 Air's `mu300-nfc` on the same tag (reset line 189 from ZTE's device tree, FINDINGS 229); tested here: the hotspot record, on/off |
 | Not yet | the eMMC host is kept awake (kano's fix for lost files, patch 0017) |
 
 The installers say so in one line and stop a V50 that is not exactly that (a model V50 with another device or
@@ -165,6 +179,10 @@ the Linux boot image and the device goes back to Android by itself after the ins
 
 **You need:**
 * A ZTE F50 / MU300 or U30 Air, rooted, connected by USB, with USB debugging enabled.
+* For the **M3 (MU5352)**, follow the same U30 Air installation path and Root/TrustOS prerequisites. The tested
+  M3 used an already enabled rooted TCP adb connection in place of USB (`adb connect <Android-IP>:5555`).
+  The project does not enable debugging or root it for you. Use the same desktop `--check` and installation
+  commands below; the installer selects `u30air` automatically, with no M3-specific directory or command.
 * A computer with `adb`:
   * **macOS or Linux:** also Python 3, `lz4` and `curl` (usually already installed).
   * **Windows 10/11:** PowerShell. The installer installs Python 3 (for your user, with winget or from
@@ -352,7 +370,7 @@ into Android for you over SSH.
 ssh ubuntu@192.168.77.1        # the password you chose during the install
 ```
 
-For OpenWrt use `ssh root@192.168.77.1`, or open `http://192.168.77.1` in a browser for LuCI. On a U30 Air the
+For OpenWrt use `ssh root@192.168.77.1`, or open `http://192.168.77.1` in a browser for LuCI. On a U30 Air or M3 the
 address is `192.168.78.1` instead.
 
 The Wi-Fi network the device broadcasts is its hotspot; unless you chose otherwise it uses the name and password
