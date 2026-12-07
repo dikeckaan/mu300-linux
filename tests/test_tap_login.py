@@ -453,6 +453,98 @@ class WebGate(TapBase):
             self.assertEqual(self.acl.read_text(), self.STOCK_ACL)
 
 
+class WebCode(TapBase):
+    """LuCI's code mode: code-start puts a code on the tag for a pending login and keeps only its hash; code-check
+    takes it once (3 tries, until the deadline); the tag gets its record back either way"""
+
+    SID = '0123456789abcdef0123456789abcdef'
+
+    def env_for(self, **extra):
+        # the deadline's process really waits (the fake nap of the other tests ends at once, and so the login with it)
+        self.stub('slownap', 'sleep "$2"')
+        extra.setdefault('MU300_BUSYBOX', self.stubs / 'slownap')
+        return super().env_for(**extra)
+
+    def start(self, shell, sid=None, **extra):
+        return self.run_tap(shell, 'code-start', sid or self.SID, '', 'luci / from 10.0.0.9', **extra)
+
+    def pending(self, sid=None):
+        return self.tmp / 'run' / 'tap-web' / (sid or self.SID)
+
+    def code(self):
+        url = [l for l in self.nfc_log() if l.startswith('url ')][-1]
+        return url[-6:]
+
+    def test_the_right_code_once(self):
+        for shell in self.each_shell():
+            self.fresh(['active'])
+            r = self.start(shell)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            code = self.code()
+            self.assertRegex(code, r'^[0-9]{6}$')
+            self.assertNotIn(code, self.pending().read_text())          # only its hash is kept
+            self.assertNotIn(code, (self.tmp / 'syslog').read_text())
+            self.assertEqual(oct(self.pending().parent.stat().st_mode & 0o777), '0o700')
+            self.assertEqual(self.run_tap(shell, 'code-check', self.SID, '000000' if code != '000000' else '111111').returncode, 1)
+            r = self.run_tap(shell, 'code-check', self.SID, code[:3] + ' ' + code[3:])
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertFalse(self.pending().exists())
+            self.assertEqual(self.nfc_log()[-1], 'wifi')                # the record back
+            self.assertFalse((self.tmp / 'run' / 'tap-login.cooldown').exists())
+            # used: a second check finds nothing
+            self.assertEqual(self.run_tap(shell, 'code-check', self.SID, code).returncode, 2)
+
+    def test_three_wrong_codes_end_it(self):
+        for shell in self.each_shell():
+            self.fresh(['active'])
+            self.assertEqual(self.start(shell).returncode, 0)
+            code = self.code()
+            wrong = '000000' if code != '000000' else '111111'
+            self.assertEqual([self.run_tap(shell, 'code-check', self.SID, wrong).returncode for _ in range(3)], [1, 1, 2])
+            self.assertFalse(self.pending().exists())
+            self.assertEqual(self.run_tap(shell, 'code-check', self.SID, code).returncode, 2)
+            self.assertEqual(self.nfc_log()[-1], 'wifi')
+            self.assertTrue((self.tmp / 'run' / 'tap-login.cooldown').exists())   # not approved: the next ones wait
+
+    def test_the_deadline(self):
+        for shell in self.each_shell():
+            self.fresh(['active'])
+            self.assertEqual(self.start(shell).returncode, 0)
+            code = self.code()
+            (self.tmp / 'uptime').write_text('1000.00 0.00\n')          # long past the 60 s
+            self.assertEqual(self.run_tap(shell, 'code-check', self.SID, code).returncode, 2)
+            self.assertFalse(self.pending().exists())
+
+    def test_a_reload_replaces_its_own_pending_login(self):
+        """a second login from the same address drops the first one's code (no cooldown for that); one from another
+        address is refused while the first is pending"""
+        for shell in self.each_shell():
+            self.fresh(['active'])
+            a1 = 'a' * 32
+            self.assertEqual(self.run_tap(shell, 'code-start', a1, '', 'luci / from 10.0.0.9').returncode, 0)
+            first = self.code()
+            self.assertEqual(self.run_tap(shell, 'code-start', 'b' * 32, '', 'luci / from 10.0.0.66').returncode, 3)
+            r = self.run_tap(shell, 'code-start', self.SID, '', 'luci / from 10.0.0.9')
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertFalse(self.pending(a1).exists())
+            self.assertEqual(self.run_tap(shell, 'code-check', a1, first).returncode, 2)
+            r = self.run_tap(shell, 'code-check', self.SID, self.code())
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_one_pending_login_and_bad_ids(self):
+        for shell in self.each_shell():
+            self.fresh(['active'])
+            self.assertEqual(self.start(shell).returncode, 0)
+            other = 'f' * 32
+            r = self.run_tap(shell, 'code-start', other, '', 'luci / from 10.0.0.77')   # another address
+            self.assertEqual(r.returncode, 3, r.stderr)
+            self.assertFalse(self.pending(other).exists())
+            for bad in ('../../etc/passwd', 'ABCDEF0123456789ABCDEF0123456789', '0' * 31, ''):
+                self.assertEqual(self.run_tap(shell, 'code-start', bad).returncode, 2, bad)
+                self.assertEqual(self.run_tap(shell, 'code-check', bad, '123456').returncode, 2, bad)
+            self.pending().unlink()
+
+
 class WebGateBuild(unittest.TestCase):
     """the dispatcher patch and where the build applies it"""
 
@@ -464,6 +556,11 @@ class WebGateBuild(unittest.TestCase):
         self.assertIn("+\tif (type(login?.ubus_rpc_session) == 'string' && !mu300_tap(path)) {", patch)
         self.assertIn('+\t\tubus.call("session", "destroy", { ubus_rpc_session: login.ubus_rpc_session });', patch)
         self.assertIn("+\treturn system([ '/opt/mu300/bin/mu300-tap-login', 'wait', '',", patch)
+        # code mode: the grants kept aside and revoked before the session id reaches the browser, given back on the code
+        self.assertIn("+\t\t\tubus.call(\"session\", \"revoke\", { ubus_rpc_session: sid, scope });", patch)
+        self.assertIn("+\tlet rc = system([ '/opt/mu300/bin/mu300-tap-login', 'code-check', sid, `${code ?? ''}` ]);", patch)
+        self.assertIn('+\t\tubus.call("session", "grant", { ubus_rpc_session: sid, scope, objects: list });', patch)
+        self.assertIn("+\tif (type(sid) != 'string' || !match(sid, /^[0-9a-f]{32}$/))", patch)
         # the login page's hint, after the theme's page
         self.assertIn('+\t\t\t\t\t\t\tmu300_tap_hint();', patch)
         build = (TOP / 'openwrt' / 'build-rootfs.sh').read_text()

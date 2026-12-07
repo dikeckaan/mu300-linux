@@ -20,6 +20,11 @@
 #                                     a session (a patch of LuCI's dispatcher asks "wait"); rpcd's session.login is no
 #                                     longer open to unauthenticated /ubus callers, which would skip LuCI's page
 #   mu300-tap-login disable web       LuCI and /ubus as before
+#   mu300-tap-login code-start ID [SECONDS] [WHY]  for LuCI's code mode (the dispatcher): a code onto the tag for the
+#                                     pending login ID (rpcd's session id, 32 hex digits); only its hash is kept. 0 when the
+#                                     code is on the tag, 3 while another login is pending or after one without approval, 4
+#   mu300-tap-login code-check ID CODE  0: the code of login ID (it is done, the tag gets its record back); 1: not that
+#                                     code, tries left; 2: no such pending login (expired, 3 wrong codes, never started)
 #   mu300-tap-login apply             at boot (/etc/init.d/mu300-tap-login): rpcd's ACL as the settings say (an update
 #                                     brings the image's file back)
 #   Settings (/etc/mu300/tap-login.conf): MODE=tap (default) or code (an interactive SSH login asks for the code; scp,
@@ -171,6 +176,13 @@ cool_more() {  # cool_more WINDOW: armed before a wait of WINDOW seconds, counte
 }
 cool_reset() { rm -f "$COOL"; }
 
+# newcode: 6 random digits. Digits of the kernel's random bytes, read from the file itself (od under LuCI's dispatcher,
+# whose standard input is closed, failed with "Bad file descriptor").
+newcode() {
+    _c=$(LC_ALL=C tr -dc 0-9 < /dev/urandom 2>/dev/null | head -c 6)
+    [ ${#_c} = 6 ] && echo "$_c"
+}
+
 take_lock() {
     mkdir -p "$RUN" 2>/dev/null
     if ! mkdir "$LOCK" 2>/dev/null; then
@@ -225,13 +237,13 @@ cmd_code() {
     if cooling; then say "refused (too soon after a login without a tap): $why"; die "too soon after a login that was not approved; try again later" 3; fi
     cool_more "$secs"   # as in wait: only the right code clears it
     # 6 digits from the kernel's random source, never on a command line or in the log
-    code=$(od -An -N4 -tu4 /dev/urandom | tr -d ' \n')
-    code=$(printf '%06d' $((code % 1000000)))
+    code=$(newcode) || die "no random source" 1
     base=$(sed -n 's/^CODE_URL=\(https:\/\/[A-Za-z0-9.:\/_?=&%#-]*\)$/\1/p' "$CONF" 2>/dev/null | tail -n1)
     tag_prepare "${base:-https://kaandikec.com/mu300-linux/login/#}$code" || die "the tag cannot take the code now (TAG=keep, or it holds a record of its own)" 4
     say "code on the tag for ${secs}s: $why"
     # the window ends the wait whatever the reading does: the read below has no timeout of its own in every shell
-    ( nap "$secs"; kill -TERM $$ 2>/dev/null ) </dev/null >/dev/null 2>&1 &
+    # (only while this run still holds the lock: a pid of a run that has ended may belong to another process by then)
+    ( nap "$secs"; [ "$(cat "$LOCK/pid" 2>/dev/null)" = "$$" ] && kill -TERM $$ 2>/dev/null ) </dev/null >/dev/null 2>&1 &
     timer=$!
     trap 'say "no code within ${secs}s: $why"; exit 1' TERM
     n=0
@@ -248,6 +260,87 @@ cmd_code() {
     done
     kill "$timer" 2>/dev/null; trap - TERM
     say "refused (wrong code or none): $why"
+    return 1
+}
+
+# LuCI's code mode keeps no process waiting: the pending login is a file, $WEBDIR/ID: "deadline sha256-of-code tries"
+# and the record to put back on the tag. A pending login that is not finished in time is gone at its deadline (a process
+# started with setsid removes it and puts the tag back).
+WEBDIR=$RUN/tap-web
+web_id_ok() { case ${1:-} in *[!0-9a-f]*|'') return 1 ;; esac; [ ${#1} = 32 ]; }
+web_pending() {  # web_pending ID FROM: true when a login other than ID is pending, not past its deadline, from another
+    # address than FROM; a pending login of the same address is dropped (a reload, a second try: its code is dead)
+    _me=$1 _from=$2
+    for _f in "$WEBDIR"/*; do
+        [ -f "$_f" ] || continue
+        case ${_f##*/} in *.*) continue ;; esac
+        [ "${_f##*/}" != "$_me" ] || continue
+        set -- $(head -n1 "$_f")
+        [ -n "${1:-}" ] && [ "$(now)" -lt "$1" ] || continue
+        if [ -n "$_from" ] && [ "$(sed -n 3p "$_f")" = "$_from" ]; then
+            say "dropped the pending login of the same address: $_from"
+            RESTORE=$(sed -n 2p "$_f"); rm -f "$_f" "$_f.acl"; tag_restore
+            continue
+        fi
+        return 0
+    done
+    return 1
+}
+sha() { printf '%s' "$1" | sha256sum | cut -d' ' -f1; }
+web_finish() {  # web_finish ID [approved]: the pending login gone, the tag's record back (later after an approval)
+    _f=$WEBDIR/$1
+    RESTORE=$(sed -n 2p "$_f" 2>/dev/null)
+    rm -f "$_f"
+    [ "${2:-}" = approved ] && APPROVED=1
+    tag_restore
+}
+cmd_code_start() {
+    id=${1:-}; secs=${2:-$(conf WINDOW 30)}; why=${3:-}
+    web_id_ok "$id" || die "usage: mu300-tap-login code-start ID [SECONDS] [WHY]" 2
+    case $secs in ''|*[!0-9]*) secs=$(conf WINDOW 30) ;; esac
+    # the code is typed into a page: more time than a tap
+    [ "$secs" -ge 60 ] || secs=60
+    "$NFC" supported 2>/dev/null || die "this device has no NFC tag" 4
+    mkdir -p "$WEBDIR" 2>/dev/null; chmod 700 "$WEBDIR" 2>/dev/null
+    take_lock || die "another login is waiting for its tap" 3
+    from=${why##* from }; [ "$from" != "$why" ] || from=
+    web_pending "$id" "$from" && { say "refused (another login is pending): $why"; die "another login is waiting for its code" 3; }
+    # In code mode a tap approves nothing: the code has to be typed into this login. The cooldown guards against guessing
+    # it: every wrong code holds new logins off (60 s, doubling to an hour); a reload or a second try that only replaces
+    # the pending login of the same address costs nothing.
+    if cooling; then say "refused (too soon after a wrong code): $why"; die "too soon after a wrong code; try again later" 3; fi
+    code=$(newcode) || die "no random source" 1
+    base=$(sed -n 's/^CODE_URL=\(https:\/\/[A-Za-z0-9.:\/_?=&%#-]*\)$/\1/p' "$CONF" 2>/dev/null | tail -n1)
+    tag_prepare "${base:-https://kaandikec.com/mu300-linux/login/#}$code" ||
+        die "the tag cannot take the code now (TAG=keep, or it holds a record of its own)" 4
+    umask 077
+    printf '%s %s 3\n%s\n%s\n' "$(( $(now) + secs ))" "$(sha "$code")" "$RESTORE" "$from" > "$WEBDIR/$id"
+    RESTORE=   # kept in the file: the tag stays as it is when this process ends
+    say "code on the tag for ${secs}s: $why"
+    # gone at the deadline, whatever the browser does
+    if command -v setsid >/dev/null 2>&1; then
+        setsid "$0" _web_expire "$id" "$secs" </dev/null >/dev/null 2>&1 &
+    else
+        ( trap - EXIT; nap "$secs"; [ -f "$WEBDIR/$id" ] && web_finish "$id" ) </dev/null >/dev/null 2>&1 &
+    fi
+    return 0
+}
+cmd_code_check() {
+    id=${1:-}; got=$(printf '%s' "${2:-}" | tr -cd 0-9)
+    web_id_ok "$id" || die "usage: mu300-tap-login code-check ID CODE" 2
+    f=$WEBDIR/$id
+    [ -f "$f" ] || return 2
+    set -- $(head -n1 "$f")
+    if [ -z "${1:-}" ] || [ "$(now)" -ge "$1" ]; then web_finish "$id"; return 2; fi
+    if [ "${#got}" = 6 ] && [ "$(sha "$got")" = "${2:-}" ]; then
+        say "approved by the code: LuCI"
+        cool_reset; web_finish "$id" approved
+        return 0
+    fi
+    left=$(( ${3:-1} - 1 ))
+    cool_more 0
+    if [ "$left" -le 0 ]; then say "refused (wrong code, 3 times): LuCI"; web_finish "$id"; return 2; fi
+    { echo "$1 $2 $left"; sed -n '2,3p' "$f"; } > "$f.new" && mv "$f.new" "$f"
     return 1
 }
 
@@ -347,6 +440,9 @@ case ${1:-status} in
     wait) shift; cmd_wait "$@" ;;
     code) shift; cmd_code "$@" ;;
     _restore) nap "$2"; RESTORE=$3; tag_restore ;;
+    _web_expire) web_id_ok "${2:-}" && { nap "$3"; [ -f "$WEBDIR/$2" ] && { say "no code within ${3}s: LuCI"; web_finish "$2"; }; } ;;
+    code-start) shift; cmd_code_start "$@" ;;
+    code-check) shift; cmd_code_check "$@" ;;
     apply) cmd_apply ;;   # internal: the record back, a few seconds after a tap
     enable) shift; cmd_enable "$@" ;;
     disable) shift; cmd_disable "$@" ;;
