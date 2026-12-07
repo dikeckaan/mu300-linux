@@ -42,7 +42,7 @@ class TapLogin(ShellTest):
         self.stub('nap', 'exit 0')
 
     def env_for(self, **extra):
-        base = dict(MU300_SYSROOT=self.root, MU300_BIN=self.stubs, MU300_TAP_RESTORE_DELAY=0, MU300_NFC=self.stubs / 'mu300-nfc',
+        base = dict(MU300_SYSROOT=self.root, MU300_BIN=self.stubs, MU300_TAP_RESTORE_DELAY=0, MU300_TAP_GPIOMON=0, MU300_NFC=self.stubs / 'mu300-nfc',
                     MU300_BUSYBOX=self.stubs / 'nap', MU300_TAP_LINE=127, MU300_TAP_CHIP='gpiochip4',
                     MU300_TAP_RUN=self.tmp / 'run', MU300_TAP_UPTIME=self.tmp / 'uptime')
         base.update(extra)
@@ -91,7 +91,13 @@ class TapLogin(ShellTest):
         the background, and the wait does not wait for it; a wait that timed out puts it back at once"""
         import time
         self.stub('slownap', 'sleep "$2"')
-        for shell in self.each_shell():
+        for shell, detach in [(s, d) for s in self.each_shell() for d in (False, True)]:
+            # with setsid (the device): the restore runs in a session of its own, so an SSH session that ends does not
+            # take it along; without it, a background job
+            if detach:
+                self.stub('setsid', 'echo "$*" >> "$STUBLOG/setsid.log"; exec "$@"')
+            else:
+                (self.stubs / 'setsid').unlink(missing_ok=True)
             self.fresh(['active', 'inactive'])
             r = self.run_tap(shell, 'wait', '5', MU300_TAP_RESTORE_DELAY=2, MU300_BUSYBOX=self.stubs / 'slownap',
                              MU300_TAP_POLL=0)
@@ -102,6 +108,34 @@ class TapLogin(ShellTest):
                     break
                 time.sleep(0.1)
             self.assertEqual((self.tmp / 'tag').read_text(), 'wifi: Home (with its password)\n')
+            if detach:
+                self.assertIn('_restore 2 wifi', (self.tmp / 'setsid.log').read_text())
+                (self.tmp / 'setsid.log').unlink()
+
+    def test_the_edge_comes_from_gpiomon(self):
+        """with gpiomon (libgpiod 2 or 1.x) the wait is one falling edge within the window, under timeout; gpiomon that
+        cannot watch the line falls back to polling"""
+        self.stub('timeout', 'echo "$*" >> "$STUBLOG/timeout.log"; shift; "$@"')
+        for shell in self.each_shell():
+            for help_text, want in (('--edges --num-events', '-c gpiochip4 -e falling -n 1 127'),
+                                    ('--falling-edge --num-events', '--falling-edge --num-events=1 gpiochip4 127')):
+                for rc, approved in (('0', 0), ('124', 1)):
+                    self.stub('gpiomon', f'[ "$1" = --help ] && {{ echo "{help_text}"; exit 0; }}; '
+                                         f'echo "$*" >> "$STUBLOG/gpiomon.log"; exit {rc}')
+                    (self.tmp / 'gpiomon.log').unlink(missing_ok=True)
+                    (self.tmp / 'timeout.log').unlink(missing_ok=True)
+                    self.fresh(['active'])
+                    r = self.run_tap(shell, 'wait', '7', MU300_TAP_GPIOMON=1)
+                    self.assertEqual(r.returncode, approved, (help_text, rc, r.stderr))
+                    self.assertEqual((self.tmp / 'gpiomon.log').read_text(), want + '\n')
+                    self.assertTrue((self.tmp / 'timeout.log').read_text().startswith('7 gpiomon'))
+                    self.assertFalse((self.tmp / 'calls').exists())   # no polling
+            # gpiomon refused the line: polled instead
+            self.stub('gpiomon', '[ "$1" = --help ] && { echo "--edges --num-events"; exit 0; }; exit 1')
+            self.fresh(['active', 'inactive'])
+            self.assertEqual(self.run_tap(shell, 'wait', '5', MU300_TAP_GPIOMON=1).returncode, 0)
+            self.assertTrue((self.tmp / 'calls').exists())
+            (self.stubs / 'gpiomon').unlink()
 
     def test_a_phone_left_on_the_device_approves_nothing(self):
         for shell in self.each_shell():

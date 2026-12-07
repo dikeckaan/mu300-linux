@@ -37,7 +37,14 @@ Two cautions from that run:
 * One tap may give two pulses (the phone's field comes, goes and comes again): `wait` counts a tap as the first
   inactive edge and ignores the line for 2 s after it.
 
-Still to check: an iPhone, and the U30 Air (its line is the same 127).
+**Later the same evening, faster sampling:** the pulse is short, about 50-60 ms per tap (a 50 ms poll saw
+3819.83 inactive, 3819.89 active); the one-second poll above only caught pulses by luck, and a 200 ms poll missed most
+taps. `gpiomon` (a falling-edge interrupt on line 127) caught every tap of an iPhone and an Android phone, on adapter
+power, with no restart, so `mu300-tap-login wait` uses it (one edge, under `timeout`) and polls every 20 ms only
+without it. The SSH gate then ran end to end with dropbear: a tap enabled it, an SSH login waited and was approved by a
+tap, one without a tap was refused after 30 s, and a tap let `disable` through.
+
+Still to check: the U30 Air (its line is the same 127).
 
 ## Two modes
 

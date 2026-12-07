@@ -21,8 +21,10 @@
 #   CODE_URL=https://... (the code is appended to it).
 # Never gated: the serial console, adb, Android (su -c mu300-tap-login disable ssh through the Linux partition, or
 # delete /etc/mu300/tap-login.conf there). Boot, the hotspot, data and the VPN never depend on it.
-# The line is polled (gpioget, no interrupt held): it is active at rest and inactive while a field is there; a tap is
-# the first active -> inactive edge after the wait began, so a phone left lying on the device approves nothing.
+# The line is active at rest; a phone's field brings it low for a short pulse (about 50 ms on a V50, measured), so a
+# tap is the first falling edge after the wait began, and a phone left lying on the device approves nothing. The edge
+# comes from gpiomon (an interrupt, for the wait only); without gpiomon the line is polled every 20 ms instead. (A
+# 200 ms poll missed most taps.)
 # While a login waits the tag holds a link to the device (https://<LAN address>/) instead of its Wi-Fi record: iOS does
 # nothing with a Wi-Fi record, but reads a link in the background and shows it, so an iPhone and an Android phone both
 # show that the tap reached the device (TAG=keep in the settings: the tag is left as it is). Afterwards the tag gets
@@ -34,7 +36,7 @@ R=${MU300_SYSROOT:-}
 CONF=$R/etc/mu300/tap-login.conf
 RUN=${MU300_TAP_RUN:-/run/mu300}
 LOCK=$RUN/tap-login.lock
-POLL=${MU300_TAP_POLL:-0.2}
+POLL=${MU300_TAP_POLL:-0.02}
 TAPSHELL=/opt/mu300/bin/mu300-tapshell
 
 die() { echo "mu300-tap-login: $*" >&2; exit "${2:-1}"; }
@@ -105,9 +107,15 @@ tag_restore() {
     # After a tap the phone is still reading the link: an I2C write now (the tag answers I2C or RF, not both) cut
     # that read short, and an iPhone, slower to read in the background, showed nothing. So the old record goes back a
     # few seconds later, in the background: the login does not wait for it.
+    # In a session of its own (setsid): the SSH session that waited ends right after the tap, and dropbear takes its
+    # whole process group with it - a plain background job died there and the link stayed on the tag (V50).
     if [ -n "${APPROVED:-}" ] && [ "${MU300_TAP_RESTORE_DELAY:-5}" != 0 ]; then
         _r=$RESTORE; RESTORE=
-        ( trap - EXIT; nap "${MU300_TAP_RESTORE_DELAY:-5}"; RESTORE=$_r; APPROVED=; tag_restore ) </dev/null >/dev/null 2>&1 &
+        if command -v setsid >/dev/null 2>&1; then
+            setsid "$0" _restore "${MU300_TAP_RESTORE_DELAY:-5}" "$_r" </dev/null >/dev/null 2>&1 &
+        else
+            ( trap - EXIT; nap "${MU300_TAP_RESTORE_DELAY:-5}"; RESTORE=$_r; APPROVED=; tag_restore ) </dev/null >/dev/null 2>&1 &
+        fi
         return 0
     fi
     case $RESTORE in
@@ -117,6 +125,26 @@ tag_restore() {
         *) "$NFC" "$RESTORE" >/dev/null 2>&1 ;;
     esac
     RESTORE=
+}
+
+# edge CHIP LINE SECONDS: 0 on a falling edge within SECONDS (gpiomon, libgpiod 2 or 1.x), 1 when none came; EDGE=none
+# when gpiomon cannot be used here (then the caller polls)
+EDGE=
+edge() {
+    EDGE=none
+    command -v gpiomon >/dev/null 2>&1 && command -v timeout >/dev/null 2>&1 || return 1
+    _h=$(gpiomon --help 2>&1)
+    case $_h in *--num-events*) ;; *) return 1 ;; esac
+    EDGE=gpiomon
+    case $_h in
+        *--edges*) timeout "$3" gpiomon -c "$1" -e falling -n 1 "$2" </dev/null >/dev/null 2>&1 ;;   # libgpiod 2
+        *) timeout "$3" gpiomon --falling-edge --num-events=1 "$1" "$2" </dev/null >/dev/null 2>&1 ;;  # 1.x
+    esac
+    case $? in
+        0) return 0 ;;
+        124|143) return 1 ;;          # the window passed
+        *) EDGE=none; return 1 ;;     # gpiomon could not watch the line (busy, refused): the caller polls
+    esac
 }
 
 take_lock() {
@@ -140,13 +168,18 @@ cmd_wait() {
     take_lock || { say "refused (another login is waiting): $why"; die "another login is waiting for its tap" 3; }
     tag_prepare
     say "waiting ${secs}s for a tap: $why"
-    end=$(( $(now) + secs )); prev=$(level "$chip" "$pin")
-    while [ "$(now)" -lt "$end" ]; do
-        nap "$POLL"
-        cur=$(level "$chip" "$pin")
-        if [ "$prev" = active ] && [ "$cur" = inactive ]; then say "approved by a tap: $why"; APPROVED=1; return 0; fi
-        [ "$cur" = unknown ] || prev=$cur
-    done
+    EDGE=none
+    if [ "${MU300_TAP_GPIOMON:-1}" = 1 ] && edge "$chip" "$pin" "$secs"; then
+        say "approved by a tap: $why"; APPROVED=1; return 0
+    elif [ "$EDGE" = none ]; then
+        end=$(( $(now) + secs )); prev=$(level "$chip" "$pin")
+        while [ "$(now)" -lt "$end" ]; do
+            nap "$POLL"
+            cur=$(level "$chip" "$pin")
+            if [ "$prev" = active ] && [ "$cur" = inactive ]; then say "approved by a tap: $why"; APPROVED=1; return 0; fi
+            [ "$cur" = unknown ] || prev=$cur
+        done
+    fi
     say "no tap within ${secs}s: $why"
     return 1
 }
@@ -196,8 +229,8 @@ cmd_enable() {
     [ -n "$(line)" ] || die "this device has no NFC field detect" 4
     [ -x "$R$TAPSHELL" ] || die "$TAPSHELL is missing"
     if [ "${2:-}" != --no-test ]; then
-        echo "Hold a phone to the device now (30 s): a tap that is not seen leaves SSH as it is." >&2
-        cmd_wait 30 "enable ssh" || die "no tap seen: SSH logins are not gated"
+        echo "Hold a phone to the device now (60 s): a tap that is not seen leaves SSH as it is." >&2
+        cmd_wait 60 "enable ssh" || die "no tap seen: SSH logins are not gated"
     fi
     cur=$(root_shell)
     [ "$cur" = "$TAPSHELL" ] || conf_put SHELL "${cur:-/bin/ash}" || die "cannot write $CONF"
@@ -230,6 +263,7 @@ case ${1:-status} in
     status) cmd_status ;;
     wait) shift; cmd_wait "$@" ;;
     code) shift; cmd_code "$@" ;;
+    _restore) nap "$2"; RESTORE=$3; tag_restore ;;   # internal: the record back, a few seconds after a tap
     enable) shift; cmd_enable "$@" ;;
     disable) shift; cmd_disable "$@" ;;
     *) sed -n '2,20s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
