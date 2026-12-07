@@ -11611,6 +11611,11 @@ disable end it. Off by default because kanoqwq tested it on a C fixture built fr
 ways at once for an hour; no stall, and latency and throughput as with it off (patch 0008's header has reference
 numbers).
 
+**2026-12-07: upstream took it.** Cosmin Tanislav's patch is in the stable kernels 6.18.67 and 7.3.8, unconditionally
+(`ncm_tx_timeout()` keeps the return of `ndo_start_xmit(NULL, ..)` and on `NETDEV_TX_BUSY` moves the timer
+`TX_TIMEOUT_NSECS` on and returns `HRTIMER_RESTART`), so 0026 no longer applied and is gone: from those kernels on the
+retry is always on and `usb_f_ncm.tx_busy_retry` does not exist.
+
 ### 209. kanoqwq's shared installation fixes (b8d4f222): backup restore, the boot-control pair, cpio parents
 
 **Status: offline only.** From kanoqwq's `b8d4f222` ("OTA diff tools and shared installation fixes"); the OTA diff
