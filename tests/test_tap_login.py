@@ -1,0 +1,323 @@
+"""NFC "tap to approve" logins (docs/design/NFC-TAP-LOGIN.md): mu300-tap-login and mu300-tapshell.
+
+A fake gpioget hands out the field-detect line's levels one call at a time (the last one repeats) and moves a fake
+uptime on by a second each call, so a wait's deadline passes in a few calls; a fake mu300-nfc records what the tag is
+given and shows what it holds.
+"""
+import os
+import unittest
+
+from helpers import BIN, ShellTest
+
+TAP = BIN / 'mu300-tap-login'
+TAPSHELL = BIN / 'mu300-tapshell'
+
+GPIOGET = r'''n=$(cat "$STUBLOG/calls" 2>/dev/null || echo 0); n=$((n + 1)); echo $n > "$STUBLOG/calls"
+v=$(sed -n "${n}p" "$STUBLOG/levels"); [ -n "$v" ] || v=$(tail -n1 "$STUBLOG/levels")
+u=$(cut -d. -f1 "$STUBLOG/uptime"); echo "$((u + 1)).00 0.00" > "$STUBLOG/uptime"
+echo "\"127\"=$v"'''
+NFC = r'''echo "$*" >> "$STUBLOG/nfc.log"
+case ${1:-} in
+  supported) exit 0 ;;
+  '') cat "$STUBLOG/tag" ;;
+  url) echo "url: $2" > "$STUBLOG/tag" ;;
+  wifi) echo "wifi: Home (with its password)" > "$STUBLOG/tag" ;;
+  clear) echo empty > "$STUBLOG/tag" ;;
+  text) echo "text: $2" > "$STUBLOG/tag" ;;
+esac'''
+
+
+class TapLogin(ShellTest):
+    def setUp(self):
+        super().setUp()
+        self.root = self.tmp / 'root'
+        (self.root / 'etc' / 'mu300').mkdir(parents=True)
+        (self.root / 'etc' / 'passwd').write_text('root:x:0:0:root:/root:/bin/ash\ndaemon:*:1:1:daemon:/var:/bin/false\n')
+        (self.root / 'etc' / 'shells').write_text('/bin/ash\n/bin/sh\n')
+        self.stub('gpioget', GPIOGET)
+        self.stub('mu300-nfc', NFC)
+        self.stub('mu300-lan-ip', 'echo 192.168.79.1')
+        self.stub('mu300-device', 'echo v50')
+        self.stub('logger', 'shift 2; echo "$*" >> "$STUBLOG/syslog"')
+        self.stub('nap', 'exit 0')
+
+    def env_for(self, **extra):
+        base = dict(MU300_SYSROOT=self.root, MU300_BIN=self.stubs, MU300_TAP_RESTORE_DELAY=0, MU300_NFC=self.stubs / 'mu300-nfc',
+                    MU300_BUSYBOX=self.stubs / 'nap', MU300_TAP_LINE=127, MU300_TAP_CHIP='gpiochip4',
+                    MU300_TAP_RUN=self.tmp / 'run', MU300_TAP_UPTIME=self.tmp / 'uptime')
+        base.update(extra)
+        return base
+
+    def fresh(self, levels, tag='wifi: Home (with its password)'):
+        for f in ('calls', 'nfc.log', 'syslog'):
+            (self.tmp / f).unlink(missing_ok=True)
+        (self.tmp / 'levels').write_text('\n'.join(levels) + '\n')
+        (self.tmp / 'uptime').write_text('100.00 0.00\n')
+        (self.tmp / 'tag').write_text(tag + '\n')
+
+    def run_tap(self, shell, *args, **extra):
+        return self.script(shell, TAP, *args, **self.env_for(**extra))
+
+    def nfc_log(self):
+        p = self.tmp / 'nfc.log'
+        return p.read_text().splitlines() if p.exists() else []
+
+    def test_a_tap_approves_and_the_tag_gets_its_wifi_back(self):
+        for shell in self.each_shell():
+            self.fresh(['active', 'active', 'inactive', 'active'])
+            r = self.run_tap(shell, 'wait', '10', 'ssh 192.168.79.200')
+            self.assertEqual(r.returncode, 0, r.stderr)
+            # the link for iPhones while it waits, then the Wi-Fi record again
+            self.assertEqual(self.nfc_log(), ['supported', '', 'url https://192.168.79.1:9090/', 'wifi'])
+            self.assertEqual((self.tmp / 'tag').read_text(), 'wifi: Home (with its password)\n')
+            self.assertIn('approved by a tap: ssh 192.168.79.200', (self.tmp / 'syslog').read_text())
+            self.assertFalse((self.tmp / 'run' / 'tap-login.lock').exists())
+
+    def test_the_link_is_https_for_iphones(self):
+        """an iPhone's background reading shows an https link and ignores an http one (checked on a V50): LuCI's 443
+        on OpenWrt, Cockpit's 9090 on Ubuntu"""
+        for shell in self.each_shell():
+            (self.root / 'etc' / 'openwrt_release').write_text('DISTRIB_ID=OpenWrt\n')
+            self.fresh(['active', 'inactive'])
+            self.assertEqual(self.run_tap(shell, 'wait', '5').returncode, 0)
+            self.assertIn('url https://192.168.79.1/', self.nfc_log())
+            (self.root / 'etc' / 'openwrt_release').unlink()
+            self.fresh(['active', 'inactive'])
+            self.assertEqual(self.run_tap(shell, 'wait', '5').returncode, 0)
+            self.assertIn('url https://192.168.79.1:9090/', self.nfc_log())
+
+    def test_after_a_tap_the_record_comes_back_later(self):
+        """the phone is still reading the link when the tap is seen: the old record is written back seconds later, in
+        the background, and the wait does not wait for it; a wait that timed out puts it back at once"""
+        import time
+        self.stub('slownap', 'sleep "$2"')
+        for shell in self.each_shell():
+            self.fresh(['active', 'inactive'])
+            r = self.run_tap(shell, 'wait', '5', MU300_TAP_RESTORE_DELAY=2, MU300_BUSYBOX=self.stubs / 'slownap',
+                             MU300_TAP_POLL=0)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual((self.tmp / 'tag').read_text(), 'url: https://192.168.79.1:9090/\n')
+            for _ in range(50):
+                if (self.tmp / 'tag').read_text().startswith('wifi'):
+                    break
+                time.sleep(0.1)
+            self.assertEqual((self.tmp / 'tag').read_text(), 'wifi: Home (with its password)\n')
+
+    def test_a_phone_left_on_the_device_approves_nothing(self):
+        for shell in self.each_shell():
+            self.fresh(['inactive'])
+            r = self.run_tap(shell, 'wait', '5')
+            self.assertEqual(r.returncode, 1, r.stderr)
+            self.assertIn('no tap within 5s', (self.tmp / 'syslog').read_text())
+            self.assertEqual(self.nfc_log()[-1], 'wifi')
+
+    def test_no_tap_times_out(self):
+        for shell in self.each_shell():
+            self.fresh(['active'])
+            self.assertEqual(self.run_tap(shell, 'wait', '4').returncode, 1)
+            calls = int((self.tmp / 'calls').read_text())
+            self.assertLess(calls, 12)   # the deadline ends it: not an endless poll
+
+    def test_what_the_tag_held_comes_back(self):
+        for shell in self.each_shell():
+            for held, restore in (('url: https://example.org/x', 'url https://example.org/x'),
+                                  ('text: hello there', 'text hello there'), ('empty', 'clear')):
+                self.fresh(['active', 'inactive'], tag=held)
+                self.assertEqual(self.run_tap(shell, 'wait', '5').returncode, 0)
+                self.assertEqual(self.nfc_log()[-1], restore, held)
+                self.assertEqual((self.tmp / 'tag').read_text(), held + '\n')
+
+    def test_a_tag_holding_something_else_is_never_rewritten(self):
+        for shell in self.each_shell():
+            self.fresh(['active', 'inactive'], tag='other: application/vnd.x')
+            self.assertEqual(self.run_tap(shell, 'wait', '5').returncode, 0)
+            self.assertEqual(self.nfc_log(), ['supported', ''])
+            # and TAG=keep leaves every tag alone
+            (self.root / 'etc' / 'mu300' / 'tap-login.conf').write_text('TAG=keep\n')
+            self.fresh(['active', 'inactive'])
+            self.assertEqual(self.run_tap(shell, 'wait', '5').returncode, 0)
+            self.assertEqual(self.nfc_log(), [])
+            (self.root / 'etc' / 'mu300' / 'tap-login.conf').unlink()
+
+    def test_one_login_waits_at_a_time(self):
+        for shell in self.each_shell():
+            self.fresh(['active'])
+            lock = self.tmp / 'run' / 'tap-login.lock'
+            lock.mkdir(parents=True, exist_ok=True)
+            (lock / 'pid').write_text(f'{os.getpid()}\n')   # a live holder
+            r = self.run_tap(shell, 'wait', '5', 'ssh 10.0.0.9')
+            self.assertEqual(r.returncode, 3)
+            self.assertIn('refused (another login is waiting): ssh 10.0.0.9', (self.tmp / 'syslog').read_text())
+            self.assertTrue(lock.exists())   # the holder's, untouched
+            # a holder that is gone is taken over
+            (lock / 'pid').write_text('999999\n')
+            self.fresh(['active', 'inactive'])
+            self.assertEqual(self.run_tap(shell, 'wait', '5').returncode, 0)
+            self.assertFalse(lock.exists())
+
+    def test_a_device_without_field_detect(self):
+        for shell in self.each_shell():
+            self.fresh(['active'])
+            self.stub('mu300-device', 'echo f50')
+            r = self.script(shell, TAP, 'wait', '5', **{k: v for k, v in self.env_for().items()
+                                                         if k not in ('MU300_TAP_LINE', 'MU300_TAP_CHIP')})
+            self.assertEqual(r.returncode, 4)
+            self.assertIn('no NFC field detect', r.stderr)
+            self.stub('mu300-device', 'echo v50')
+
+    def test_enable_and_disable_ssh(self):
+        passwd = self.root / 'etc' / 'passwd'
+        for shell in self.each_shell():
+            (self.root / 'opt' / 'mu300' / 'bin').mkdir(parents=True, exist_ok=True)
+            ts = self.root / 'opt' / 'mu300' / 'bin' / 'mu300-tapshell'
+            ts.write_text('#!/bin/sh\n'); ts.chmod(0o755)
+            # enabling waits for a test tap: none seen, nothing changes
+            self.fresh(['active'])
+            r = self.run_tap(shell, 'enable', 'ssh')
+            self.assertEqual(r.returncode, 1)
+            self.assertIn('no tap seen', r.stderr)
+            self.assertIn(':/bin/ash\n', passwd.read_text().splitlines(True)[0])
+            # with the tap: root's shell is the gate, listed in /etc/shells, the old one kept
+            self.fresh(['active', 'inactive'])
+            r = self.run_tap(shell, 'enable', 'ssh')
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(passwd.read_text().splitlines()[0], 'root:x:0:0:root:/root:/opt/mu300/bin/mu300-tapshell')
+            self.assertEqual(passwd.read_text().splitlines()[1], 'daemon:*:1:1:daemon:/var:/bin/false')
+            self.assertIn('/opt/mu300/bin/mu300-tapshell\n', (self.root / 'etc' / 'shells').read_text())
+            conf = (self.root / 'etc' / 'mu300' / 'tap-login.conf').read_text()
+            self.assertIn('SHELL=/bin/ash\n', conf)
+            self.assertIn('SSH=1\n', conf)
+            self.assertIn('ssh: on', self.run_tap(shell, 'status').stdout)
+            # enabling again keeps the shell from before, not the gate
+            self.fresh(['active', 'inactive'])
+            self.assertEqual(self.run_tap(shell, 'enable', 'ssh').returncode, 0)
+            self.assertIn('SHELL=/bin/ash\n', (self.root / 'etc' / 'mu300' / 'tap-login.conf').read_text())
+            self.assertEqual((self.root / 'etc' / 'shells').read_text().count('mu300-tapshell'), 1)
+            # disable: the old shell back
+            r = self.run_tap(shell, 'disable', 'ssh')
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(passwd.read_text().splitlines()[0], 'root:x:0:0:root:/root:/bin/ash')
+            self.assertIn('ssh: off', self.run_tap(shell, 'status').stdout)
+
+    def code_run(self, shell, feeder, secs='10', **extra):
+        """mu300-tap-login code with stdin from FEEDER (sh code run once the code is on the fake tag; $T is the tag)"""
+        self.stub('slownap', 'sleep "$2"')
+        extra.setdefault('MU300_BUSYBOX', self.stubs / 'slownap')   # the window's timer really waits
+        env = self.env_for(**extra)
+        cmd = (f'T="$STUBLOG/tag"; while ! grep -q -E "(code=|#)[0-9]{{6}}" "$T"; do sleep 0.05; done; {feeder}')
+        return self.sh(shell, f'({cmd}) | "$TAPSHELL_SH" "$TAP" code {secs} "ssh 10.0.0.5"',
+                       TAPSHELL_SH=shell[0] if len(shell) == 1 else ' '.join(shell), TAP=TAP, **env)
+
+    def test_the_code_approves(self):
+        for shell in self.each_shell():
+            if len(shell) > 1:
+                continue   # "busybox sh" as one word in a pipe: the other shells cover the code path
+            (self.root / 'etc' / 'openwrt_release').write_text('DISTRIB_ID=OpenWrt\n')
+            self.fresh(['active'])
+            r = self.code_run(shell, 'sed -E "s/.*(code=|#)//" "$T"')
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn('Code from the NFC tag', r.stderr)
+            log = self.nfc_log()
+            urls = [l for l in log if l.startswith('url ')]
+            self.assertEqual(len(urls), 1, log)
+            self.assertRegex(urls[0], r'^url https://kaandikec\.com/mu300-linux/login/#[0-9]{6}$')
+            code = urls[0][-6:]
+            self.assertEqual(log[-1], 'wifi')   # the record back
+            syslog = (self.tmp / 'syslog').read_text()
+            self.assertIn('approved by the code: ssh 10.0.0.5', syslog)
+            self.assertNotIn(code, syslog)       # the code is never logged
+            # another site for the page (CODE_URL)
+            (self.root / 'etc' / 'mu300' / 'tap-login.conf').write_text('CODE_URL=https://example.org/x/?code=\n')
+            self.fresh(['active'])
+            self.assertEqual(self.code_run(shell, 'sed -E "s/.*(code=|#)//" "$T"').returncode, 0)
+            self.assertTrue(any(l.startswith('url https://example.org/x/?code=') for l in self.nfc_log()))
+            (self.root / 'etc' / 'mu300' / 'tap-login.conf').unlink()
+            # a code with spaces as the page shows it ("482 913") counts
+            self.fresh(['active'])
+            r = self.code_run(shell, 'c=$(sed -E "s/.*(code=|#)//" "$T"); echo "${c%???} ${c#???}"')
+            self.assertEqual(r.returncode, 0, r.stderr)
+            (self.root / 'etc' / 'openwrt_release').unlink()
+
+    def test_a_wrong_code_three_times_refuses(self):
+        for shell in self.each_shell():
+            if len(shell) > 1:
+                continue
+            self.fresh(['active'])
+            r = self.code_run(shell, 'echo 000000; echo 111111; echo 222222; sed -E "s/.*(code=|#)//" "$T"')
+            # the fourth line would be right, but three tries are all there is (unless one of them was right by chance)
+            if r.returncode == 0:
+                continue
+            self.assertEqual(r.returncode, 1)
+            self.assertEqual(r.stderr.count('Wrong code.'), 3, r.stderr)
+            self.assertIn('refused (wrong code or none): ssh 10.0.0.5', (self.tmp / 'syslog').read_text())
+            self.assertEqual(self.nfc_log()[-1], 'wifi')
+
+    def test_the_code_dies_with_the_window(self):
+        import time
+        self.stub('slownap', 'sleep "$2"')
+        for shell in self.each_shell():
+            if len(shell) > 1:
+                continue
+            self.fresh(['active'])
+            t = time.time()
+            r = self.code_run(shell, 'sleep 6', secs='1', MU300_BUSYBOX=self.stubs / 'slownap')
+            self.assertEqual(r.returncode, 1, r.stderr)
+            self.assertIn('no code within 1s', (self.tmp / 'syslog').read_text())
+            self.assertEqual(self.nfc_log()[-1], 'wifi')
+            self.assertFalse((self.tmp / 'run' / 'tap-login.lock').exists())
+
+    def test_usage(self):
+        for shell in self.each_shell():
+            self.assertEqual(self.run_tap(shell, 'wait', 'x').returncode, 2)
+            self.assertEqual(self.run_tap(shell, 'enable', 'web').returncode, 2)
+            self.assertEqual(self.run_tap(shell, 'nonsense').returncode, 2)
+
+
+class TapShell(ShellTest):
+    """mu300-tapshell: an SSH session waits for the tap, anything else goes straight to the shell root had."""
+
+    def setUp(self):
+        super().setUp()
+        self.root = self.tmp / 'root'
+        (self.root / 'etc' / 'mu300').mkdir(parents=True)
+        self.real = self.stubs / 'realsh'
+        self.real.write_text('#!/bin/sh\necho "real $*"\n')
+        self.real.chmod(0o755)
+        (self.root / 'etc' / 'mu300' / 'tap-login.conf').write_text(f'SSH=1\nSHELL={self.real}\n')
+
+    def run_shell(self, shell, rc, *args, ssh=True):
+        self.stub('mu300-tap-login', f'echo "$*" >> "$STUBLOG/tap.log"; [ "$1" = status ] && echo "window: 30 s"; '
+                                     f'[ "$1" = wait ] && exit {rc}; exit 0')
+        env = dict(MU300_SYSROOT=self.root, MU300_BIN=self.stubs)
+        if ssh:
+            env['SSH_CONNECTION'] = '192.168.79.200 51234 192.168.79.1 22'
+        return self.script(shell, TAPSHELL, *args, stdin='', **env)
+
+    def test_an_ssh_session_needs_the_tap(self):
+        for shell in self.each_shell():
+            (self.tmp / 'tap.log').unlink(missing_ok=True)
+            r = self.run_shell(shell, 0, '-c', 'uptime')
+            self.assertEqual((r.returncode, r.stdout), (0, 'real -c uptime\n'), r.stderr)
+            self.assertIn('wait  ssh 192.168.79.200', (self.tmp / 'tap.log').read_text())
+            for rc, why in ((1, 'no tap'), (3, 'another login is waiting'), (4, 'cannot tell a tap')):
+                r = self.run_shell(shell, rc, '-c', 'uptime')
+                self.assertEqual((r.returncode, r.stdout), (1, ''))
+                self.assertIn(why, r.stderr)
+
+    def test_not_an_ssh_session_is_never_gated(self):
+        for shell in self.each_shell():
+            (self.tmp / 'tap.log').unlink(missing_ok=True)
+            r = self.run_shell(shell, 1, '-c', 'id', ssh=False)
+            self.assertEqual((r.returncode, r.stdout), (0, 'real -c id\n'))
+            self.assertFalse((self.tmp / 'tap.log').exists())
+
+    def test_a_broken_setting_falls_back_to_a_real_shell(self):
+        for shell in self.each_shell():
+            (self.root / 'etc' / 'mu300' / 'tap-login.conf').write_text('SHELL=/opt/mu300/bin/mu300-tapshell\n')
+            r = self.run_shell(shell, 0, '-c', 'echo ok', ssh=False)
+            self.assertEqual((r.returncode, r.stdout), (0, 'ok\n'))   # /bin/ash or /bin/sh, never itself
+            (self.root / 'etc' / 'mu300' / 'tap-login.conf').write_text(f'SSH=1\nSHELL={self.real}\n')
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,236 @@
+#!/bin/sh
+# NFC "tap to approve" logins (docs/design/NFC-TAP-LOGIN.md): after the password (or key), a login also needs a phone -
+# any NFC phone or card - held to the device. The tag's field-detect line tells that one is there (U30 Air, V50).
+#   mu300-tap-login status            the settings, and whether this device can do it
+#   mu300-tap-login wait [SECONDS] [WHY]  one approval: 0 on a tap within SECONDS (default the setting, 30), 1 when none
+#                                     came, 3 when another login is waiting already (refused at once), 4 when this device
+#                                     cannot tell a tap (no tag, no line). WHY goes to the log ("ssh 192.168.79.200").
+#   mu300-tap-login code [SECONDS] [WHY]  one approval by a code: a random 6-digit code goes onto the tag, inside a link
+#                                     to the project's site (https://kaandikec.com/mu300-linux/login/#CODE, a static page
+#                                     that shows the code in its address big; the part after # never reaches the server;
+#                                     CODE_URL in the settings names another base); the phone opens it, and the code typed
+#                                     on stdin approves (3 tries, until SECONDS); 0 approved, 1 not, 3, 4. The phone needs
+#                                     the internet, the device does not. (An iPhone showed this link from the tag; one to
+#                                     the device's own https, with its self-signed certificate, it did not.)
+#   mu300-tap-login enable ssh        SSH logins need a tap from now on (asks for a test tap first: a board whose field
+#                                     detect does not work cannot lock its owner out); root's login shell becomes
+#                                     mu300-tapshell, which asks for the tap and then starts the usual shell
+#   mu300-tap-login disable ssh       back to the password or key alone
+#   Settings (/etc/mu300/tap-login.conf): MODE=tap (default) or code (an interactive SSH login asks for the code; scp,
+#   sftp and commands, which cannot type it, take a tap); WINDOW=30 seconds; TAG=url (default) or keep;
+#   CODE_URL=https://... (the code is appended to it).
+# Never gated: the serial console, adb, Android (su -c mu300-tap-login disable ssh through the Linux partition, or
+# delete /etc/mu300/tap-login.conf there). Boot, the hotspot, data and the VPN never depend on it.
+# The line is polled (gpioget, no interrupt held): it is active at rest and inactive while a field is there; a tap is
+# the first active -> inactive edge after the wait began, so a phone left lying on the device approves nothing.
+# While a login waits the tag holds a link to the device (https://<LAN address>/) instead of its Wi-Fi record: iOS does
+# nothing with a Wi-Fi record, but reads a link in the background and shows it, so an iPhone and an Android phone both
+# show that the tap reached the device (TAG=keep in the settings: the tag is left as it is). Afterwards the tag gets
+# back what it held (Wi-Fi, a link, text or nothing); a tag holding anything else is never rewritten.
+# (MU300_SYSROOT, MU300_BIN, MU300_NFC, MU300_TAP_CHIP, MU300_TAP_LINE, MU300_TAP_POLL, MU300_TAP_RUN and
+# MU300_TAP_UPTIME are for tests/)
+export PATH="$PATH:/opt/mu300/bin:/opt/mu300/busybox-bin:/usr/sbin:/sbin"
+R=${MU300_SYSROOT:-}
+CONF=$R/etc/mu300/tap-login.conf
+RUN=${MU300_TAP_RUN:-/run/mu300}
+LOCK=$RUN/tap-login.lock
+POLL=${MU300_TAP_POLL:-0.2}
+TAPSHELL=/opt/mu300/bin/mu300-tapshell
+
+die() { echo "mu300-tap-login: $*" >&2; exit "${2:-1}"; }
+say() { logger -t mu300-tap-login "$*" 2>/dev/null; }
+# nap SECONDS: a fraction of a second (OpenWrt's /bin/sleep refuses "0.2"; the static busybox takes it, as mu300-nfc)
+nap() { "${MU300_BUSYBOX:-/opt/mu300/bin/busybox}" sleep "$1" 2>/dev/null || sleep "$1" 2>/dev/null || sleep 1; }
+now() { cut -d. -f1 "${MU300_TAP_UPTIME:-/proc/uptime}"; }
+conf() {  # conf KEY DEFAULT: one setting, never sourced
+    _v=$(sed -n "s/^$1=\([A-Za-z0-9]*\)\$/\1/p" "$CONF" 2>/dev/null | tail -n1)
+    echo "${_v:-$2}"
+}
+conf_put() {  # conf_put KEY VALUE: the file rewritten aside, then renamed (root's only)
+    mkdir -p "${CONF%/*}" || return 1
+    { grep -v "^$1=" "$CONF" 2>/dev/null; echo "$1=$2"; } > "$CONF.new" && chmod 600 "$CONF.new" && mv "$CONF.new" "$CONF"
+}
+
+# line: "CHIP LINE" of the tag's field detect, or nothing when this device has none
+line() {
+    if [ -n "${MU300_TAP_LINE:-}" ]; then echo "${MU300_TAP_CHIP:-gpiochip0} $MU300_TAP_LINE"; return; fi
+    case $("${MU300_BIN:-/opt/mu300/bin}/mu300-device" 2>/dev/null) in
+        u30air)
+            # the M3 shares the profile but has no tag
+            [ "$("${MU300_BIN:-/opt/mu300/bin}/mu300-device" --model 2>/dev/null)" != m3 ] || return 0
+            pin=127 ;;
+        v50)
+            # ZTE's node: phandle, pin, flags (big-endian); the V50 measured 127 (FINDINGS 33g for the U30 Air)
+            prop=$R/proc/device-tree/ntag_fm11_gpio/ntag-irq-gpio
+            [ -r "$prop" ] || return 0
+            pin=$(od -An -tx1 -j4 -N4 "$prop" 2>/dev/null | tr -d ' \n')
+            case $pin in ????????) pin=$((0x$pin)) ;; *) return 0 ;; esac ;;
+        *) return 0 ;;
+    esac
+    # the AP GPIO controller (64170000.gpio): its number differs with the EIC banks before it
+    chip=$(gpiodetect 2>/dev/null | sed -n 's/^\(gpiochip[0-9]*\) \[64170000\.gpio\].*/\1/p' | head -n1)
+    [ -n "$chip" ] && echo "$chip $pin"
+}
+level() {  # level CHIP LINE: active or inactive (libgpiod 2 and 1.x)
+    _o=$(gpioget -c "$1" "$2" 2>/dev/null || gpioget "$1" "$2" 2>/dev/null)
+    case $_o in *inactive*|0) echo inactive ;; *active*|1) echo active ;; *) echo unknown ;; esac
+}
+
+NFC=${MU300_NFC:-/opt/mu300/bin/mu300-nfc}
+RESTORE=
+# tag_prepare [LINK]: LINK (default: https://<LAN address>/) onto the tag for this wait, and how to put back what it
+# held (RESTORE). Returns 1 when no link went onto the tag.
+tag_prepare() {
+    [ "$(conf TAG url)" = url ] && "$NFC" supported 2>/dev/null || return 1
+    held=$("$NFC" 2>/dev/null | head -n1)
+    case $held in
+        wifi:*) RESTORE=wifi ;;
+        empty) RESTORE=clear ;;
+        url:\ *) RESTORE="url ${held#url: }" ;;
+        text:\ *) RESTORE="text ${held#text: }" ;;
+        *) return 1 ;;   # not a record this tool writes: left alone
+    esac
+    link=${1:-}
+    if [ -z "$link" ]; then
+        ip=$("${MU300_BIN:-/opt/mu300/bin}/mu300-lan-ip" 2>/dev/null)
+        case $ip in *[!0-9.]*|'') RESTORE=; return 1 ;; esac
+        # https: an iPhone's background reading ignores an http link (checked on a V50: http://192.168.79.1/ showed
+        # nothing, https://192.168.79.1/ a notification). OpenWrt serves LuCI on 443; Ubuntu's panel is Cockpit, on 9090.
+        if [ -e "$R/etc/openwrt_release" ]; then link=https://$ip/; else link=https://$ip:9090/; fi
+    fi
+    "$NFC" url "$link" >/dev/null 2>&1 || { RESTORE=; return 1; }
+}
+tag_restore() {
+    [ -n "$RESTORE" ] || return 0
+    # After a tap the phone is still reading the link: an I2C write now (the tag answers I2C or RF, not both) cut
+    # that read short, and an iPhone, slower to read in the background, showed nothing. So the old record goes back a
+    # few seconds later, in the background: the login does not wait for it.
+    if [ -n "${APPROVED:-}" ] && [ "${MU300_TAP_RESTORE_DELAY:-5}" != 0 ]; then
+        _r=$RESTORE; RESTORE=
+        ( trap - EXIT; nap "${MU300_TAP_RESTORE_DELAY:-5}"; RESTORE=$_r; APPROVED=; tag_restore ) </dev/null >/dev/null 2>&1 &
+        return 0
+    fi
+    case $RESTORE in
+        '') ;;
+        url\ *) "$NFC" url "${RESTORE#url }" >/dev/null 2>&1 ;;
+        text\ *) "$NFC" text "${RESTORE#text }" >/dev/null 2>&1 ;;
+        *) "$NFC" "$RESTORE" >/dev/null 2>&1 ;;
+    esac
+    RESTORE=
+}
+
+take_lock() {
+    mkdir -p "$RUN" 2>/dev/null
+    if ! mkdir "$LOCK" 2>/dev/null; then
+        holder=$(cat "$LOCK/pid" 2>/dev/null)
+        [ -n "$holder" ] && kill -0 "$holder" 2>/dev/null && return 1
+        rm -rf "$LOCK"; mkdir "$LOCK" 2>/dev/null || return 1
+    fi
+    echo $$ > "$LOCK/pid"
+    trap 'tag_restore; rm -rf "$LOCK"' EXIT
+    trap 'exit 1' INT TERM HUP
+}
+
+cmd_wait() {
+    secs=${1:-$(conf WINDOW 30)}; why=${2:-}
+    case $secs in ''|*[!0-9]*) die "usage: mu300-tap-login wait [SECONDS] [WHY]" 2 ;; esac
+    set -- $(line)
+    [ $# = 2 ] || die "this device has no NFC field detect" 4
+    chip=$1 pin=$2
+    take_lock || { say "refused (another login is waiting): $why"; die "another login is waiting for its tap" 3; }
+    tag_prepare
+    say "waiting ${secs}s for a tap: $why"
+    end=$(( $(now) + secs )); prev=$(level "$chip" "$pin")
+    while [ "$(now)" -lt "$end" ]; do
+        nap "$POLL"
+        cur=$(level "$chip" "$pin")
+        if [ "$prev" = active ] && [ "$cur" = inactive ]; then say "approved by a tap: $why"; APPROVED=1; return 0; fi
+        [ "$cur" = unknown ] || prev=$cur
+    done
+    say "no tap within ${secs}s: $why"
+    return 1
+}
+
+passwd_shell() {  # passwd_shell SHELL: root's login shell in /etc/passwd, the file rewritten in place (mode kept)
+    _p=$R/etc/passwd
+    awk -F: -v OFS=: -v sh="$1" '$1 == "root" { $7 = sh } { print }' "$_p" > "$_p.mu300" && cat "$_p.mu300" > "$_p" &&
+        rm -f "$_p.mu300"
+}
+root_shell() { awk -F: '$1 == "root" { print $7 }' "$R/etc/passwd"; }
+
+cmd_code() {
+    secs=${1:-$(conf WINDOW 30)}; why=${2:-}
+    case $secs in ''|*[!0-9]*) die "usage: mu300-tap-login code [SECONDS] [WHY]" 2 ;; esac
+    "$NFC" supported 2>/dev/null || die "this device has no NFC tag" 4
+    take_lock || { say "refused (another login is waiting): $why"; die "another login is waiting for its tap" 3; }
+    # 6 digits from the kernel's random source, never on a command line or in the log
+    code=$(od -An -N4 -tu4 /dev/urandom | tr -d ' \n')
+    code=$(printf '%06d' $((code % 1000000)))
+    base=$(sed -n 's/^CODE_URL=\(https:\/\/[A-Za-z0-9.:\/_?=&%#-]*\)$/\1/p' "$CONF" 2>/dev/null | tail -n1)
+    tag_prepare "${base:-https://kaandikec.com/mu300-linux/login/#}$code" || die "the tag cannot take the code now (TAG=keep, or it holds a record of its own)" 4
+    say "code on the tag for ${secs}s: $why"
+    # the window ends the wait whatever the reading does: the read below has no timeout of its own in every shell
+    ( nap "$secs"; kill -TERM $$ 2>/dev/null ) </dev/null >/dev/null 2>&1 &
+    timer=$!
+    trap 'say "no code within ${secs}s: $why"; exit 1' TERM
+    n=0
+    while [ "$n" -lt 3 ]; do
+        n=$((n + 1))
+        printf 'Code from the NFC tag (hold a phone to the device): ' >&2
+        IFS= read -r got || break
+        got=$(printf '%s' "$got" | tr -cd 0-9)
+        if [ "$got" = "$code" ]; then
+            kill "$timer" 2>/dev/null; trap - TERM
+            say "approved by the code: $why"; APPROVED=1; return 0
+        fi
+        echo "Wrong code." >&2
+    done
+    kill "$timer" 2>/dev/null; trap - TERM
+    say "refused (wrong code or none): $why"
+    return 1
+}
+
+cmd_enable() {
+    [ "${1:-}" = ssh ] || die "usage: mu300-tap-login enable ssh" 2
+    [ -n "$R" ] || [ "$(id -u)" = 0 ] || die "run as root"
+    [ -n "$(line)" ] || die "this device has no NFC field detect" 4
+    [ -x "$R$TAPSHELL" ] || die "$TAPSHELL is missing"
+    if [ "${2:-}" != --no-test ]; then
+        echo "Hold a phone to the device now (30 s): a tap that is not seen leaves SSH as it is." >&2
+        cmd_wait 30 "enable ssh" || die "no tap seen: SSH logins are not gated"
+    fi
+    cur=$(root_shell)
+    [ "$cur" = "$TAPSHELL" ] || conf_put SHELL "${cur:-/bin/ash}" || die "cannot write $CONF"
+    conf_put SSH 1 || die "cannot write $CONF"
+    # dropbear (and OpenSSH) refuse a login shell that /etc/shells does not list, where that file exists
+    if [ -f "$R/etc/shells" ] && ! grep -qx "$TAPSHELL" "$R/etc/shells"; then
+        echo "$TAPSHELL" >> "$R/etc/shells" || die "cannot list $TAPSHELL in /etc/shells"
+    fi
+    passwd_shell "$TAPSHELL" || die "cannot change root's login shell"
+    echo "SSH logins need a tap from now on (the serial console and adb do not)."
+}
+cmd_disable() {
+    [ "${1:-}" = ssh ] || die "usage: mu300-tap-login disable ssh" 2
+    [ -n "$R" ] || [ "$(id -u)" = 0 ] || die "run as root"
+    sh=$(conf SHELL /bin/ash)
+    case $sh in /*) ;; *) sh=/bin/ash ;; esac
+    [ "$(root_shell)" != "$TAPSHELL" ] || passwd_shell "$sh" || die "cannot change root's login shell"
+    conf_put SSH 0 || die "cannot write $CONF"
+    echo "SSH logins need no tap."
+}
+cmd_status() {
+    set -- $(line)
+    if [ $# = 2 ]; then echo "field detect: $1 line $2 ($(level "$1" "$2"))"; else echo "field detect: none on this device"; fi
+    echo "ssh: $([ "$(conf SSH 0)" = 1 ] && [ "$(root_shell)" = "$TAPSHELL" ] && echo on || echo off)"
+    echo "mode: $(conf MODE tap)"
+    echo "window: $(conf WINDOW 30) s"
+}
+
+case ${1:-status} in
+    status) cmd_status ;;
+    wait) shift; cmd_wait "$@" ;;
+    code) shift; cmd_code "$@" ;;
+    enable) shift; cmd_enable "$@" ;;
+    disable) shift; cmd_disable "$@" ;;
+    *) sed -n '2,20s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
+esac
