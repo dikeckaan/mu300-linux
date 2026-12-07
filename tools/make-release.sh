@@ -83,8 +83,8 @@ echo "==> helper binaries"
 cp -R "$KOUT/modules" "$IN/out/modules"
 cp "$KOUT/modules.builtin" "$KOUT/modules.builtin.modinfo" "$IN/out/"
 docker build -q -t mu300-kbuild "$TOP/kernel" >/dev/null
-docker build -q -t mu300-ubuntu:24.04 "$TOP/rootfs" >/dev/null
-docker build -q --build-arg BASE=ubuntu:26.04 -t mu300-ubuntu:26.04 "$TOP/rootfs" >/dev/null
+docker build -q --pull -t mu300-ubuntu:24.04 "$TOP/rootfs" >/dev/null
+docker build -q --pull --build-arg BASE=ubuntu:26.04 -t mu300-ubuntu:26.04 "$TOP/rootfs" >/dev/null
 docker run --rm mu300-ubuntu:24.04 cat /bin/busybox > "$IN/busybox"; chmod +x "$IN/busybox"
 docker run --rm -v "$TOP/tools":/src:ro -v "$IN/tools":/o mu300-kbuild sh -c '
   gcc -O2 -static -o /o/logdw/logdw /src/logdw/logdw.c &&
