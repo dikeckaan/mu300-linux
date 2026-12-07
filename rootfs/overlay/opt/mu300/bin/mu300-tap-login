@@ -190,6 +190,7 @@ cmd_wait() {
     chip=$1 pin=$2
     take_lock || { say "refused (another login is waiting): $why"; die "another login is waiting for its tap" 3; }
     if cooling; then say "refused (too soon after a login without a tap): $why"; die "too soon after a login that was not approved; try again later" 3; fi
+    cool_more   # counted as not approved from the start, whatever ends it (a dropped session, a signal); a tap clears it
     tag_prepare
     say "waiting ${secs}s for a tap: $why"
     EDGE=none
@@ -205,7 +206,6 @@ cmd_wait() {
         done
     fi
     say "no tap within ${secs}s: $why"
-    cool_more
     return 1
 }
 
@@ -222,6 +222,7 @@ cmd_code() {
     "$NFC" supported 2>/dev/null || die "this device has no NFC tag" 4
     take_lock || { say "refused (another login is waiting): $why"; die "another login is waiting for its tap" 3; }
     if cooling; then say "refused (too soon after a login without a tap): $why"; die "too soon after a login that was not approved; try again later" 3; fi
+    cool_more   # as in wait: only the right code clears it
     # 6 digits from the kernel's random source, never on a command line or in the log
     code=$(od -An -N4 -tu4 /dev/urandom | tr -d ' \n')
     code=$(printf '%06d' $((code % 1000000)))
@@ -231,7 +232,7 @@ cmd_code() {
     # the window ends the wait whatever the reading does: the read below has no timeout of its own in every shell
     ( nap "$secs"; kill -TERM $$ 2>/dev/null ) </dev/null >/dev/null 2>&1 &
     timer=$!
-    trap 'say "no code within ${secs}s: $why"; cool_more; exit 1' TERM
+    trap 'say "no code within ${secs}s: $why"; exit 1' TERM
     n=0
     while [ "$n" -lt 3 ]; do
         n=$((n + 1))
@@ -246,7 +247,6 @@ cmd_code() {
     done
     kill "$timer" 2>/dev/null; trap - TERM
     say "refused (wrong code or none): $why"
-    cool_more
     return 1
 }
 

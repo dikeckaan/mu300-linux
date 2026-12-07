@@ -312,8 +312,8 @@ class TapLogin(TapBase):
             cool = self.tmp / 'run' / 'tap-login.cooldown'
             until, n = cool.read_text().split()
             self.assertEqual(n, '1')
+            self.assertEqual(int(until), 100 + 60)   # from the start of the wait (fresh() puts the clock at 100)
             now = int((self.tmp / 'uptime').read_text().split('.')[0])
-            self.assertEqual(int(until) - now, 60)
             # within it: refused at once, the tag untouched, said in the log
             for f in ('calls', 'nfc.log', 'syslog'):   # not fresh(): that clears the cooldown too
                 (self.tmp / f).unlink(missing_ok=True)
@@ -330,8 +330,7 @@ class TapLogin(TapBase):
             self.assertEqual(self.run_tap(shell, 'wait', '3', MU300_TAP_UPTIME=self.tmp / 'uptime').returncode, 1)
             until2, n2 = cool.read_text().split()
             self.assertEqual(n2, '2')
-            now2 = int((self.tmp / 'uptime').read_text().split('.')[0])
-            self.assertEqual(int(until2) - now2, 120)
+            self.assertEqual(int(until2), int(until) + 1 + 120)
             (self.tmp / 'uptime').write_text(f'{int(until2) + 1}.00 0.00\n')
             (self.tmp / 'levels').write_text('active\ninactive\n'); (self.tmp / 'calls').unlink(missing_ok=True)
             self.assertEqual(self.run_tap(shell, 'wait', '5').returncode, 0)
@@ -339,11 +338,35 @@ class TapLogin(TapBase):
             # the cap is an hour
             cool.write_text('0 9\n')
             (self.tmp / 'levels').write_text('active\n'); (self.tmp / 'calls').unlink(missing_ok=True)
+            start3 = int((self.tmp / 'uptime').read_text().split('.')[0])
             self.assertEqual(self.run_tap(shell, 'wait', '3').returncode, 1)
             until3, _ = cool.read_text().split()
-            now3 = int((self.tmp / 'uptime').read_text().split('.')[0])
-            self.assertEqual(int(until3) - now3, 3600)
+            self.assertEqual(int(until3), start3 + 3600)
             cool.unlink()
+
+    def test_a_wait_cut_short_counts_as_not_approved(self):
+        """a dropped SSH session (SIGHUP) or a kill ends the wait: the cooldown is there anyway, so someone with the
+        password cannot skip it by hanging up and dialling again"""
+        import signal, subprocess, time
+        self.stub('slownap', 'sleep "$2"')
+        for shell in self.each_shell():
+            for sig in (signal.SIGHUP, signal.SIGTERM):
+                self.fresh(['active'])
+                (self.tmp / 'uptime').write_text('100.00 0.00\n')
+                env = self.env(**self.env_for(MU300_BUSYBOX=self.stubs / 'slownap', MU300_TAP_POLL=1,
+                                              MU300_TAP_UPTIME=self.tmp / 'fixed-uptime'))
+                (self.tmp / 'fixed-uptime').write_text('100.00 0.00\n')   # the deadline never comes by itself
+                p = subprocess.Popen(shell + [str(TAP), 'wait', '30', 'ssh 10.0.0.7'], env=env,
+                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                for _ in range(50):
+                    if (self.tmp / 'run' / 'tap-login.cooldown').exists():
+                        break
+                    time.sleep(0.1)
+                p.send_signal(sig)
+                p.wait(timeout=10)
+                self.assertNotEqual(p.returncode, 0)
+                self.assertTrue((self.tmp / 'run' / 'tap-login.cooldown').exists(), sig)
+                self.assertFalse((self.tmp / 'run' / 'tap-login.lock').exists(), sig)
 
     def test_usage(self):
         for shell in self.each_shell():
