@@ -167,7 +167,9 @@ start_service() {
             # either this is a SIM1 boot, and the settings go back so that the next one does not try again.
             # Charging deliberately defers the trial: no on-disk pending marker until actual SIM startup.
             if command -v bash >/dev/null 2>&1 &&
-                { [ -e /run/mu300/charging-boot ] || touch /etc/mu300-sim-pending 2>/dev/null; }; then
+                { [ -e /run/mu300/charging-boot ] ||
+                  [ "$(cat /run/mu300/boot-mode 2>/dev/null)" = charger ] ||
+                  touch /etc/mu300-sim-pending 2>/dev/null; }; then
                 start_sim2
             else
                 sim_fallback not-startable

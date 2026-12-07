@@ -36,6 +36,9 @@ SIM_CONFIG_U30=1
 nap() { "${MU300_BUSYBOX:-/opt/mu300/bin/busybox}" sleep "$1" 2>/dev/null || sleep "$1" 2>/dev/null || sleep 1; }
 # Preserve the charging-only boot's promise to leave both radios off. The AT service's worker waits for wake.
 [[ ! -e /run/mu300/charging-boot ]] || exit 0
+# A key ends the charging boot and removes the marker, but LK loaded no CP in this boot: a trial would fail and put
+# SIM1 into the settings for good (#491). boot-mode says charger for the whole boot.
+[[ "$(cat /run/mu300/boot-mode 2>/dev/null)" != charger ]] || exit 0
 SLOT=$(cat /run/mu300/sim-slot 2>/dev/null || echo 1)
 case "$SLOT" in 0|1) ;; *) SLOT=1 ;; esac
 say() { logger -t mu300-sim "$*" 2>/dev/null || true; }
