@@ -1,6 +1,6 @@
 --- a/usr/share/ucode/fw4.uc
 +++ b/usr/share/ucode/fw4.uc
-@@ -538,19 +538,43 @@
+@@ -538,19 +538,44 @@
  	},
  
  	resolve_offload_devices: function() {
@@ -17,21 +17,22 @@
 -				for (let device in zone.related_physdevs)
 -					if (fs.access(`/sys/class/net/${device}`))
 -						push(devices, device);
-+			let bus = ubus.connect();
-+			if (!bus)
-+				die('Unable to read flowtable device topology from ubus\n');
-+			let devstatus;
-+			try {
-+				devstatus = bus.call("network.device", "status");
-+			}
-+			catch (e) {
++			// netifd's device topology; without it the zones' own devices, as stock fw4 does: a failed lookup never
++			// stops the ruleset from loading (die() here would leave the device without its firewall)
++			let devstatus = null, bus = ubus.connect();
++			if (bus) {
++				try { devstatus = bus.call("network.device", "status"); } catch (e) { devstatus = null; }
 +				bus.disconnect();
-+				die(`Unable to read flowtable device topology: ${e}\n`);
 +			}
-+			bus.disconnect();
-+			if (type(devstatus) != "object")
-+				die('Invalid flowtable device topology from netifd\n');
- 
++			if (type(devstatus) != "object") {
++				devices = [];
++				for (let zone in this.zones())
++					for (let device in zone.related_physdevs)
++						if (fs.access(`/sys/class/net/${device}`))
++							push(devices, device);
++				return sort(uniq(devices));
++			}
++
 +			let selected = [];
 +			for (let zone in this.zones()) {
 +				push(selected, ...(zone.related_physdevs || []));
@@ -43,7 +44,7 @@
 +						push(selected, net.device);
 +				}
 +			}
-+
+ 
 +			devices = [];
 +			for (let device in uniq(selected))
 +				push(devices, ...resolve_lower_devices(devstatus, device));
