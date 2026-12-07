@@ -82,6 +82,12 @@ msgstr "Параметрлер"
 msgid "Logs"
 msgstr "Журналдар"
 
+msgid "Security"
+msgstr "Қауіпсіздік"
+
+msgid "Login protection"
+msgstr "Кіруді қорғау"
+
 msgid "Packages after an update"
 msgstr "Жаңартудан кейінгі пакеттер"
 
@@ -951,9 +957,6 @@ msgstr "Пошта сервері"
 
 msgid "Port"
 msgstr "Порт"
-
-msgid "Security"
-msgstr "Қауіпсіздік"
 
 msgid "User name"
 msgstr "Пайдаланушы аты"
@@ -2098,6 +2101,96 @@ msgstr "Бос тұрғандағы жарық диодтары"
 msgid "Ignored lines in power.conf: %s"
 msgstr "power.conf ішіндегі еленбеген жолдар: %s"
 
+msgid "Hold a phone to the device now (within a minute)."
+msgstr "Телефонды қазір құрылғыға жақындатыңыз (бір минут ішінде)."
+
+msgid "Enabled."
+msgstr "Қосылды."
+
+msgid "Not enabled: no tap was seen."
+msgstr "Қосылмады: жанасу анықталмады."
+
+msgid "Add this to your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): open the link on the phone, or type the key by hand. Keep it secret: anyone who has it can make the codes."
+msgstr "Мұны аутентификатор қолданбаңызға қосыңыз (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): сілтемені телефонда ашыңыз немесе кілтті қолмен енгізіңіз. Құпия сақтаңыз: оны иеленген кез келген адам кодтар жасай алады."
+
+msgid "Open in the authenticator app"
+msgstr "Аутентификатор қолданбасында ашу"
+
+msgid "Authenticator app (2FA code)"
+msgstr "Аутентификатор қолданбасы (2FA коды)"
+
+msgid "NFC tap"
+msgstr "NFC жанасуы"
+
+msgid "NFC code"
+msgstr "NFC коды"
+
+msgid "After the password, a login can also ask for a phone held to the device (NFC tap), for a one-time code the phone reads from the NFC tag, or for the code of an authenticator app. Off by default. The serial console and adb never ask."
+msgstr "Құпиясөзден кейін кіру құрылғыға жақындатылған телефонды (NFC жанасуы), телефон NFC белгісінен оқитын бір реттік кодты немесе аутентификатор қолданбасының кодын да сұрай алады. Әдепкі бойынша өшірулі. Тізбекті консоль мен adb ешқашан сұрамайды."
+
+msgid "This device has no NFC tag: only the authenticator app."
+msgstr "Бұл құрылғыда NFC белгісі жоқ: тек аутентификатор қолданбасы."
+
+msgid "Method"
+msgstr "Әдіс"
+
+msgid "To change the method, turn the SSH and LuCI logins off first."
+msgstr "Әдісті өзгерту үшін алдымен SSH және LuCI кірулерін өшіріңіз."
+
+msgid "on the internet (kaandikec.com)"
+msgstr "интернетте (kaandikec.com)"
+
+msgid "on this device (no internet needed)"
+msgstr "осы құрылғыда (интернет қажет емес)"
+
+msgid "The phone shows the code"
+msgstr "Телефон кодты көрсетеді"
+
+msgid "Show the 2FA key"
+msgstr "2FA кілтін көрсету"
+
+msgid "Create the 2FA key"
+msgstr "2FA кілтін жасау"
+
+msgid "New 2FA key"
+msgstr "Жаңа 2FA кілті"
+
+msgid "Make a new 2FA key?"
+msgstr "Жаңа 2FA кілтін жасау керек пе?"
+
+msgid "The app then needs the new key; codes of the old one stop working."
+msgstr "Қолданбаға жаңа кілт керек болады; ескісінің кодтары жұмыс істемейді."
+
+msgid "Turn off"
+msgstr "Өшіру"
+
+msgid "Turn on"
+msgstr "Қосу"
+
+msgid "Type a current code of your authenticator app first."
+msgstr "Алдымен аутентификатор қолданбасының ағымдағы кодын енгізіңіз."
+
+msgid "on"
+msgstr "қосулы"
+
+msgid "off"
+msgstr "өшірулі"
+
+msgid "Where it applies"
+msgstr "Қай жерде қолданылады"
+
+msgid "Code of the app, to turn on"
+msgstr "Қолданбаның коды, қосу үшін"
+
+msgid "SSH logins"
+msgstr "SSH кірулері"
+
+msgid "LuCI logins"
+msgstr "LuCI кірулері"
+
+msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
+msgstr "LuCI кірулері қосулы, бірақ күшінде емес (бума жаңартуы LuCI немесе rpcd файлдарын алмастырды); екі минут ішінде қалпына келтіріледі."
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "Бұл плагиннің ағымдағы Unisoc OpenWrt платформасына қалай қосылатынын баптаңыз. Өзгерістер тақта, AT, бекіту немесе SMS беттерін өңдеуді қажет етпейді."
 
@@ -2672,9 +2765,6 @@ msgstr "%d орнату"
 msgid "Enter a number from 1 to 255"
 msgstr "1 мен 255 аралығындағы санды енгізіңіз"
 
-msgid "Turn off"
-msgstr "Өшіру"
-
 msgid "64 makes every packet leave like the device's own traffic"
 msgstr "64 мәнінде әр пакет құрылғының өз трафигі сияқты шығады"
 
@@ -3193,9 +3283,6 @@ msgstr "Kill switch қосылсын ба?"
 
 msgid "Turn the kill switch off?"
 msgstr "Kill switch өшірілсін бе?"
-
-msgid "Turn on"
-msgstr "Қосу"
 
 msgid "unknown"
 msgstr "белгісіз"
@@ -3886,6 +3973,21 @@ msgstr "Пакеттер адаптері жарамды жауап бермед
 msgid "Invalid packages operation"
 msgstr "Пакеттермен жарамсыз әрекет"
 
+msgid "Login protection is not available on this system"
+msgstr "Бұл жүйеде кіруді қорғау қолжетімді емес"
+
+msgid "Invalid request"
+msgstr "Жарамсыз сұрау"
+
+msgid "The setting could not be saved"
+msgstr "Параметрді сақтау мүмкін болмады"
+
+msgid "Not enabled: not a current code of the app"
+msgstr "Қосылмады: қолданбаның ағымдағы коды емес"
+
+msgid "The 2FA secret could not be made or read"
+msgstr "2FA кілтін жасау немесе оқу мүмкін болмады"
+
 msgid "The sizes parameter must be 0 or 1"
 msgstr "sizes параметрі 0 немесе 1 болуы керек"
 
@@ -4071,9 +4173,6 @@ msgstr "mu300-extra бұл жүйеде жоқ"
 
 msgid "Unknown VPN setting"
 msgstr "Белгісіз VPN параметрі"
-
-msgid "The setting could not be saved"
-msgstr "Параметрді сақтау мүмкін болмады"
 
 msgid "The number of lines is 1 to 1000"
 msgstr "Жолдар саны 1-ден 1000-ға дейін"

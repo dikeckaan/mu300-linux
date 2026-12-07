@@ -82,6 +82,12 @@ msgstr "Ρυθμίσεις"
 msgid "Logs"
 msgstr "Αρχεία καταγραφής"
 
+msgid "Security"
+msgstr "Ασφάλεια"
+
+msgid "Login protection"
+msgstr "Προστασία σύνδεσης"
+
 msgid "Packages after an update"
 msgstr "Πακέτα μετά από ενημέρωση"
 
@@ -951,9 +957,6 @@ msgstr "Διακομιστής αλληλογραφίας"
 
 msgid "Port"
 msgstr "Θύρα"
-
-msgid "Security"
-msgstr "Ασφάλεια"
 
 msgid "User name"
 msgstr "Όνομα χρήστη"
@@ -2098,6 +2101,96 @@ msgstr "LED σε αδράνεια"
 msgid "Ignored lines in power.conf: %s"
 msgstr "Αγνοημένες γραμμές στο power.conf: %s"
 
+msgid "Hold a phone to the device now (within a minute)."
+msgstr "Πλησιάστε τώρα ένα τηλέφωνο στη συσκευή (μέσα σε ένα λεπτό)."
+
+msgid "Enabled."
+msgstr "Ενεργοποιήθηκε."
+
+msgid "Not enabled: no tap was seen."
+msgstr "Δεν ενεργοποιήθηκε: δεν εντοπίστηκε άγγιγμα."
+
+msgid "Add this to your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): open the link on the phone, or type the key by hand. Keep it secret: anyone who has it can make the codes."
+msgstr "Προσθέστε αυτό στην εφαρμογή ελέγχου ταυτότητας (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): ανοίξτε τον σύνδεσμο στο τηλέφωνο ή πληκτρολογήστε το κλειδί. Κρατήστε το μυστικό: όποιος το έχει μπορεί να παράγει τους κωδικούς."
+
+msgid "Open in the authenticator app"
+msgstr "Άνοιγμα στην εφαρμογή ελέγχου ταυτότητας"
+
+msgid "Authenticator app (2FA code)"
+msgstr "Εφαρμογή ελέγχου ταυτότητας (κωδικός 2FA)"
+
+msgid "NFC tap"
+msgstr "Άγγιγμα NFC"
+
+msgid "NFC code"
+msgstr "Κωδικός NFC"
+
+msgid "After the password, a login can also ask for a phone held to the device (NFC tap), for a one-time code the phone reads from the NFC tag, or for the code of an authenticator app. Off by default. The serial console and adb never ask."
+msgstr "Μετά τον κωδικό πρόσβασης, μια σύνδεση μπορεί να ζητήσει επίσης ένα τηλέφωνο κοντά στη συσκευή (άγγιγμα NFC), έναν κωδικό μίας χρήσης που διαβάζει το τηλέφωνο από την ετικέτα NFC ή τον κωδικό μιας εφαρμογής ελέγχου ταυτότητας. Απενεργοποιημένο από προεπιλογή. Η σειριακή κονσόλα και το adb δεν ρωτούν ποτέ."
+
+msgid "This device has no NFC tag: only the authenticator app."
+msgstr "Αυτή η συσκευή δεν έχει ετικέτα NFC: μόνο η εφαρμογή ελέγχου ταυτότητας."
+
+msgid "Method"
+msgstr "Μέθοδος"
+
+msgid "To change the method, turn the SSH and LuCI logins off first."
+msgstr "Για να αλλάξετε μέθοδο, απενεργοποιήστε πρώτα τις συνδέσεις SSH και LuCI."
+
+msgid "on the internet (kaandikec.com)"
+msgstr "στο διαδίκτυο (kaandikec.com)"
+
+msgid "on this device (no internet needed)"
+msgstr "σε αυτή τη συσκευή (χωρίς διαδίκτυο)"
+
+msgid "The phone shows the code"
+msgstr "Το τηλέφωνο δείχνει τον κωδικό"
+
+msgid "Show the 2FA key"
+msgstr "Εμφάνιση κλειδιού 2FA"
+
+msgid "Create the 2FA key"
+msgstr "Δημιουργία κλειδιού 2FA"
+
+msgid "New 2FA key"
+msgstr "Νέο κλειδί 2FA"
+
+msgid "Make a new 2FA key?"
+msgstr "Δημιουργία νέου κλειδιού 2FA;"
+
+msgid "The app then needs the new key; codes of the old one stop working."
+msgstr "Η εφαρμογή θα χρειαστεί τότε το νέο κλειδί· οι κωδικοί του παλιού παύουν να λειτουργούν."
+
+msgid "Turn off"
+msgstr "Απενεργοποίηση"
+
+msgid "Turn on"
+msgstr "Ενεργοποίηση"
+
+msgid "Type a current code of your authenticator app first."
+msgstr "Πληκτρολογήστε πρώτα έναν τρέχοντα κωδικό της εφαρμογής ελέγχου ταυτότητας."
+
+msgid "on"
+msgstr "ενεργό"
+
+msgid "off"
+msgstr "ανενεργό"
+
+msgid "Where it applies"
+msgstr "Πού ισχύει"
+
+msgid "Code of the app, to turn on"
+msgstr "Κωδικός της εφαρμογής, για ενεργοποίηση"
+
+msgid "SSH logins"
+msgstr "Συνδέσεις SSH"
+
+msgid "LuCI logins"
+msgstr "Συνδέσεις LuCI"
+
+msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
+msgstr "Οι συνδέσεις LuCI είναι ενεργές αλλά όχι σε ισχύ (μια αναβάθμιση πακέτου αντικατέστησε αρχεία του LuCI ή του rpcd)· επανέρχεται μέσα σε δύο λεπτά."
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "Ρυθμίστε πώς συνδέεται αυτό το πρόσθετο με την τρέχουσα πλατφόρμα Unisoc OpenWrt. Οι αλλαγές δεν απαιτούν επεξεργασία των σελίδων πίνακα κατάστασης, AT, κλειδωμάτων ή SMS."
 
@@ -2672,9 +2765,6 @@ msgstr "Ορισμός %d"
 msgid "Enter a number from 1 to 255"
 msgstr "Εισαγάγετε έναν αριθμό από 1 έως 255"
 
-msgid "Turn off"
-msgstr "Απενεργοποίηση"
-
 msgid "64 makes every packet leave like the device's own traffic"
 msgstr "Με 64 κάθε πακέτο φεύγει όπως η κίνηση της ίδιας της συσκευής"
 
@@ -3193,9 +3283,6 @@ msgstr "Ενεργοποίηση του kill switch;"
 
 msgid "Turn the kill switch off?"
 msgstr "Απενεργοποίηση του kill switch;"
-
-msgid "Turn on"
-msgstr "Ενεργοποίηση"
 
 msgid "unknown"
 msgstr "άγνωστο"
@@ -3886,6 +3973,21 @@ msgstr "Ο προσαρμογέας πακέτων δεν έδωσε έγκυρ�
 msgid "Invalid packages operation"
 msgstr "Μη έγκυρη ενέργεια πακέτων"
 
+msgid "Login protection is not available on this system"
+msgstr "Η προστασία σύνδεσης δεν είναι διαθέσιμη σε αυτό το σύστημα"
+
+msgid "Invalid request"
+msgstr "Μη έγκυρο αίτημα"
+
+msgid "The setting could not be saved"
+msgstr "Η ρύθμιση δεν μπόρεσε να αποθηκευτεί"
+
+msgid "Not enabled: not a current code of the app"
+msgstr "Δεν ενεργοποιήθηκε: δεν είναι τρέχων κωδικός της εφαρμογής"
+
+msgid "The 2FA secret could not be made or read"
+msgstr "Το κλειδί 2FA δεν μπόρεσε να δημιουργηθεί ή να διαβαστεί"
+
 msgid "The sizes parameter must be 0 or 1"
 msgstr "Η παράμετρος sizes πρέπει να είναι 0 ή 1"
 
@@ -4071,9 +4173,6 @@ msgstr "Το mu300-extra δεν υπάρχει σε αυτό το σύστημα
 
 msgid "Unknown VPN setting"
 msgstr "Άγνωστη ρύθμιση VPN"
-
-msgid "The setting could not be saved"
-msgstr "Η ρύθμιση δεν μπόρεσε να αποθηκευτεί"
 
 msgid "The number of lines is 1 to 1000"
 msgstr "Ο αριθμός γραμμών είναι από 1 έως 1000"

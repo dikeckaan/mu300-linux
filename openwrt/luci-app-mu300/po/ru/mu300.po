@@ -82,6 +82,12 @@ msgstr "Настройки"
 msgid "Logs"
 msgstr "Журналы"
 
+msgid "Security"
+msgstr "Защита"
+
+msgid "Login protection"
+msgstr "Защита входа"
+
 msgid "Packages after an update"
 msgstr "Пакеты после обновления"
 
@@ -951,9 +957,6 @@ msgstr "Почтовый сервер"
 
 msgid "Port"
 msgstr "Порт"
-
-msgid "Security"
-msgstr "Защита"
 
 msgid "User name"
 msgstr "Имя пользователя"
@@ -2098,6 +2101,96 @@ msgstr "Индикаторы в простое"
 msgid "Ignored lines in power.conf: %s"
 msgstr "Игнорируемые строки в power.conf: %s"
 
+msgid "Hold a phone to the device now (within a minute)."
+msgstr "Поднесите телефон к устройству (в течение минуты)."
+
+msgid "Enabled."
+msgstr "Включено."
+
+msgid "Not enabled: no tap was seen."
+msgstr "Не включено: касание не обнаружено."
+
+msgid "Add this to your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): open the link on the phone, or type the key by hand. Keep it secret: anyone who has it can make the codes."
+msgstr "Добавьте это в приложение-аутентификатор (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): откройте ссылку на телефоне или введите ключ вручную. Храните его в секрете: любой, у кого он есть, может создавать коды."
+
+msgid "Open in the authenticator app"
+msgstr "Открыть в приложении-аутентификаторе"
+
+msgid "Authenticator app (2FA code)"
+msgstr "Приложение-аутентификатор (код 2FA)"
+
+msgid "NFC tap"
+msgstr "Касание NFC"
+
+msgid "NFC code"
+msgstr "Код NFC"
+
+msgid "After the password, a login can also ask for a phone held to the device (NFC tap), for a one-time code the phone reads from the NFC tag, or for the code of an authenticator app. Off by default. The serial console and adb never ask."
+msgstr "После пароля вход может также требовать телефон, поднесённый к устройству (касание NFC), одноразовый код, который телефон считывает с NFC-метки, или код приложения-аутентификатора. По умолчанию выключено. Последовательная консоль и adb никогда не спрашивают."
+
+msgid "This device has no NFC tag: only the authenticator app."
+msgstr "У этого устройства нет NFC-метки: только приложение-аутентификатор."
+
+msgid "Method"
+msgstr "Способ"
+
+msgid "To change the method, turn the SSH and LuCI logins off first."
+msgstr "Чтобы изменить способ, сначала выключите вход по SSH и в LuCI."
+
+msgid "on the internet (kaandikec.com)"
+msgstr "в интернете (kaandikec.com)"
+
+msgid "on this device (no internet needed)"
+msgstr "на этом устройстве (интернет не нужен)"
+
+msgid "The phone shows the code"
+msgstr "Телефон показывает код"
+
+msgid "Show the 2FA key"
+msgstr "Показать ключ 2FA"
+
+msgid "Create the 2FA key"
+msgstr "Создать ключ 2FA"
+
+msgid "New 2FA key"
+msgstr "Новый ключ 2FA"
+
+msgid "Make a new 2FA key?"
+msgstr "Создать новый ключ 2FA?"
+
+msgid "The app then needs the new key; codes of the old one stop working."
+msgstr "Приложению понадобится новый ключ; коды старого перестанут работать."
+
+msgid "Turn off"
+msgstr "Выключить"
+
+msgid "Turn on"
+msgstr "Включить"
+
+msgid "Type a current code of your authenticator app first."
+msgstr "Сначала введите текущий код приложения-аутентификатора."
+
+msgid "on"
+msgstr "вкл."
+
+msgid "off"
+msgstr "выкл."
+
+msgid "Where it applies"
+msgstr "Где действует"
+
+msgid "Code of the app, to turn on"
+msgstr "Код приложения, чтобы включить"
+
+msgid "SSH logins"
+msgstr "Вход по SSH"
+
+msgid "LuCI logins"
+msgstr "Вход в LuCI"
+
+msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
+msgstr "Вход в LuCI включён, но не действует (обновление пакетов заменило файлы LuCI или rpcd); он будет восстановлен в течение двух минут."
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "Настройка подключения этого плагина к текущей платформе Unisoc OpenWrt. Изменения не требуют правки страниц панели, AT, фиксации или SMS."
 
@@ -2672,9 +2765,6 @@ msgstr "Задать %d"
 msgid "Enter a number from 1 to 255"
 msgstr "Введите число от 1 до 255"
 
-msgid "Turn off"
-msgstr "Выключить"
-
 msgid "64 makes every packet leave like the device's own traffic"
 msgstr "С 64 каждый пакет уходит как собственный трафик устройства"
 
@@ -3193,9 +3283,6 @@ msgstr "Включить Kill Switch?"
 
 msgid "Turn the kill switch off?"
 msgstr "Выключить Kill Switch?"
-
-msgid "Turn on"
-msgstr "Включить"
 
 msgid "unknown"
 msgstr "неизвестно"
@@ -3886,6 +3973,21 @@ msgstr "Адаптер пакетов не дал корректного отв�
 msgid "Invalid packages operation"
 msgstr "Недопустимая операция с пакетами"
 
+msgid "Login protection is not available on this system"
+msgstr "Защита входа недоступна в этой системе"
+
+msgid "Invalid request"
+msgstr "Неверный запрос"
+
+msgid "The setting could not be saved"
+msgstr "Не удалось сохранить настройку"
+
+msgid "Not enabled: not a current code of the app"
+msgstr "Не включено: это не текущий код приложения"
+
+msgid "The 2FA secret could not be made or read"
+msgstr "Не удалось создать или прочитать ключ 2FA"
+
 msgid "The sizes parameter must be 0 or 1"
 msgstr "Параметр sizes должен быть равен 0 или 1"
 
@@ -4071,9 +4173,6 @@ msgstr "mu300-extra отсутствует в этой системе"
 
 msgid "Unknown VPN setting"
 msgstr "Неизвестная настройка VPN"
-
-msgid "The setting could not be saved"
-msgstr "Не удалось сохранить настройку"
 
 msgid "The number of lines is 1 to 1000"
 msgstr "Число строк — от 1 до 1000"

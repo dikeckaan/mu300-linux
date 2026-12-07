@@ -82,6 +82,12 @@ msgstr "Instellingen"
 msgid "Logs"
 msgstr "Logboek"
 
+msgid "Security"
+msgstr "Beveiliging"
+
+msgid "Login protection"
+msgstr "Inlogbeveiliging"
+
 msgid "Packages after an update"
 msgstr "Pakketten na een update"
 
@@ -951,9 +957,6 @@ msgstr "Mailserver"
 
 msgid "Port"
 msgstr "Poort"
-
-msgid "Security"
-msgstr "Beveiliging"
 
 msgid "User name"
 msgstr "Gebruikersnaam"
@@ -2098,6 +2101,96 @@ msgstr "LED's bij inactiviteit"
 msgid "Ignored lines in power.conf: %s"
 msgstr "Genegeerde regels in power.conf: %s"
 
+msgid "Hold a phone to the device now (within a minute)."
+msgstr "Houd nu een telefoon tegen het apparaat (binnen een minuut)."
+
+msgid "Enabled."
+msgstr "Ingeschakeld."
+
+msgid "Not enabled: no tap was seen."
+msgstr "Niet ingeschakeld: geen tik gezien."
+
+msgid "Add this to your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): open the link on the phone, or type the key by hand. Keep it secret: anyone who has it can make the codes."
+msgstr "Voeg dit toe aan je authenticator-app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): open de link op de telefoon of typ de sleutel met de hand. Houd hem geheim: iedereen die hem heeft, kan de codes maken."
+
+msgid "Open in the authenticator app"
+msgstr "Openen in de authenticator-app"
+
+msgid "Authenticator app (2FA code)"
+msgstr "Authenticator-app (2FA-code)"
+
+msgid "NFC tap"
+msgstr "NFC-tik"
+
+msgid "NFC code"
+msgstr "NFC-code"
+
+msgid "After the password, a login can also ask for a phone held to the device (NFC tap), for a one-time code the phone reads from the NFC tag, or for the code of an authenticator app. Off by default. The serial console and adb never ask."
+msgstr "Na het wachtwoord kan een inlog ook vragen om een telefoon tegen het apparaat (NFC-tik), om een eenmalige code die de telefoon van de NFC-tag leest, of om de code van een authenticator-app. Standaard uit. De seriële console en adb vragen nooit."
+
+msgid "This device has no NFC tag: only the authenticator app."
+msgstr "Dit apparaat heeft geen NFC-tag: alleen de authenticator-app."
+
+msgid "Method"
+msgstr "Methode"
+
+msgid "To change the method, turn the SSH and LuCI logins off first."
+msgstr "Schakel eerst de SSH- en LuCI-inlogs uit om de methode te wijzigen."
+
+msgid "on the internet (kaandikec.com)"
+msgstr "op internet (kaandikec.com)"
+
+msgid "on this device (no internet needed)"
+msgstr "op dit apparaat (geen internet nodig)"
+
+msgid "The phone shows the code"
+msgstr "De telefoon toont de code"
+
+msgid "Show the 2FA key"
+msgstr "2FA-sleutel tonen"
+
+msgid "Create the 2FA key"
+msgstr "2FA-sleutel maken"
+
+msgid "New 2FA key"
+msgstr "Nieuwe 2FA-sleutel"
+
+msgid "Make a new 2FA key?"
+msgstr "Een nieuwe 2FA-sleutel maken?"
+
+msgid "The app then needs the new key; codes of the old one stop working."
+msgstr "De app heeft dan de nieuwe sleutel nodig; codes van de oude werken niet meer."
+
+msgid "Turn off"
+msgstr "Uitschakelen"
+
+msgid "Turn on"
+msgstr "Inschakelen"
+
+msgid "Type a current code of your authenticator app first."
+msgstr "Typ eerst een actuele code van je authenticator-app."
+
+msgid "on"
+msgstr "aan"
+
+msgid "off"
+msgstr "uit"
+
+msgid "Where it applies"
+msgstr "Waar het geldt"
+
+msgid "Code of the app, to turn on"
+msgstr "Code van de app, om in te schakelen"
+
+msgid "SSH logins"
+msgstr "SSH-inlogs"
+
+msgid "LuCI logins"
+msgstr "LuCI-inlogs"
+
+msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
+msgstr "LuCI-inlogs staan aan maar zijn niet van kracht (een pakketupgrade heeft LuCI- of rpcd-bestanden vervangen); dit wordt binnen twee minuten hersteld."
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "Stel in hoe deze plugin verbinding maakt met het huidige Unisoc-OpenWrt-platform. Wijzigingen vereisen geen aanpassing van de pagina's dashboard, AT, vergrendelingen of SMS."
 
@@ -2672,9 +2765,6 @@ msgstr "%d instellen"
 msgid "Enter a number from 1 to 255"
 msgstr "Voer een getal van 1 tot 255 in"
 
-msgid "Turn off"
-msgstr "Uitschakelen"
-
 msgid "64 makes every packet leave like the device's own traffic"
 msgstr "Met 64 vertrekt elk pakket zoals het eigen verkeer van het apparaat"
 
@@ -3193,9 +3283,6 @@ msgstr "Kill switch inschakelen?"
 
 msgid "Turn the kill switch off?"
 msgstr "Kill switch uitschakelen?"
-
-msgid "Turn on"
-msgstr "Inschakelen"
 
 msgid "unknown"
 msgstr "onbekend"
@@ -3886,6 +3973,21 @@ msgstr "De pakketadapter gaf geen geldig antwoord"
 msgid "Invalid packages operation"
 msgstr "Ongeldige pakketbewerking"
 
+msgid "Login protection is not available on this system"
+msgstr "Inlogbeveiliging is niet beschikbaar op dit systeem"
+
+msgid "Invalid request"
+msgstr "Ongeldig verzoek"
+
+msgid "The setting could not be saved"
+msgstr "De instelling kon niet worden opgeslagen"
+
+msgid "Not enabled: not a current code of the app"
+msgstr "Niet ingeschakeld: geen actuele code van de app"
+
+msgid "The 2FA secret could not be made or read"
+msgstr "De 2FA-sleutel kon niet worden gemaakt of gelezen"
+
 msgid "The sizes parameter must be 0 or 1"
 msgstr "De parameter sizes moet 0 of 1 zijn"
 
@@ -4071,9 +4173,6 @@ msgstr "mu300-extra is niet aanwezig op dit systeem"
 
 msgid "Unknown VPN setting"
 msgstr "Onbekende VPN-instelling"
-
-msgid "The setting could not be saved"
-msgstr "De instelling kon niet worden opgeslagen"
 
 msgid "The number of lines is 1 to 1000"
 msgstr "Het aantal regels is 1 tot 1000"

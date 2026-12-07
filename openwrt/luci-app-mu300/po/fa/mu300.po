@@ -82,6 +82,12 @@ msgstr "تنظیمات"
 msgid "Logs"
 msgstr "گزارش‌ها"
 
+msgid "Security"
+msgstr "امنیت"
+
+msgid "Login protection"
+msgstr "محافظت از ورود"
+
 msgid "Packages after an update"
 msgstr "بسته‌ها پس از به‌روزرسانی"
 
@@ -951,9 +957,6 @@ msgstr "سرور ایمیل"
 
 msgid "Port"
 msgstr "درگاه"
-
-msgid "Security"
-msgstr "امنیت"
 
 msgid "User name"
 msgstr "نام کاربری"
@@ -2098,6 +2101,96 @@ msgstr "ال‌ای‌دی‌ها در حالت بیکاری"
 msgid "Ignored lines in power.conf: %s"
 msgstr "خطوط نادیده‌گرفته‌شده در power.conf: %s"
 
+msgid "Hold a phone to the device now (within a minute)."
+msgstr "اکنون تلفن را به دستگاه نزدیک کنید (ظرف یک دقیقه)."
+
+msgid "Enabled."
+msgstr "روشن شد."
+
+msgid "Not enabled: no tap was seen."
+msgstr "روشن نشد: لمسی دیده نشد."
+
+msgid "Add this to your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): open the link on the phone, or type the key by hand. Keep it secret: anyone who has it can make the codes."
+msgstr "این را به برنامهٔ احراز هویت خود اضافه کنید (Google Authenticator، Microsoft Authenticator، Aegis، 1Password و ...): پیوند را روی تلفن باز کنید یا کلید را دستی وارد کنید. آن را مخفی نگه دارید: هر کس آن را داشته باشد می‌تواند کد بسازد."
+
+msgid "Open in the authenticator app"
+msgstr "باز کردن در برنامهٔ احراز هویت"
+
+msgid "Authenticator app (2FA code)"
+msgstr "برنامهٔ احراز هویت (کد 2FA)"
+
+msgid "NFC tap"
+msgstr "لمس NFC"
+
+msgid "NFC code"
+msgstr "کد NFC"
+
+msgid "After the password, a login can also ask for a phone held to the device (NFC tap), for a one-time code the phone reads from the NFC tag, or for the code of an authenticator app. Off by default. The serial console and adb never ask."
+msgstr "پس از گذرواژه، ورود می‌تواند تلفنی نزدیک‌شده به دستگاه (لمس NFC)، کدی یک‌بارمصرف که تلفن از برچسب NFC می‌خواند، یا کد یک برنامهٔ احراز هویت را هم بخواهد. به‌طور پیش‌فرض خاموش. کنسول سریال و adb هرگز نمی‌خواهند."
+
+msgid "This device has no NFC tag: only the authenticator app."
+msgstr "این دستگاه برچسب NFC ندارد: فقط برنامهٔ احراز هویت."
+
+msgid "Method"
+msgstr "روش"
+
+msgid "To change the method, turn the SSH and LuCI logins off first."
+msgstr "برای تغییر روش، ابتدا ورود SSH و LuCI را خاموش کنید."
+
+msgid "on the internet (kaandikec.com)"
+msgstr "در اینترنت (kaandikec.com)"
+
+msgid "on this device (no internet needed)"
+msgstr "روی این دستگاه (بدون نیاز به اینترنت)"
+
+msgid "The phone shows the code"
+msgstr "تلفن کد را اینجا نشان می‌دهد"
+
+msgid "Show the 2FA key"
+msgstr "نمایش کلید 2FA"
+
+msgid "Create the 2FA key"
+msgstr "ساخت کلید 2FA"
+
+msgid "New 2FA key"
+msgstr "کلید 2FA جدید"
+
+msgid "Make a new 2FA key?"
+msgstr "کلید 2FA جدید ساخته شود؟"
+
+msgid "The app then needs the new key; codes of the old one stop working."
+msgstr "برنامه سپس کلید جدید را لازم دارد؛ کدهای کلید قدیمی دیگر کار نمی‌کنند."
+
+msgid "Turn off"
+msgstr "خاموش کردن"
+
+msgid "Turn on"
+msgstr "روشن کردن"
+
+msgid "Type a current code of your authenticator app first."
+msgstr "ابتدا یک کد فعلی از برنامهٔ احراز هویت را وارد کنید."
+
+msgid "on"
+msgstr "روشن"
+
+msgid "off"
+msgstr "خاموش"
+
+msgid "Where it applies"
+msgstr "محل اعمال"
+
+msgid "Code of the app, to turn on"
+msgstr "کد برنامه، برای روشن کردن"
+
+msgid "SSH logins"
+msgstr "ورود SSH"
+
+msgid "LuCI logins"
+msgstr "ورود LuCI"
+
+msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
+msgstr "ورود LuCI روشن است اما اعمال نمی‌شود (ارتقای یک بسته فایل‌های LuCI یا rpcd را جایگزین کرد)؛ ظرف دو دقیقه برگردانده می‌شود."
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "نحوهٔ اتصال این افزونه به پلتفرم Unisoc OpenWrt فعلی را پیکربندی کنید. تغییرات نیازی به ویرایش صفحه‌های داشبورد، AT، قفل‌ها یا SMS ندارند."
 
@@ -2672,9 +2765,6 @@ msgstr "تنظیم روی %d"
 msgid "Enter a number from 1 to 255"
 msgstr "عددی از 1 تا 255 وارد کنید"
 
-msgid "Turn off"
-msgstr "خاموش کردن"
-
 msgid "64 makes every packet leave like the device's own traffic"
 msgstr "با 64 هر بسته مانند ترافیک خود دستگاه خارج می‌شود"
 
@@ -3193,9 +3283,6 @@ msgstr "kill switch روشن شود؟"
 
 msgid "Turn the kill switch off?"
 msgstr "kill switch خاموش شود؟"
-
-msgid "Turn on"
-msgstr "روشن کردن"
 
 msgid "unknown"
 msgstr "نامشخص"
@@ -3886,6 +3973,21 @@ msgstr "آداپتور بسته‌ها پاسخ معتبری نداد"
 msgid "Invalid packages operation"
 msgstr "عملیات بسته نامعتبر"
 
+msgid "Login protection is not available on this system"
+msgstr "محافظت از ورود در این سیستم در دسترس نیست"
+
+msgid "Invalid request"
+msgstr "درخواست نامعتبر"
+
+msgid "The setting could not be saved"
+msgstr "تنظیم ذخیره نشد"
+
+msgid "Not enabled: not a current code of the app"
+msgstr "روشن نشد: کد فعلی برنامه نیست"
+
+msgid "The 2FA secret could not be made or read"
+msgstr "کلید 2FA ساخته یا خوانده نشد"
+
 msgid "The sizes parameter must be 0 or 1"
 msgstr "پارامتر sizes باید 0 یا 1 باشد"
 
@@ -4071,9 +4173,6 @@ msgstr "mu300-extra روی این سیستم نیست"
 
 msgid "Unknown VPN setting"
 msgstr "تنظیم VPN ناشناخته"
-
-msgid "The setting could not be saved"
-msgstr "تنظیم ذخیره نشد"
 
 msgid "The number of lines is 1 to 1000"
 msgstr "تعداد خطوط از 1 تا 1000 است"

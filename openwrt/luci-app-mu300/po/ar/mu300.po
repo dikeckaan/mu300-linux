@@ -82,6 +82,12 @@ msgstr "الإعدادات"
 msgid "Logs"
 msgstr "السجلات"
 
+msgid "Security"
+msgstr "الأمان"
+
+msgid "Login protection"
+msgstr "حماية تسجيل الدخول"
+
 msgid "Packages after an update"
 msgstr "الحزم بعد التحديث"
 
@@ -951,9 +957,6 @@ msgstr "خادم البريد"
 
 msgid "Port"
 msgstr "المنفذ"
-
-msgid "Security"
-msgstr "الأمان"
 
 msgid "User name"
 msgstr "اسم المستخدم"
@@ -2098,6 +2101,96 @@ msgstr "مؤشرات LED عند الخمول"
 msgid "Ignored lines in power.conf: %s"
 msgstr "أسطر متجاهلة في power.conf: %s"
 
+msgid "Hold a phone to the device now (within a minute)."
+msgstr "قرّب هاتفًا من الجهاز الآن (خلال دقيقة)."
+
+msgid "Enabled."
+msgstr "تم التشغيل."
+
+msgid "Not enabled: no tap was seen."
+msgstr "لم يُشغَّل: لم تُرصد أي لمسة."
+
+msgid "Add this to your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): open the link on the phone, or type the key by hand. Keep it secret: anyone who has it can make the codes."
+msgstr "أضف هذا إلى تطبيق المصادقة (Google Authenticator أو Microsoft Authenticator أو Aegis أو 1Password ...): افتح الرابط على الهاتف أو اكتب المفتاح يدويًا. أبقه سرًا: يستطيع كل من يملكه توليد الرموز."
+
+msgid "Open in the authenticator app"
+msgstr "افتح في تطبيق المصادقة"
+
+msgid "Authenticator app (2FA code)"
+msgstr "تطبيق المصادقة (رمز 2FA)"
+
+msgid "NFC tap"
+msgstr "لمسة NFC"
+
+msgid "NFC code"
+msgstr "رمز NFC"
+
+msgid "After the password, a login can also ask for a phone held to the device (NFC tap), for a one-time code the phone reads from the NFC tag, or for the code of an authenticator app. Off by default. The serial console and adb never ask."
+msgstr "بعد كلمة المرور، يمكن أن يطلب تسجيل الدخول أيضًا هاتفًا مقرّبًا من الجهاز (لمسة NFC)، أو رمزًا لمرة واحدة يقرؤه الهاتف من وسم NFC، أو رمز تطبيق المصادقة. مطفأ افتراضيًا. لا تطلبه وحدة التحكم التسلسلية ولا adb أبدًا."
+
+msgid "This device has no NFC tag: only the authenticator app."
+msgstr "لا يحتوي هذا الجهاز على وسم NFC: تطبيق المصادقة فقط."
+
+msgid "Method"
+msgstr "الطريقة"
+
+msgid "To change the method, turn the SSH and LuCI logins off first."
+msgstr "لتغيير الطريقة، أوقف أولًا حماية تسجيل الدخول لـ SSH وLuCI."
+
+msgid "on the internet (kaandikec.com)"
+msgstr "على الإنترنت (kaandikec.com)"
+
+msgid "on this device (no internet needed)"
+msgstr "على هذا الجهاز (دون حاجة إلى الإنترنت)"
+
+msgid "The phone shows the code"
+msgstr "يعرض الهاتف الرمز"
+
+msgid "Show the 2FA key"
+msgstr "عرض مفتاح 2FA"
+
+msgid "Create the 2FA key"
+msgstr "إنشاء مفتاح 2FA"
+
+msgid "New 2FA key"
+msgstr "مفتاح 2FA جديد"
+
+msgid "Make a new 2FA key?"
+msgstr "إنشاء مفتاح 2FA جديد؟"
+
+msgid "The app then needs the new key; codes of the old one stop working."
+msgstr "سيحتاج التطبيق عندها إلى المفتاح الجديد؛ وتتوقف رموز القديم عن العمل."
+
+msgid "Turn off"
+msgstr "إيقاف"
+
+msgid "Turn on"
+msgstr "تشغيل"
+
+msgid "Type a current code of your authenticator app first."
+msgstr "اكتب أولًا رمزًا حاليًا من تطبيق المصادقة."
+
+msgid "on"
+msgstr "تشغيل"
+
+msgid "off"
+msgstr "إيقاف"
+
+msgid "Where it applies"
+msgstr "أين تنطبق"
+
+msgid "Code of the app, to turn on"
+msgstr "رمز التطبيق، للتشغيل"
+
+msgid "SSH logins"
+msgstr "تسجيلات دخول SSH"
+
+msgid "LuCI logins"
+msgstr "تسجيلات دخول LuCI"
+
+msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
+msgstr "حماية تسجيل الدخول إلى LuCI مُشغّلة لكنها غير سارية (استبدلت ترقية حزمة ملفات LuCI أو rpcd)؛ تُعاد خلال دقيقتين."
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "اضبط كيفية اتصال هذا الملحق بمنصة Unisoc OpenWrt الحالية. لا تتطلب التغييرات تعديل صفحات لوحة الحالة أو AT أو الأقفال أو SMS."
 
@@ -2672,9 +2765,6 @@ msgstr "اضبط %d"
 msgid "Enter a number from 1 to 255"
 msgstr "أدخل رقمًا من 1 إلى 255"
 
-msgid "Turn off"
-msgstr "إيقاف"
-
 msgid "64 makes every packet leave like the device's own traffic"
 msgstr "مع 64 تخرج كل حزمة كأنها من حركة مرور الجهاز نفسه"
 
@@ -3193,9 +3283,6 @@ msgstr "تشغيل مفتاح الإيقاف (kill switch)؟"
 
 msgid "Turn the kill switch off?"
 msgstr "إيقاف مفتاح الإيقاف (kill switch)؟"
-
-msgid "Turn on"
-msgstr "تشغيل"
 
 msgid "unknown"
 msgstr "غير معروف"
@@ -3886,6 +3973,21 @@ msgstr "لم يُرجع محوّل الحزم ردًا صالحًا"
 msgid "Invalid packages operation"
 msgstr "عملية حزم غير صالحة"
 
+msgid "Login protection is not available on this system"
+msgstr "حماية تسجيل الدخول غير متاحة على هذا النظام"
+
+msgid "Invalid request"
+msgstr "طلب غير صالح"
+
+msgid "The setting could not be saved"
+msgstr "تعذر حفظ الإعداد"
+
+msgid "Not enabled: not a current code of the app"
+msgstr "لم يُشغَّل: ليس رمزًا حاليًا من التطبيق"
+
+msgid "The 2FA secret could not be made or read"
+msgstr "تعذّر إنشاء مفتاح 2FA أو قراءته"
+
 msgid "The sizes parameter must be 0 or 1"
 msgstr "يجب أن يكون المعامل sizes مساويًا 0 أو 1"
 
@@ -4071,9 +4173,6 @@ msgstr "mu300-extra غير موجود على هذا النظام"
 
 msgid "Unknown VPN setting"
 msgstr "إعداد VPN غير معروف"
-
-msgid "The setting could not be saved"
-msgstr "تعذر حفظ الإعداد"
 
 msgid "The number of lines is 1 to 1000"
 msgstr "عدد الأسطر من 1 إلى 1000"

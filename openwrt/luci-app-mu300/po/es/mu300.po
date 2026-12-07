@@ -82,6 +82,12 @@ msgstr "Ajustes"
 msgid "Logs"
 msgstr "Registros"
 
+msgid "Security"
+msgstr "Seguridad"
+
+msgid "Login protection"
+msgstr "Protección de inicio de sesión"
+
 msgid "Packages after an update"
 msgstr "Paquetes tras una actualización"
 
@@ -951,9 +957,6 @@ msgstr "Servidor de correo"
 
 msgid "Port"
 msgstr "Puerto"
-
-msgid "Security"
-msgstr "Seguridad"
 
 msgid "User name"
 msgstr "Nombre de usuario"
@@ -2098,6 +2101,96 @@ msgstr "LED en reposo"
 msgid "Ignored lines in power.conf: %s"
 msgstr "Líneas ignoradas en power.conf: %s"
 
+msgid "Hold a phone to the device now (within a minute)."
+msgstr "Acerque ahora un teléfono al dispositivo (en menos de un minuto)."
+
+msgid "Enabled."
+msgstr "Activado."
+
+msgid "Not enabled: no tap was seen."
+msgstr "No activado: no se detectó ningún toque."
+
+msgid "Add this to your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): open the link on the phone, or type the key by hand. Keep it secret: anyone who has it can make the codes."
+msgstr "Añada esto a su aplicación de autenticación (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): abra el enlace en el teléfono o escriba la clave a mano. Manténgala en secreto: quien la tenga puede generar los códigos."
+
+msgid "Open in the authenticator app"
+msgstr "Abrir en la aplicación de autenticación"
+
+msgid "Authenticator app (2FA code)"
+msgstr "Aplicación de autenticación (código 2FA)"
+
+msgid "NFC tap"
+msgstr "Toque NFC"
+
+msgid "NFC code"
+msgstr "Código NFC"
+
+msgid "After the password, a login can also ask for a phone held to the device (NFC tap), for a one-time code the phone reads from the NFC tag, or for the code of an authenticator app. Off by default. The serial console and adb never ask."
+msgstr "Después de la contraseña, un inicio de sesión también puede pedir un teléfono acercado al dispositivo (toque NFC), un código de un solo uso que el teléfono lee de la etiqueta NFC o el código de una aplicación de autenticación. Desactivado por defecto. La consola serie y adb nunca lo piden."
+
+msgid "This device has no NFC tag: only the authenticator app."
+msgstr "Este dispositivo no tiene etiqueta NFC: solo la aplicación de autenticación."
+
+msgid "Method"
+msgstr "Método"
+
+msgid "To change the method, turn the SSH and LuCI logins off first."
+msgstr "Para cambiar el método, desactive primero los inicios de sesión SSH y LuCI."
+
+msgid "on the internet (kaandikec.com)"
+msgstr "en Internet (kaandikec.com)"
+
+msgid "on this device (no internet needed)"
+msgstr "en este dispositivo (sin Internet)"
+
+msgid "The phone shows the code"
+msgstr "El teléfono muestra el código"
+
+msgid "Show the 2FA key"
+msgstr "Mostrar la clave 2FA"
+
+msgid "Create the 2FA key"
+msgstr "Crear la clave 2FA"
+
+msgid "New 2FA key"
+msgstr "Nueva clave 2FA"
+
+msgid "Make a new 2FA key?"
+msgstr "¿Crear una nueva clave 2FA?"
+
+msgid "The app then needs the new key; codes of the old one stop working."
+msgstr "La aplicación necesitará la nueva clave; los códigos de la anterior dejan de funcionar."
+
+msgid "Turn off"
+msgstr "Desactivar"
+
+msgid "Turn on"
+msgstr "Activar"
+
+msgid "Type a current code of your authenticator app first."
+msgstr "Escriba primero un código actual de su aplicación de autenticación."
+
+msgid "on"
+msgstr "activado"
+
+msgid "off"
+msgstr "desactivado"
+
+msgid "Where it applies"
+msgstr "Dónde se aplica"
+
+msgid "Code of the app, to turn on"
+msgstr "Código de la aplicación, para activar"
+
+msgid "SSH logins"
+msgstr "Inicios de sesión SSH"
+
+msgid "LuCI logins"
+msgstr "Inicios de sesión LuCI"
+
+msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
+msgstr "Los inicios de sesión de LuCI están activados pero no en vigor (una actualización de paquetes reemplazó archivos de LuCI o rpcd); se restablece en dos minutos."
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "Configure cómo se conecta este plugin a la plataforma OpenWrt de Unisoc actual. Los cambios no requieren editar las páginas de panel, AT, bloqueos o SMS."
 
@@ -2672,9 +2765,6 @@ msgstr "Fijar %d"
 msgid "Enter a number from 1 to 255"
 msgstr "Introduzca un número del 1 al 255"
 
-msgid "Turn off"
-msgstr "Desactivar"
-
 msgid "64 makes every packet leave like the device's own traffic"
 msgstr "Con 64 cada paquete sale como el tráfico propio del dispositivo"
 
@@ -3193,9 +3283,6 @@ msgstr "¿Activar el kill switch?"
 
 msgid "Turn the kill switch off?"
 msgstr "¿Desactivar el kill switch?"
-
-msgid "Turn on"
-msgstr "Activar"
 
 msgid "unknown"
 msgstr "desconocido"
@@ -3886,6 +3973,21 @@ msgstr "El adaptador de paquetes no dio una respuesta válida"
 msgid "Invalid packages operation"
 msgstr "Operación de paquetes no válida"
 
+msgid "Login protection is not available on this system"
+msgstr "La protección de inicio de sesión no está disponible en este sistema"
+
+msgid "Invalid request"
+msgstr "Solicitud no válida"
+
+msgid "The setting could not be saved"
+msgstr "No se pudo guardar el ajuste"
+
+msgid "Not enabled: not a current code of the app"
+msgstr "No activado: no es un código actual de la aplicación"
+
+msgid "The 2FA secret could not be made or read"
+msgstr "No se pudo crear o leer la clave 2FA"
+
 msgid "The sizes parameter must be 0 or 1"
 msgstr "El parámetro sizes debe ser 0 o 1"
 
@@ -4071,9 +4173,6 @@ msgstr "mu300-extra no está en este sistema"
 
 msgid "Unknown VPN setting"
 msgstr "Ajuste de VPN desconocido"
-
-msgid "The setting could not be saved"
-msgstr "No se pudo guardar el ajuste"
 
 msgid "The number of lines is 1 to 1000"
 msgstr "El número de líneas es de 1 a 1000"

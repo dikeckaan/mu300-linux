@@ -82,6 +82,12 @@ msgstr "Cài đặt"
 msgid "Logs"
 msgstr "Nhật ký"
 
+msgid "Security"
+msgstr "Bảo mật"
+
+msgid "Login protection"
+msgstr "Bảo vệ đăng nhập"
+
 msgid "Packages after an update"
 msgstr "Gói sau khi cập nhật"
 
@@ -951,9 +957,6 @@ msgstr "Máy chủ thư"
 
 msgid "Port"
 msgstr "Cổng"
-
-msgid "Security"
-msgstr "Bảo mật"
 
 msgid "User name"
 msgstr "Tên người dùng"
@@ -2098,6 +2101,96 @@ msgstr "Đèn LED khi rảnh"
 msgid "Ignored lines in power.conf: %s"
 msgstr "Các dòng bị bỏ qua trong power.conf: %s"
 
+msgid "Hold a phone to the device now (within a minute)."
+msgstr "Hãy đưa điện thoại lại gần thiết bị ngay (trong vòng một phút)."
+
+msgid "Enabled."
+msgstr "Đã bật."
+
+msgid "Not enabled: no tap was seen."
+msgstr "Chưa bật: không thấy chạm."
+
+msgid "Add this to your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): open the link on the phone, or type the key by hand. Keep it secret: anyone who has it can make the codes."
+msgstr "Hãy thêm mục này vào ứng dụng xác thực (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): mở liên kết trên điện thoại hoặc nhập khóa bằng tay. Giữ bí mật: ai có nó cũng tạo được mã."
+
+msgid "Open in the authenticator app"
+msgstr "Mở trong ứng dụng xác thực"
+
+msgid "Authenticator app (2FA code)"
+msgstr "Ứng dụng xác thực (mã 2FA)"
+
+msgid "NFC tap"
+msgstr "Chạm NFC"
+
+msgid "NFC code"
+msgstr "Mã NFC"
+
+msgid "After the password, a login can also ask for a phone held to the device (NFC tap), for a one-time code the phone reads from the NFC tag, or for the code of an authenticator app. Off by default. The serial console and adb never ask."
+msgstr "Sau mật khẩu, việc đăng nhập còn có thể yêu cầu đưa điện thoại lại gần thiết bị (chạm NFC), một mã dùng một lần mà điện thoại đọc từ thẻ NFC, hoặc mã của ứng dụng xác thực. Mặc định tắt. Bảng điều khiển nối tiếp và adb không bao giờ hỏi."
+
+msgid "This device has no NFC tag: only the authenticator app."
+msgstr "Thiết bị này không có thẻ NFC: chỉ dùng ứng dụng xác thực."
+
+msgid "Method"
+msgstr "Phương thức"
+
+msgid "To change the method, turn the SSH and LuCI logins off first."
+msgstr "Để đổi phương thức, hãy tắt đăng nhập SSH và LuCI trước."
+
+msgid "on the internet (kaandikec.com)"
+msgstr "trên Internet (kaandikec.com)"
+
+msgid "on this device (no internet needed)"
+msgstr "trên thiết bị này (không cần Internet)"
+
+msgid "The phone shows the code"
+msgstr "Điện thoại hiển thị mã"
+
+msgid "Show the 2FA key"
+msgstr "Hiện khóa 2FA"
+
+msgid "Create the 2FA key"
+msgstr "Tạo khóa 2FA"
+
+msgid "New 2FA key"
+msgstr "Khóa 2FA mới"
+
+msgid "Make a new 2FA key?"
+msgstr "Tạo khóa 2FA mới?"
+
+msgid "The app then needs the new key; codes of the old one stop working."
+msgstr "Ứng dụng sẽ cần khóa mới; mã của khóa cũ sẽ không còn dùng được."
+
+msgid "Turn off"
+msgstr "Tắt"
+
+msgid "Turn on"
+msgstr "Bật"
+
+msgid "Type a current code of your authenticator app first."
+msgstr "Hãy nhập trước một mã hiện tại của ứng dụng xác thực."
+
+msgid "on"
+msgstr "bật"
+
+msgid "off"
+msgstr "tắt"
+
+msgid "Where it applies"
+msgstr "Áp dụng ở đâu"
+
+msgid "Code of the app, to turn on"
+msgstr "Mã của ứng dụng, để bật"
+
+msgid "SSH logins"
+msgstr "Đăng nhập SSH"
+
+msgid "LuCI logins"
+msgstr "Đăng nhập LuCI"
+
+msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
+msgstr "Đăng nhập LuCI đang bật nhưng chưa có hiệu lực (một bản nâng cấp gói đã thay tệp của LuCI hoặc rpcd); sẽ được khôi phục trong hai phút."
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "Cấu hình cách plugin này kết nối với nền tảng Unisoc OpenWrt hiện tại. Thay đổi không cần sửa các trang bảng trạng thái, AT, khóa hay SMS."
 
@@ -2672,9 +2765,6 @@ msgstr "Đặt %d"
 msgid "Enter a number from 1 to 255"
 msgstr "Nhập một số từ 1 đến 255"
 
-msgid "Turn off"
-msgstr "Tắt"
-
 msgid "64 makes every packet leave like the device's own traffic"
 msgstr "Với 64, mọi gói tin đi ra giống như lưu lượng của chính thiết bị"
 
@@ -3193,9 +3283,6 @@ msgstr "Bật kill switch?"
 
 msgid "Turn the kill switch off?"
 msgstr "Tắt kill switch?"
-
-msgid "Turn on"
-msgstr "Bật"
 
 msgid "unknown"
 msgstr "không rõ"
@@ -3886,6 +3973,21 @@ msgstr "Bộ điều hợp gói không trả về phản hồi hợp lệ"
 msgid "Invalid packages operation"
 msgstr "Thao tác gói không hợp lệ"
 
+msgid "Login protection is not available on this system"
+msgstr "Hệ thống này không có bảo vệ đăng nhập"
+
+msgid "Invalid request"
+msgstr "Yêu cầu không hợp lệ"
+
+msgid "The setting could not be saved"
+msgstr "Không lưu được thiết lập"
+
+msgid "Not enabled: not a current code of the app"
+msgstr "Chưa bật: không phải mã hiện tại của ứng dụng"
+
+msgid "The 2FA secret could not be made or read"
+msgstr "Không thể tạo hoặc đọc khóa 2FA"
+
 msgid "The sizes parameter must be 0 or 1"
 msgstr "Tham số sizes phải là 0 hoặc 1"
 
@@ -4071,9 +4173,6 @@ msgstr "mu300-extra không có trên hệ thống này"
 
 msgid "Unknown VPN setting"
 msgstr "Cài đặt VPN không xác định"
-
-msgid "The setting could not be saved"
-msgstr "Không lưu được thiết lập"
 
 msgid "The number of lines is 1 to 1000"
 msgstr "Số dòng từ 1 đến 1000"

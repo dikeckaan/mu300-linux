@@ -82,6 +82,12 @@ msgstr "Asetukset"
 msgid "Logs"
 msgstr "Lokit"
 
+msgid "Security"
+msgstr "Suojaus"
+
+msgid "Login protection"
+msgstr "Kirjautumissuojaus"
+
 msgid "Packages after an update"
 msgstr "Paketit päivityksen jälkeen"
 
@@ -951,9 +957,6 @@ msgstr "Sähköpostipalvelin"
 
 msgid "Port"
 msgstr "Portti"
-
-msgid "Security"
-msgstr "Suojaus"
 
 msgid "User name"
 msgstr "Käyttäjänimi"
@@ -2098,6 +2101,96 @@ msgstr "LEDit lepotilassa"
 msgid "Ignored lines in power.conf: %s"
 msgstr "Ohitetut rivit tiedostossa power.conf: %s"
 
+msgid "Hold a phone to the device now (within a minute)."
+msgstr "Vie puhelin nyt laitteen lähelle (minuutin kuluessa)."
+
+msgid "Enabled."
+msgstr "Otettu käyttöön."
+
+msgid "Not enabled: no tap was seen."
+msgstr "Ei otettu käyttöön: kosketusta ei havaittu."
+
+msgid "Add this to your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): open the link on the phone, or type the key by hand. Keep it secret: anyone who has it can make the codes."
+msgstr "Lisää tämä todennussovellukseesi (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): avaa linkki puhelimessa tai kirjoita avain käsin. Pidä se salassa: kuka tahansa, jolla se on, voi luoda koodit."
+
+msgid "Open in the authenticator app"
+msgstr "Avaa todennussovelluksessa"
+
+msgid "Authenticator app (2FA code)"
+msgstr "Todennussovellus (2FA-koodi)"
+
+msgid "NFC tap"
+msgstr "NFC-kosketus"
+
+msgid "NFC code"
+msgstr "NFC-koodi"
+
+msgid "After the password, a login can also ask for a phone held to the device (NFC tap), for a one-time code the phone reads from the NFC tag, or for the code of an authenticator app. Off by default. The serial console and adb never ask."
+msgstr "Salasanan jälkeen kirjautuminen voi pyytää myös laitteen lähelle vietyä puhelinta (NFC-kosketus), kertakäyttöistä koodia, jonka puhelin lukee NFC-tunnisteesta, tai todennussovelluksen koodia. Oletuksena pois päältä. Sarjakonsoli ja adb eivät koskaan kysy."
+
+msgid "This device has no NFC tag: only the authenticator app."
+msgstr "Tässä laitteessa ei ole NFC-tunnistetta: vain todennussovellus."
+
+msgid "Method"
+msgstr "Menetelmä"
+
+msgid "To change the method, turn the SSH and LuCI logins off first."
+msgstr "Vaihda menetelmä poistamalla ensin SSH- ja LuCI-kirjautumisten suojaus käytöstä."
+
+msgid "on the internet (kaandikec.com)"
+msgstr "internetissä (kaandikec.com)"
+
+msgid "on this device (no internet needed)"
+msgstr "tässä laitteessa (internetiä ei tarvita)"
+
+msgid "The phone shows the code"
+msgstr "Puhelin näyttää koodin"
+
+msgid "Show the 2FA key"
+msgstr "Näytä 2FA-avain"
+
+msgid "Create the 2FA key"
+msgstr "Luo 2FA-avain"
+
+msgid "New 2FA key"
+msgstr "Uusi 2FA-avain"
+
+msgid "Make a new 2FA key?"
+msgstr "Luodaanko uusi 2FA-avain?"
+
+msgid "The app then needs the new key; codes of the old one stop working."
+msgstr "Sovellus tarvitsee silloin uuden avaimen; vanhan koodit lakkaavat toimimasta."
+
+msgid "Turn off"
+msgstr "Poista käytöstä"
+
+msgid "Turn on"
+msgstr "Kytke päälle"
+
+msgid "Type a current code of your authenticator app first."
+msgstr "Kirjoita ensin todennussovelluksesi nykyinen koodi."
+
+msgid "on"
+msgstr "päällä"
+
+msgid "off"
+msgstr "pois"
+
+msgid "Where it applies"
+msgstr "Missä se pätee"
+
+msgid "Code of the app, to turn on"
+msgstr "Sovelluksen koodi, käyttöönottoa varten"
+
+msgid "SSH logins"
+msgstr "SSH-kirjautumiset"
+
+msgid "LuCI logins"
+msgstr "LuCI-kirjautumiset"
+
+msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
+msgstr "LuCI-kirjautumisten suojaus on päällä mutta ei voimassa (pakettipäivitys korvasi LuCI- tai rpcd-tiedostoja); se palautetaan kahden minuutin kuluessa."
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "Määritä, miten tämä laajennus liittyy nykyiseen Unisoc OpenWrt -alustaan. Muutokset eivät vaadi yleiskatsaus-, AT-, lukitus- tai SMS-sivujen muokkaamista."
 
@@ -2672,9 +2765,6 @@ msgstr "Aseta %d"
 msgid "Enter a number from 1 to 255"
 msgstr "Anna luku väliltä 1–255"
 
-msgid "Turn off"
-msgstr "Poista käytöstä"
-
 msgid "64 makes every packet leave like the device's own traffic"
 msgstr "Arvolla 64 jokainen paketti lähtee kuin laitteen oma liikenne"
 
@@ -3193,9 +3283,6 @@ msgstr "Kytketäänkö kill switch päälle?"
 
 msgid "Turn the kill switch off?"
 msgstr "Kytketäänkö kill switch pois päältä?"
-
-msgid "Turn on"
-msgstr "Kytke päälle"
 
 msgid "unknown"
 msgstr "tuntematon"
@@ -3886,6 +3973,21 @@ msgstr "Pakettisovitin ei antanut kelvollista vastausta"
 msgid "Invalid packages operation"
 msgstr "Virheellinen pakettitoiminto"
 
+msgid "Login protection is not available on this system"
+msgstr "Kirjautumissuojaus ei ole saatavilla tässä järjestelmässä"
+
+msgid "Invalid request"
+msgstr "Virheellinen pyyntö"
+
+msgid "The setting could not be saved"
+msgstr "Asetusta ei voitu tallentaa"
+
+msgid "Not enabled: not a current code of the app"
+msgstr "Ei otettu käyttöön: ei sovelluksen nykyinen koodi"
+
+msgid "The 2FA secret could not be made or read"
+msgstr "2FA-avainta ei voitu luoda tai lukea"
+
 msgid "The sizes parameter must be 0 or 1"
 msgstr "Parametrin sizes on oltava 0 tai 1"
 
@@ -4071,9 +4173,6 @@ msgstr "mu300-extra ei ole tässä järjestelmässä"
 
 msgid "Unknown VPN setting"
 msgstr "Tuntematon VPN-asetus"
-
-msgid "The setting could not be saved"
-msgstr "Asetusta ei voitu tallentaa"
 
 msgid "The number of lines is 1 to 1000"
 msgstr "Rivien määrä on 1-1000"

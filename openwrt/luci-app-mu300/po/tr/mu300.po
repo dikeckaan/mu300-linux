@@ -82,6 +82,12 @@ msgstr "Ayarlar"
 msgid "Logs"
 msgstr "Günlükler"
 
+msgid "Security"
+msgstr "Güvenlik"
+
+msgid "Login protection"
+msgstr "Giriş koruması"
+
 msgid "Packages after an update"
 msgstr "Güncellemeden sonraki paketler"
 
@@ -951,9 +957,6 @@ msgstr "Posta sunucusu"
 
 msgid "Port"
 msgstr "Bağlantı noktası"
-
-msgid "Security"
-msgstr "Güvenlik"
 
 msgid "User name"
 msgstr "Kullanıcı adı"
@@ -2098,6 +2101,96 @@ msgstr "Boştayken LED'ler"
 msgid "Ignored lines in power.conf: %s"
 msgstr "power.conf içindeki yok sayılan satırlar: %s"
 
+msgid "Hold a phone to the device now (within a minute)."
+msgstr "Şimdi telefonu cihaza yaklaştırın (bir dakika içinde)."
+
+msgid "Enabled."
+msgstr "Açıldı."
+
+msgid "Not enabled: no tap was seen."
+msgstr "Açılmadı: dokunuş algılanmadı."
+
+msgid "Add this to your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): open the link on the phone, or type the key by hand. Keep it secret: anyone who has it can make the codes."
+msgstr "Bunu doğrulama uygulamanıza ekleyin (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): bağlantıyı telefonda açın ya da anahtarı elle yazın. Gizli tutun: buna sahip olan herkes kod üretebilir."
+
+msgid "Open in the authenticator app"
+msgstr "Doğrulama uygulamasında aç"
+
+msgid "Authenticator app (2FA code)"
+msgstr "Doğrulama uygulaması (2FA kodu)"
+
+msgid "NFC tap"
+msgstr "NFC dokunuşu"
+
+msgid "NFC code"
+msgstr "NFC kodu"
+
+msgid "After the password, a login can also ask for a phone held to the device (NFC tap), for a one-time code the phone reads from the NFC tag, or for the code of an authenticator app. Off by default. The serial console and adb never ask."
+msgstr "Şifreden sonra bir giriş ayrıca cihaza yaklaştırılan bir telefon (NFC dokunuşu), telefonun NFC etiketinden okuduğu tek kullanımlık bir kod ya da bir doğrulama uygulamasının kodunu isteyebilir. Varsayılan olarak kapalı. Seri konsol ve adb hiçbir zaman sormaz."
+
+msgid "This device has no NFC tag: only the authenticator app."
+msgstr "Bu cihazda NFC etiketi yok: yalnızca doğrulama uygulaması."
+
+msgid "Method"
+msgstr "Yöntem"
+
+msgid "To change the method, turn the SSH and LuCI logins off first."
+msgstr "Yöntemi değiştirmek için önce SSH ve LuCI girişlerini kapatın."
+
+msgid "on the internet (kaandikec.com)"
+msgstr "internette (kaandikec.com)"
+
+msgid "on this device (no internet needed)"
+msgstr "bu cihazda (internet gerekmez)"
+
+msgid "The phone shows the code"
+msgstr "Telefon kodu şurada gösterir"
+
+msgid "Show the 2FA key"
+msgstr "2FA anahtarını göster"
+
+msgid "Create the 2FA key"
+msgstr "2FA anahtarı oluştur"
+
+msgid "New 2FA key"
+msgstr "Yeni 2FA anahtarı"
+
+msgid "Make a new 2FA key?"
+msgstr "Yeni bir 2FA anahtarı oluşturulsun mu?"
+
+msgid "The app then needs the new key; codes of the old one stop working."
+msgstr "Uygulamanın yeni anahtara ihtiyacı olur; eskisinin kodları çalışmaz."
+
+msgid "Turn off"
+msgstr "Kapat"
+
+msgid "Turn on"
+msgstr "Aç"
+
+msgid "Type a current code of your authenticator app first."
+msgstr "Önce doğrulama uygulamanızın geçerli bir kodunu yazın."
+
+msgid "on"
+msgstr "açık"
+
+msgid "off"
+msgstr "kapalı"
+
+msgid "Where it applies"
+msgstr "Nerede geçerli"
+
+msgid "Code of the app, to turn on"
+msgstr "Açmak için uygulamanın kodu"
+
+msgid "SSH logins"
+msgstr "SSH girişleri"
+
+msgid "LuCI logins"
+msgstr "LuCI girişleri"
+
+msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
+msgstr "LuCI girişleri açık ama etkin değil (bir paket güncellemesi LuCI ya da rpcd dosyalarını değiştirdi); iki dakika içinde geri konur."
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "Bu eklentinin mevcut Unisoc OpenWrt platformuna nasıl bağlandığını yapılandırın. Değişiklikler panel, AT, kilit veya SMS sayfalarını düzenlemeyi gerektirmez."
 
@@ -2667,9 +2760,6 @@ msgstr "%d yap"
 msgid "Enter a number from 1 to 255"
 msgstr "1 ile 255 arasında bir sayı girin"
 
-msgid "Turn off"
-msgstr "Kapat"
-
 msgid "64 makes every packet leave like the device's own traffic"
 msgstr "64, her paketin cihazın kendi trafiği gibi çıkmasını sağlar"
 
@@ -3188,9 +3278,6 @@ msgstr "Kill switch açılsın mı?"
 
 msgid "Turn the kill switch off?"
 msgstr "Kill switch kapatılsın mı?"
-
-msgid "Turn on"
-msgstr "Aç"
 
 msgid "unknown"
 msgstr "bilinmiyor"
@@ -3879,6 +3966,21 @@ msgstr "Paket bağdaştırıcısı geçerli bir yanıt vermedi"
 msgid "Invalid packages operation"
 msgstr "Geçersiz paket işlemi"
 
+msgid "Login protection is not available on this system"
+msgstr "Giriş koruması bu sistemde yok"
+
+msgid "Invalid request"
+msgstr "Geçersiz istek"
+
+msgid "The setting could not be saved"
+msgstr "Ayar kaydedilemedi"
+
+msgid "Not enabled: not a current code of the app"
+msgstr "Açılmadı: uygulamanın geçerli bir kodu değil"
+
+msgid "The 2FA secret could not be made or read"
+msgstr "2FA anahtarı oluşturulamadı ya da okunamadı"
+
 msgid "The sizes parameter must be 0 or 1"
 msgstr "sizes parametresi 0 veya 1 olmalıdır"
 
@@ -4064,9 +4166,6 @@ msgstr "mu300-extra bu sistemde yok"
 
 msgid "Unknown VPN setting"
 msgstr "Bilinmeyen VPN ayarı"
-
-msgid "The setting could not be saved"
-msgstr "Ayar kaydedilemedi"
 
 msgid "The number of lines is 1 to 1000"
 msgstr "Satır sayısı 1 ile 1000 arasında olmalı"

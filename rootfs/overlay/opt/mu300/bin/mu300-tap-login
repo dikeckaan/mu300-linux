@@ -31,6 +31,10 @@
 #                                     prints the otpauth:// link to add to the app (a QR of it on LuCI's Security page)
 #   mu300-tap-login totp-show         the otpauth:// link again (root only)
 #   mu300-tap-login totp-check CODE   0: a 6-digit code of the app, now (one step either side), not used before
+#   mu300-tap-login set KEY VALUE     a setting: mode tap|code|totp, window 10-300, code_site external|local
+#   mu300-tap-login status-json       the settings and the state as one JSON object (LuCI's Security page)
+#   mu300-tap-login job enable ssh|web  enable in the background (the test tap takes up to a minute, longer than a
+#                                     request), its outcome in status-json's "job"
 #   mu300-tap-login apply             at boot (/etc/init.d/mu300-tap-login): rpcd's ACL as the settings say (an update
 #                                     brings the image's file back)
 #   Settings (/etc/mu300/tap-login.conf): MODE=tap (default) or code (an interactive SSH login asks for the code; scp,
@@ -51,6 +55,8 @@
 # (MU300_SYSROOT, MU300_BIN, MU300_NFC, MU300_TAP_CHIP, MU300_TAP_LINE, MU300_TAP_POLL, MU300_TAP_RUN and
 # MU300_TAP_UPTIME are for tests/)
 export PATH="$PATH:/opt/mu300/bin:/opt/mu300/busybox-bin:/usr/sbin:/sbin"
+NL='
+'
 R=${MU300_SYSROOT:-}
 CONF=$R/etc/mu300/tap-login.conf
 RUN=${MU300_TAP_RUN:-/run/mu300}
@@ -304,7 +310,7 @@ web_lock() {
         [ "$_i" -lt 50 ] || { rm -rf "$WEBDIR/$1.lock"; mkdir "$WEBDIR/$1.lock" 2>/dev/null && break; return 1; }
         nap 0.2
     done
-    trap 'rm -rf "$WEBDIR/'"$1"'.lock"; tag_restore; rm -rf "$LOCK"' EXIT
+    trap 'rm -rf "$WEBDIR/'"$1"'.lock"; tag_restore' EXIT   # its own lock only: $LOCK may be another run's
 }
 web_finish() {  # web_finish ID [approved]: the pending login gone, the tag's record back (later after an approval)
     _f=$WEBDIR/$1
@@ -425,12 +431,34 @@ b32() {
             for (j = 0; j < 5; j++) v = v * 2 + substr(bits, i + j, 1); out = out substr(a, v + 1, 1) }
         print out }'
 }
+# HMAC-SHA1 by hand (RFC 2104) with sha1sum and the shell's own printf: the key never is an argument of a program
+# (openssl's -macopt hexkey: would show it in ps to every user of the system). Bytes travel as octal escapes.
+# pads HEXKEY: two lines, the key XOR 0x36 and XOR 0x5c (64 bytes each), as octal escapes; the key comes on stdin
+pads() {
+    awk 'function x(a, b,   r, k) { r = 0; for (k = 1; k < 256; k *= 2) { if ((int(a / k) % 2) != (int(b / k) % 2)) r += k }; return r }
+         { h = "0123456789abcdef"; ip = ""; op = ""
+           for (i = 0; i < 64; i++) {
+               b = (2 * i < length($0)) ? (index(h, substr($0, 2 * i + 1, 1)) - 1) * 16 + index(h, substr($0, 2 * i + 2, 1)) - 1 : 0
+               ip = ip sprintf("\\%03o", x(b, 54)); op = op sprintf("\\%03o", x(b, 92)) }
+           print ip; print op }'
+}
+# sha1: the SHA-1 of stdin as 40 hex digits (sha1sum; OpenWrt's busybox has none, the static one next to us has;
+# openssl dgst reads the data, never a key, from stdin)
+sha1() {
+    if command -v sha1sum >/dev/null 2>&1; then sha1sum
+    elif "${MU300_BUSYBOX:-/opt/mu300/bin/busybox}" sha1sum </dev/null >/dev/null 2>&1; then "${MU300_BUSYBOX:-/opt/mu300/bin/busybox}" sha1sum
+    else openssl dgst -sha1 -r; fi | cut -c1-40
+}
+hex2esc() { awk '{ h = "0123456789abcdef"; for (i = 1; i < length($0); i += 2)
+    printf "\\%03o", (index(h, substr($0, i, 1)) - 1) * 16 + index(h, substr($0, i + 1, 1)) - 1 }'; }
 # totp_at STEP: the code of time step STEP
 totp_at() {
     _k=$(totp_key); [ -n "$_k" ] || return 1
     # the step as 8 big-endian bytes, written out as octal escapes for printf
     _msg=$(awk -v s="$1" 'BEGIN { for (i = 7; i >= 0; i--) { b = int(s / (2 ^ (8 * i))) % 256; printf "\\%03o", b } }')
-    _h=$(printf "$_msg" | openssl dgst -sha1 -mac HMAC -macopt "hexkey:$_k" 2>/dev/null | sed 's/.*= *//')
+    _p=$(printf '%s\n' "$_k" | pads); _ip=${_p%%"$NL"*}; _op=${_p#*"$NL"}
+    _in=$( { printf "$_ip"; printf "$_msg"; } | sha1)
+    _h=$( { printf "$_op"; printf "$(printf '%s\n' "$_in" | hex2esc)"; } | sha1)
     [ ${#_h} = 40 ] || return 1
     printf '%s' "$_h" | awk '{
         h = "0123456789abcdef"
@@ -472,6 +500,8 @@ cmd_code_totp() {
     secs=$1; [ "$secs" -ge 60 ] || secs=60; why=$2
     [ -n "$(totp_key)" ] || die "no 2FA secret on this device (mu300-tap-login totp-new)" 4
     take_lock || { say "refused (another login is waiting): $why"; die "another login is waiting" 3; }
+    # one place to guess at a time: not while LuCI has a login waiting for its code (that one has its own tries)
+    web_pending "" "" && { say "refused (a LuCI login is pending): $why"; die "another login is waiting for its code" 3; }
     if cooling; then say "refused (too soon after a wrong code): $why"; die "too soon after a wrong code; try again later" 3; fi
     ( nap "$secs"; [ "$(cat "$LOCK/pid" 2>/dev/null)" = "$$" ] && kill -TERM $$ 2>/dev/null ) </dev/null >/dev/null 2>&1 &
     timer=$!
@@ -566,6 +596,15 @@ cmd_apply() {
         say "WARNING: LuCI's dispatcher has no tap gate (a package upgrade?): LuCI logins are NOT gated"
         echo "mu300-tap-login: WARNING: LuCI's dispatcher has no tap gate: LuCI logins are not gated" >&2
     fi
+    # SSH as the settings say (an installer writes SSH=1 into the image; the shell is put in place here at boot)
+    if [ "$(conf SSH 0)" = 1 ] && [ "$(root_shell)" != "$TAPSHELL" ] && [ -x "$R$TAPSHELL" ]; then
+        cur=$(root_shell); [ -n "$(conf SHELL '')" ] || conf_put SHELL "${cur:-/bin/ash}"
+        if [ -f "$R/etc/shells" ] && ! grep -qx "$TAPSHELL" "$R/etc/shells"; then echo "$TAPSHELL" >> "$R/etc/shells"; fi
+        passwd_shell "$TAPSHELL" && say "SSH logins need the second factor (from the settings)"
+    elif [ "$(conf SSH 0)" != 1 ] && [ "$(root_shell)" = "$TAPSHELL" ]; then
+        sh=$(conf SHELL /bin/ash); case $sh in /*) ;; *) sh=/bin/ash ;; esac
+        passwd_shell "$sh"
+    fi
     if [ "$(conf WEB 0)" = 1 ]; then
         grep -q '"login"' "$ACL" 2>/dev/null || return 0
         acl_write nologin && rpcd_reload
@@ -573,6 +612,53 @@ cmd_apply() {
         [ -f "$ACL" ] && ! grep -q '"login"' "$ACL" || return 0
         acl_write login && rpcd_reload
     fi
+}
+
+cmd_set() {
+    case ${1:-}:${2:-} in
+        mode:tap|mode:code|mode:totp)
+            # never under a gate that is on: the next login would ask for what may not be set up yet (no 2FA key in the
+            # app, no NFC), and with both on the owner is locked out but for the serial console
+            if [ "$(conf MODE tap)" != "$2" ] && { [ "$(conf SSH 0)" = 1 ] || [ "$(conf WEB 0)" = 1 ]; }; then
+                die "turn the SSH and LuCI logins off first, then change the method" 3
+            fi
+            [ "$2" = totp ] || [ -n "$(line)" ] || die "this device has no NFC field detect: only the authenticator app" 4
+            conf_put MODE "$2" ;;
+        code_site:external|code_site:local) conf_put CODE_SITE "$2" ;;
+        window:*)
+            case $2 in ''|*[!0-9]*) die "window: 10 to 300 seconds" 2 ;; esac
+            [ "$2" -ge 10 ] && [ "$2" -le 300 ] || die "window: 10 to 300 seconds" 2
+            conf_put WINDOW "$2" ;;
+        *) die "usage: mu300-tap-login set mode tap|code|totp | window SECONDS | code_site external|local" 2 ;;
+    esac || die "cannot write $CONF"
+}
+JOB=$RUN/tap-login.job
+cmd_job() {
+    [ "${1:-}" = enable ] || die "usage: mu300-tap-login job enable ssh|web" 2
+    case ${2:-} in ssh|web) ;; *) die "usage: mu300-tap-login job enable ssh|web" 2 ;; esac
+    mkdir -p "$RUN" 2>/dev/null
+    [ "$(sed -n 1p "$JOB" 2>/dev/null)" = running ] && die "an enable is running already" 3
+    echo running > "$JOB"
+    setsid sh -c '"$0" enable "$1" </dev/null > "$2.out" 2>&1; if [ $? = 0 ]; then echo ok; else echo failed; fi > "$2.st"; cat "$2.st" "$2.out" > "$2"; rm -f "$2.st" "$2.out"' \
+        "$0" "$2" "$JOB" </dev/null >/dev/null 2>&1 &
+}
+jstr() { printf '"%s"' "$(printf '%s' "$1" | tr -d '\000-\037' | sed 's/\\/\\\\/g; s/"/\\"/g')"; }
+jb() { if [ "$1" = 1 ]; then echo true; else echo false; fi; }
+cmd_status_json() {
+    set -- $(line); nfc=0; [ $# = 2 ] && nfc=1
+    sshon=0; [ "$(conf SSH 0)" = 1 ] && [ "$(root_shell)" = "$TAPSHELL" ] && sshon=1
+    web=off
+    if [ "$(conf WEB 0)" = 1 ]; then
+        web=on
+        [ -f "$R/usr/share/ucode/luci/dispatcher.uc" ] && ! grep -q mu300_tap_on "$R/usr/share/ucode/luci/dispatcher.uc" && web=not-in-force
+        [ "$web" = on ] && grep -q '"login"' "$ACL" 2>/dev/null && web=ubus-open
+    fi
+    job=$(sed -n 1p "$JOB" 2>/dev/null); jobmsg=$(sed -n '2,$p' "$JOB" 2>/dev/null | tail -n1)
+    printf '{"ok":1,"nfc":%s,"ssh":%s,"web":%s,"mode":%s,"window":%s,"code_site":%s,"totp":%s,"luci":%s,"job":%s,"job_message":%s}\n' \
+        "$(jb $nfc)" "$(jb $sshon)" "$(jstr "$web")" "$(jstr "$(conf MODE tap)")" "$(conf WINDOW 30)" \
+        "$(jstr "$(conf CODE_SITE external)")" "$(jb "$([ -n "$(totp_key)" ] && echo 1)")" \
+        "$(jb "$([ -f "$R/usr/share/ucode/luci/dispatcher.uc" ] && grep -q mu300_tap_on "$R/usr/share/ucode/luci/dispatcher.uc" && echo 1)")" \
+        "$(jstr "${job:-}")" "$(jstr "${jobmsg:-}")"
 }
 
 cmd_status() {
@@ -608,7 +694,10 @@ case ${1:-status} in
     totp-new) shift; cmd_totp_new "$@" ;;
     totp-show) cmd_totp_show ;;
     totp-check) shift; cmd_totp_check "$@" ;;
-    apply) cmd_apply ;;   # internal: the record back, a few seconds after a tap
+    apply) cmd_apply ;;
+    set) shift; cmd_set "$@" ;;
+    status-json) cmd_status_json ;;
+    job) shift; cmd_job "$@" ;;   # internal: the record back, a few seconds after a tap
     enable) shift; cmd_enable "$@" ;;
     disable) shift; cmd_disable "$@" ;;
     *) sed -n '2,20s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;

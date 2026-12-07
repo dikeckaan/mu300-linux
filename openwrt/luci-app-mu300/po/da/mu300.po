@@ -82,6 +82,12 @@ msgstr "Indstillinger"
 msgid "Logs"
 msgstr "Logge"
 
+msgid "Security"
+msgstr "Sikkerhed"
+
+msgid "Login protection"
+msgstr "Loginbeskyttelse"
+
 msgid "Packages after an update"
 msgstr "Pakker efter en opdatering"
 
@@ -951,9 +957,6 @@ msgstr "Mailserver"
 
 msgid "Port"
 msgstr "Port"
-
-msgid "Security"
-msgstr "Sikkerhed"
 
 msgid "User name"
 msgstr "Brugernavn"
@@ -2098,6 +2101,96 @@ msgstr "LED'er i hvile"
 msgid "Ignored lines in power.conf: %s"
 msgstr "Ignorerede linjer i power.conf: %s"
 
+msgid "Hold a phone to the device now (within a minute)."
+msgstr "Hold nu en telefon mod enheden (inden for et minut)."
+
+msgid "Enabled."
+msgstr "Slået til."
+
+msgid "Not enabled: no tap was seen."
+msgstr "Ikke slået til: intet tryk registreret."
+
+msgid "Add this to your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): open the link on the phone, or type the key by hand. Keep it secret: anyone who has it can make the codes."
+msgstr "Tilføj dette til din godkendelsesapp (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): åbn linket på telefonen, eller skriv nøglen manuelt. Hold den hemmelig: alle, der har den, kan lave koderne."
+
+msgid "Open in the authenticator app"
+msgstr "Åbn i godkendelsesappen"
+
+msgid "Authenticator app (2FA code)"
+msgstr "Godkendelsesapp (2FA-kode)"
+
+msgid "NFC tap"
+msgstr "NFC-tryk"
+
+msgid "NFC code"
+msgstr "NFC-kode"
+
+msgid "After the password, a login can also ask for a phone held to the device (NFC tap), for a one-time code the phone reads from the NFC tag, or for the code of an authenticator app. Off by default. The serial console and adb never ask."
+msgstr "Efter adgangskoden kan et login også kræve en telefon holdt mod enheden (NFC-tryk), en engangskode som telefonen læser fra NFC-tagget, eller koden fra en godkendelsesapp. Slået fra som standard. Den serielle konsol og adb spørger aldrig."
+
+msgid "This device has no NFC tag: only the authenticator app."
+msgstr "Denne enhed har intet NFC-tag: kun godkendelsesappen."
+
+msgid "Method"
+msgstr "Metode"
+
+msgid "To change the method, turn the SSH and LuCI logins off first."
+msgstr "Slå først SSH- og LuCI-login fra for at skifte metode."
+
+msgid "on the internet (kaandikec.com)"
+msgstr "på internettet (kaandikec.com)"
+
+msgid "on this device (no internet needed)"
+msgstr "på denne enhed (intet internet nødvendigt)"
+
+msgid "The phone shows the code"
+msgstr "Telefonen viser koden"
+
+msgid "Show the 2FA key"
+msgstr "Vis 2FA-nøglen"
+
+msgid "Create the 2FA key"
+msgstr "Opret 2FA-nøglen"
+
+msgid "New 2FA key"
+msgstr "Ny 2FA-nøgle"
+
+msgid "Make a new 2FA key?"
+msgstr "Opret en ny 2FA-nøgle?"
+
+msgid "The app then needs the new key; codes of the old one stop working."
+msgstr "Appen skal så have den nye nøgle; koder fra den gamle holder op med at virke."
+
+msgid "Turn off"
+msgstr "Slå fra"
+
+msgid "Turn on"
+msgstr "Slå til"
+
+msgid "Type a current code of your authenticator app first."
+msgstr "Skriv først en aktuel kode fra din godkendelsesapp."
+
+msgid "on"
+msgstr "til"
+
+msgid "off"
+msgstr "fra"
+
+msgid "Where it applies"
+msgstr "Hvor det gælder"
+
+msgid "Code of the app, to turn on"
+msgstr "Kode fra appen, for at slå til"
+
+msgid "SSH logins"
+msgstr "SSH-login"
+
+msgid "LuCI logins"
+msgstr "LuCI-login"
+
+msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
+msgstr "LuCI-login er slået til, men ikke i kraft (en pakkeopgradering erstattede LuCI- eller rpcd-filer); det genoprettes inden for to minutter."
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "Konfigurer, hvordan dette plugin forbindes til den aktuelle Unisoc OpenWrt-platform. Ændringer kræver ikke redigering af siderne for oversigt, AT, låse eller SMS."
 
@@ -2672,9 +2765,6 @@ msgstr "Sæt %d"
 msgid "Enter a number from 1 to 255"
 msgstr "Indtast et tal fra 1 til 255"
 
-msgid "Turn off"
-msgstr "Slå fra"
-
 msgid "64 makes every packet leave like the device's own traffic"
 msgstr "Med 64 forlader hver pakke enheden som dens egen trafik"
 
@@ -3193,9 +3283,6 @@ msgstr "Slå kill switch til?"
 
 msgid "Turn the kill switch off?"
 msgstr "Slå kill switch fra?"
-
-msgid "Turn on"
-msgstr "Slå til"
 
 msgid "unknown"
 msgstr "ukendt"
@@ -3886,6 +3973,21 @@ msgstr "Pakkeadapteren gav intet gyldigt svar"
 msgid "Invalid packages operation"
 msgstr "Ugyldig pakkehandling"
 
+msgid "Login protection is not available on this system"
+msgstr "Loginbeskyttelse er ikke tilgængelig på dette system"
+
+msgid "Invalid request"
+msgstr "Ugyldig forespørgsel"
+
+msgid "The setting could not be saved"
+msgstr "Indstillingen kunne ikke gemmes"
+
+msgid "Not enabled: not a current code of the app"
+msgstr "Ikke slået til: ikke en aktuel kode fra appen"
+
+msgid "The 2FA secret could not be made or read"
+msgstr "2FA-nøglen kunne ikke oprettes eller læses"
+
 msgid "The sizes parameter must be 0 or 1"
 msgstr "Parameteren sizes skal være 0 eller 1"
 
@@ -4071,9 +4173,6 @@ msgstr "mu300-extra findes ikke på dette system"
 
 msgid "Unknown VPN setting"
 msgstr "Ukendt VPN-indstilling"
-
-msgid "The setting could not be saved"
-msgstr "Indstillingen kunne ikke gemmes"
 
 msgid "The number of lines is 1 to 1000"
 msgstr "Antallet af linjer er 1 til 1000"

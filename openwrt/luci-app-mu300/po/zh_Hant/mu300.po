@@ -82,6 +82,12 @@ msgstr "設定"
 msgid "Logs"
 msgstr "記錄"
 
+msgid "Security"
+msgstr "安全性"
+
+msgid "Login protection"
+msgstr "登入保護"
+
 msgid "Packages after an update"
 msgstr "更新後的套件"
 
@@ -951,9 +957,6 @@ msgstr "郵件伺服器"
 
 msgid "Port"
 msgstr "連接埠"
-
-msgid "Security"
-msgstr "安全性"
 
 msgid "User name"
 msgstr "使用者名稱"
@@ -2098,6 +2101,96 @@ msgstr "閒置時的指示燈"
 msgid "Ignored lines in power.conf: %s"
 msgstr "power.conf 中被忽略的行：%s"
 
+msgid "Hold a phone to the device now (within a minute)."
+msgstr "請現在把手機靠近裝置（一分鐘內）。"
+
+msgid "Enabled."
+msgstr "已開啟。"
+
+msgid "Not enabled: no tap was seen."
+msgstr "未開啟：未偵測到碰觸。"
+
+msgid "Add this to your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): open the link on the phone, or type the key by hand. Keep it secret: anyone who has it can make the codes."
+msgstr "將此加入你的驗證器應用程式（Google Authenticator、Microsoft Authenticator、Aegis、1Password 等）：在手機上開啟連結，或手動輸入金鑰。請妥善保密：任何擁有它的人都能產生驗證碼。"
+
+msgid "Open in the authenticator app"
+msgstr "在驗證器應用程式中開啟"
+
+msgid "Authenticator app (2FA code)"
+msgstr "驗證器應用程式（2FA 驗證碼）"
+
+msgid "NFC tap"
+msgstr "NFC 碰觸"
+
+msgid "NFC code"
+msgstr "NFC 碼"
+
+msgid "After the password, a login can also ask for a phone held to the device (NFC tap), for a one-time code the phone reads from the NFC tag, or for the code of an authenticator app. Off by default. The serial console and adb never ask."
+msgstr "輸入密碼後，登入還可以要求把手機靠近裝置（NFC 碰觸）、輸入手機從 NFC 標籤讀取的一次性碼，或輸入驗證器應用程式的驗證碼。預設關閉。序列主控台和 adb 從不要求。"
+
+msgid "This device has no NFC tag: only the authenticator app."
+msgstr "此裝置沒有 NFC 標籤：只能使用驗證器應用程式。"
+
+msgid "Method"
+msgstr "方式"
+
+msgid "To change the method, turn the SSH and LuCI logins off first."
+msgstr "要變更方式，請先關閉 SSH 和 LuCI 登入保護。"
+
+msgid "on the internet (kaandikec.com)"
+msgstr "在網際網路上（kaandikec.com）"
+
+msgid "on this device (no internet needed)"
+msgstr "在本裝置上（不需網際網路）"
+
+msgid "The phone shows the code"
+msgstr "手機在此顯示驗證碼"
+
+msgid "Show the 2FA key"
+msgstr "顯示 2FA 金鑰"
+
+msgid "Create the 2FA key"
+msgstr "建立 2FA 金鑰"
+
+msgid "New 2FA key"
+msgstr "新的 2FA 金鑰"
+
+msgid "Make a new 2FA key?"
+msgstr "要建立新的 2FA 金鑰嗎？"
+
+msgid "The app then needs the new key; codes of the old one stop working."
+msgstr "應用程式需要新的金鑰；舊金鑰的驗證碼將失效。"
+
+msgid "Turn off"
+msgstr "關閉"
+
+msgid "Turn on"
+msgstr "開啟"
+
+msgid "Type a current code of your authenticator app first."
+msgstr "請先輸入驗證器應用程式目前的驗證碼。"
+
+msgid "on"
+msgstr "開"
+
+msgid "off"
+msgstr "關"
+
+msgid "Where it applies"
+msgstr "適用範圍"
+
+msgid "Code of the app, to turn on"
+msgstr "驗證器應用程式的驗證碼（用於開啟）"
+
+msgid "SSH logins"
+msgstr "SSH 登入"
+
+msgid "LuCI logins"
+msgstr "LuCI 登入"
+
+msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
+msgstr "LuCI 登入保護已開啟但未生效（套件升級取代了 LuCI 或 rpcd 檔案）；兩分鐘內會恢復。"
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "設定此外掛程式如何介接目前的紫光展銳（Unisoc）OpenWrt 平台。變更後不需修改儀表板、AT、鎖定或簡訊頁面。"
 
@@ -2667,9 +2760,6 @@ msgstr "設為 %d"
 msgid "Enter a number from 1 to 255"
 msgstr "請輸入 1 到 255 之間的數字"
 
-msgid "Turn off"
-msgstr "關閉"
-
 msgid "64 makes every packet leave like the device's own traffic"
 msgstr "64 讓每個封包都像裝置本身的流量一樣送出"
 
@@ -3188,9 +3278,6 @@ msgstr "開啟斷網保護？"
 
 msgid "Turn the kill switch off?"
 msgstr "關閉斷網保護？"
-
-msgid "Turn on"
-msgstr "開啟"
 
 msgid "unknown"
 msgstr "未知"
@@ -3879,6 +3966,21 @@ msgstr "套件轉接器沒有傳回有效回覆"
 msgid "Invalid packages operation"
 msgstr "無效的套件操作"
 
+msgid "Login protection is not available on this system"
+msgstr "此系統不提供登入保護"
+
+msgid "Invalid request"
+msgstr "無效的要求"
+
+msgid "The setting could not be saved"
+msgstr "無法儲存設定"
+
+msgid "Not enabled: not a current code of the app"
+msgstr "未開啟：不是應用程式目前的驗證碼"
+
+msgid "The 2FA secret could not be made or read"
+msgstr "無法建立或讀取 2FA 金鑰"
+
 msgid "The sizes parameter must be 0 or 1"
 msgstr "sizes 參數必須為 0 或 1"
 
@@ -4064,9 +4166,6 @@ msgstr "此系統上沒有 mu300-extra"
 
 msgid "Unknown VPN setting"
 msgstr "未知的 VPN 設定"
-
-msgid "The setting could not be saved"
-msgstr "無法儲存設定"
 
 msgid "The number of lines is 1 to 1000"
 msgstr "行數必須在 1 到 1000 之間"

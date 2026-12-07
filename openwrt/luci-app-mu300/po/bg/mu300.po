@@ -82,6 +82,12 @@ msgstr "Настройки"
 msgid "Logs"
 msgstr "Дневници"
 
+msgid "Security"
+msgstr "Защита"
+
+msgid "Login protection"
+msgstr "Защита на влизането"
+
 msgid "Packages after an update"
 msgstr "Пакети след обновяване"
 
@@ -951,9 +957,6 @@ msgstr "Пощенски сървър"
 
 msgid "Port"
 msgstr "Порт"
-
-msgid "Security"
-msgstr "Защита"
 
 msgid "User name"
 msgstr "Потребителско име"
@@ -2098,6 +2101,96 @@ msgstr "LED индикатори в покой"
 msgid "Ignored lines in power.conf: %s"
 msgstr "Игнорирани редове в power.conf: %s"
 
+msgid "Hold a phone to the device now (within a minute)."
+msgstr "Доближете сега телефон до устройството (до една минута)."
+
+msgid "Enabled."
+msgstr "Включено."
+
+msgid "Not enabled: no tap was seen."
+msgstr "Не е включено: не е засечено докосване."
+
+msgid "Add this to your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): open the link on the phone, or type the key by hand. Keep it secret: anyone who has it can make the codes."
+msgstr "Добавете това в приложението си за удостоверяване (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): отворете връзката на телефона или въведете ключа ръчно. Пазете го в тайна: всеки, който го има, може да създава кодовете."
+
+msgid "Open in the authenticator app"
+msgstr "Отваряне в приложението за удостоверяване"
+
+msgid "Authenticator app (2FA code)"
+msgstr "Приложение за удостоверяване (код 2FA)"
+
+msgid "NFC tap"
+msgstr "NFC докосване"
+
+msgid "NFC code"
+msgstr "NFC код"
+
+msgid "After the password, a login can also ask for a phone held to the device (NFC tap), for a one-time code the phone reads from the NFC tag, or for the code of an authenticator app. Off by default. The serial console and adb never ask."
+msgstr "След паролата влизането може да изисква и телефон, доближен до устройството (NFC докосване), еднократен код, който телефонът чете от NFC етикета, или кода на приложение за удостоверяване. По подразбиране е изключено. Серийната конзола и adb никога не питат."
+
+msgid "This device has no NFC tag: only the authenticator app."
+msgstr "Това устройство няма NFC етикет: само приложението за удостоверяване."
+
+msgid "Method"
+msgstr "Метод"
+
+msgid "To change the method, turn the SSH and LuCI logins off first."
+msgstr "За да смените метода, първо изключете влизанията по SSH и в LuCI."
+
+msgid "on the internet (kaandikec.com)"
+msgstr "в интернет (kaandikec.com)"
+
+msgid "on this device (no internet needed)"
+msgstr "на това устройство (без интернет)"
+
+msgid "The phone shows the code"
+msgstr "Телефонът показва кода"
+
+msgid "Show the 2FA key"
+msgstr "Показване на ключа 2FA"
+
+msgid "Create the 2FA key"
+msgstr "Създаване на ключ 2FA"
+
+msgid "New 2FA key"
+msgstr "Нов ключ 2FA"
+
+msgid "Make a new 2FA key?"
+msgstr "Да се създаде ли нов ключ 2FA?"
+
+msgid "The app then needs the new key; codes of the old one stop working."
+msgstr "Тогава приложението ще има нужда от новия ключ; кодовете на стария спират да работят."
+
+msgid "Turn off"
+msgstr "Изключи"
+
+msgid "Turn on"
+msgstr "Включи"
+
+msgid "Type a current code of your authenticator app first."
+msgstr "Първо въведете текущ код от приложението за удостоверяване."
+
+msgid "on"
+msgstr "вкл."
+
+msgid "off"
+msgstr "изкл."
+
+msgid "Where it applies"
+msgstr "Къде се прилага"
+
+msgid "Code of the app, to turn on"
+msgstr "Код от приложението, за включване"
+
+msgid "SSH logins"
+msgstr "Влизания по SSH"
+
+msgid "LuCI logins"
+msgstr "Влизания в LuCI"
+
+msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
+msgstr "Влизанията в LuCI са включени, но не са в сила (обновяване на пакет замени файлове на LuCI или rpcd); ще бъде възстановено до две минути."
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "Настройте как тази добавка се свързва с текущата платформа Unisoc OpenWrt. Промените не изискват редактиране на страниците на таблото, AT, заключванията или SMS."
 
@@ -2672,9 +2765,6 @@ msgstr "Задай %d"
 msgid "Enter a number from 1 to 255"
 msgstr "Въведете число от 1 до 255"
 
-msgid "Turn off"
-msgstr "Изключи"
-
 msgid "64 makes every packet leave like the device's own traffic"
 msgstr "С 64 всеки пакет излиза като собствения трафик на устройството"
 
@@ -3193,9 +3283,6 @@ msgstr "Да се включи ли kill switch?"
 
 msgid "Turn the kill switch off?"
 msgstr "Да се изключи ли kill switch?"
-
-msgid "Turn on"
-msgstr "Включи"
 
 msgid "unknown"
 msgstr "неизвестно"
@@ -3886,6 +3973,21 @@ msgstr "Адаптерът за пакети не върна валиден от
 msgid "Invalid packages operation"
 msgstr "Невалидна операция с пакети"
 
+msgid "Login protection is not available on this system"
+msgstr "Защитата на влизането не е налична в тази система"
+
+msgid "Invalid request"
+msgstr "Невалидна заявка"
+
+msgid "The setting could not be saved"
+msgstr "Настройката не можа да бъде запазена"
+
+msgid "Not enabled: not a current code of the app"
+msgstr "Не е включено: не е текущ код от приложението"
+
+msgid "The 2FA secret could not be made or read"
+msgstr "Ключът 2FA не можа да бъде създаден или прочетен"
+
 msgid "The sizes parameter must be 0 or 1"
 msgstr "Параметърът sizes трябва да е 0 или 1"
 
@@ -4071,9 +4173,6 @@ msgstr "mu300-extra не е наличен на тази система"
 
 msgid "Unknown VPN setting"
 msgstr "Непозната VPN настройка"
-
-msgid "The setting could not be saved"
-msgstr "Настройката не можа да бъде запазена"
 
 msgid "The number of lines is 1 to 1000"
 msgstr "Броят на редовете е от 1 до 1000"
