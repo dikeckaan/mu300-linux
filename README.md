@@ -101,7 +101,8 @@ then, and since 2026-12-07 it is tested here as well, on a V50 running v2026.11.
 6.18.60. That run covered USB network and SSH/LuCI at `192.168.79.1`, the 5 GHz hotspot (80 MHz), mobile data
 (LTE + NR n78) on built-in card 3, the network and Wi-Fi lamps, the keys (power, volume, function) and NFC (`show`,
 `on`/`off`; on OpenWrt from the release after v2026.11.02.1, which finds `od` in the static busybox). Not tried on it
-here yet: Ubuntu, kernel 7.3, Bluetooth (no controller came up on 6.18) and switching SIM cards.
+here yet: Ubuntu (and with it Bluetooth: the OpenWrt image carries no Bluetooth userspace), kernel 7.3 and switching
+SIM cards.
 
 | | ZTE V50 / MU3351 |
 |---|---|
