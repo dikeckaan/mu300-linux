@@ -1,4 +1,4 @@
-# Linux on the ZTE F50 / MU300 and U30 Air
+# Linux on the ZTE F50 / MU300, U30 Air and V50
 
 [![Latest Release](https://img.shields.io/github/v/release/dikeckaan/mu300-linux?logo=github)](https://github.com/dikeckaan/mu300-linux/releases/latest)
 [![Total Downloads](https://img.shields.io/github/downloads/dikeckaan/mu300-linux/total?color=blue&logo=github)](https://github.com/dikeckaan/mu300-linux/releases)
@@ -178,7 +178,7 @@ the Linux boot image and the device goes back to Android by itself after the ins
 * `./uninstall.sh` puts everything back.
 
 **You need:**
-* A ZTE F50 / MU300 or U30 Air, rooted, connected by USB, with USB debugging enabled.
+* A ZTE F50 / MU300, U30 Air or V50, rooted, connected by USB, with USB debugging enabled.
 * For the **M3 (MU5352)**, follow the same U30 Air installation path and Root/TrustOS prerequisites. The tested
   M3 used an already enabled rooted TCP adb connection in place of USB (`adb connect <Android-IP>:5555`).
   The project does not enable debugging or root it for you. Use the same desktop `--check` and installation
