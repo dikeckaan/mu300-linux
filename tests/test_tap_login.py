@@ -5,6 +5,7 @@ uptime on by a second each call, so a wait's deadline passes in a few calls; a f
 given and shows what it holds.
 """
 import os
+import shutil
 import re
 import unittest
 
@@ -50,8 +51,9 @@ class TapBase(ShellTest):
         return base
 
     def fresh(self, levels, tag='wifi: Home (with its password)'):
-        for f in ('calls', 'nfc.log', 'syslog', 'run/tap-login.cooldown'):
+        for f in ('calls', 'nfc.log', 'syslog'):
             (self.tmp / f).unlink(missing_ok=True)
+        shutil.rmtree(self.tmp / 'run' / 'tap-login.cooldown', ignore_errors=True)
         (self.tmp / 'levels').write_text('\n'.join(levels) + '\n')
         (self.tmp / 'uptime').write_text('100.00 0.00\n')
         (self.tmp / 'tag').write_text(tag + '\n')
@@ -308,10 +310,9 @@ class TapLogin(TapBase):
         """after a wait without approval new ones are refused for 60 s, then 120 s, ... (1 h at most), so a login
         cannot be kept waiting round the clock for the owner's next tap; an approval resets it"""
         for shell in self.each_shell():
-            (self.tmp / 'run' / 'tap-login.cooldown').unlink(missing_ok=True)
             self.fresh(['active'])
-            self.assertEqual(self.run_tap(shell, 'wait', '3').returncode, 1)
-            cool = self.tmp / 'run' / 'tap-login.cooldown'
+            self.assertEqual(self.run_tap(shell, 'wait', '3', 'ssh 10.0.0.66').returncode, 1)
+            cool = self.tmp / 'run' / 'tap-login.cooldown' / '10.0.0.66'
             until, n = cool.read_text().split()
             self.assertEqual(n, '1')
             self.assertEqual(int(until), 100 + 3 + 60)   # from the end of the 3 s window (fresh() puts the clock at 100)
@@ -329,22 +330,46 @@ class TapLogin(TapBase):
             # after it, another one without a tap doubles it; a tap afterwards clears it
             (self.tmp / 'uptime').write_text(f'{int(until) + 1}.00 0.00\n')
             (self.tmp / 'levels').write_text('active\n'); (self.tmp / 'calls').unlink(missing_ok=True)
-            self.assertEqual(self.run_tap(shell, 'wait', '3', MU300_TAP_UPTIME=self.tmp / 'uptime').returncode, 1)
+            self.assertEqual(self.run_tap(shell, 'wait', '3', 'ssh 10.0.0.66', MU300_TAP_UPTIME=self.tmp / 'uptime').returncode, 1)
             until2, n2 = cool.read_text().split()
             self.assertEqual(n2, '2')
             self.assertEqual(int(until2), int(until) + 1 + 3 + 120)
             (self.tmp / 'uptime').write_text(f'{int(until2) + 1}.00 0.00\n')
             (self.tmp / 'levels').write_text('active\ninactive\n'); (self.tmp / 'calls').unlink(missing_ok=True)
-            self.assertEqual(self.run_tap(shell, 'wait', '5').returncode, 0)
+            self.assertEqual(self.run_tap(shell, 'wait', '5', 'ssh 10.0.0.66').returncode, 0)
             self.assertFalse(cool.exists())
             # the cap is an hour
             cool.write_text('0 9\n')
             (self.tmp / 'levels').write_text('active\n'); (self.tmp / 'calls').unlink(missing_ok=True)
             start3 = int((self.tmp / 'uptime').read_text().split('.')[0])
-            self.assertEqual(self.run_tap(shell, 'wait', '3').returncode, 1)
+            self.assertEqual(self.run_tap(shell, 'wait', '3', 'ssh 10.0.0.66').returncode, 1)
             until3, _ = cool.read_text().split()
             self.assertEqual(int(until3), start3 + 3 + 3600)
             cool.unlink()
+
+    def test_one_address_does_not_hold_the_others_off(self):
+        """the cooldown is per address: a script trying again and again from one address (V50, 2026-12-08: key logins
+        that nobody tapped) does not lock the owner out at another; three addresses held off hold every login off"""
+        for shell in self.each_shell():
+            self.fresh(['active'])
+            self.assertEqual(self.run_tap(shell, 'wait', '3', 'ssh 10.0.0.66').returncode, 1)
+            # another address waits for its tap as usual and is approved
+            (self.tmp / 'levels').write_text('active\ninactive\n'); (self.tmp / 'calls').unlink(missing_ok=True)
+            self.assertEqual(self.run_tap(shell, 'wait', '5', 'luci /admin from 10.0.0.5').returncode, 0)
+            self.assertTrue((self.tmp / 'run' / 'tap-login.cooldown' / '10.0.0.66').exists())   # not cleared by it
+            r = self.run_tap(shell, 'status')
+            self.assertIn('cooldown: logins from 10.0.0.66 refused until uptime', r.stdout)
+            # rotating addresses: at the third held off, all are
+            for a in ('10.0.0.67', '10.0.0.68'):
+                (self.tmp / 'levels').write_text('active\n'); (self.tmp / 'calls').unlink(missing_ok=True)
+                self.assertEqual(self.run_tap(shell, 'wait', '3', 'ssh ' + a).returncode, 1)
+            r = self.run_tap(shell, 'wait', '5', 'ssh 10.0.0.5')
+            self.assertEqual(r.returncode, 3)
+            self.assertIn('too soon', r.stderr)
+            # an IPv6 address is a file name too
+            self.fresh(['active'])
+            self.assertEqual(self.run_tap(shell, 'wait', '3', 'ssh fe80::1').returncode, 1)
+            self.assertTrue((self.tmp / 'run' / 'tap-login.cooldown' / 'fe80__1').exists())
 
     def test_a_wait_cut_short_counts_as_not_approved(self):
         """a dropped SSH session (SIGHUP) or a kill ends the wait: the cooldown is there anyway, so someone with the
@@ -361,13 +386,13 @@ class TapLogin(TapBase):
                 p = subprocess.Popen(shell + [str(TAP), 'wait', '30', 'ssh 10.0.0.7'], env=env,
                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 for _ in range(50):
-                    if (self.tmp / 'run' / 'tap-login.cooldown').exists():
+                    if (self.tmp / 'run' / 'tap-login.cooldown' / '10.0.0.7').exists():
                         break
                     time.sleep(0.1)
                 p.send_signal(sig)
                 p.wait(timeout=10)
                 self.assertNotEqual(p.returncode, 0)
-                self.assertTrue((self.tmp / 'run' / 'tap-login.cooldown').exists(), sig)
+                self.assertTrue((self.tmp / 'run' / 'tap-login.cooldown' / '10.0.0.7').exists(), sig)
                 self.assertFalse((self.tmp / 'run' / 'tap-login.lock').exists(), sig)
 
     def test_usage(self):
@@ -429,7 +454,7 @@ class WebGate(TapBase):
             self.acl.write_text(self.STOCK_ACL)
             self.disp.write_text('function mu300_tap_on() {}\n')
             self.fresh(['active', 'inactive'])
-            cool = self.tmp / 'run' / 'tap-login.cooldown'
+            cool = self.tmp / 'run' / 'tap-login.cooldown' / 'local'
             cool.parent.mkdir(parents=True, exist_ok=True)
             cool.write_text('9999 3\n')
             r = self.run_tap(shell, 'enable', 'web')
@@ -537,7 +562,7 @@ class WebCode(TapBase):
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertFalse(self.pending().exists())
             self.assertEqual(self.nfc_log()[-1], 'wifi')                # the record back
-            self.assertFalse((self.tmp / 'run' / 'tap-login.cooldown').exists())
+            self.assertFalse((self.tmp / 'run' / 'tap-login.cooldown' / '10.0.0.9').exists())
             # used: a second check finds nothing
             self.assertEqual(self.run_tap(shell, 'code-check', self.SID, code).returncode, 2)
 
@@ -551,7 +576,7 @@ class WebCode(TapBase):
             self.assertFalse(self.pending().exists())
             self.assertEqual(self.run_tap(shell, 'code-check', self.SID, code).returncode, 2)
             self.assertEqual(self.nfc_log()[-1], 'wifi')
-            self.assertTrue((self.tmp / 'run' / 'tap-login.cooldown').exists())   # not approved: the next ones wait
+            self.assertTrue((self.tmp / 'run' / 'tap-login.cooldown' / '10.0.0.9').exists())   # not approved: the next ones wait
 
     def test_the_deadline(self):
         for shell in self.each_shell():

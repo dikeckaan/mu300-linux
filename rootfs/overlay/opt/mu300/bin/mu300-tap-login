@@ -172,23 +172,45 @@ edge() {
     esac
 }
 
-# After a wait that ended without approval (no tap, a wrong code) the next ones are refused for a while, longer each
-# time (60 s, 120 s, ... 1 h) until one is approved: a tap approves whichever login is waiting, so someone with the
-# password must not be able to keep one waiting, round the clock, for the owner's next tap for the Wi-Fi.
+# After a wait that ended without approval (no tap, a wrong code) the next ones from the same address are refused for a
+# while, longer each time (60 s, 120 s, ... 1 h) until one is approved: a tap approves whichever login is waiting, so
+# someone with the password must not be able to keep one waiting, round the clock, for the owner's next tap for the
+# Wi-Fi. Kept per address (the last word of WHY: "ssh 192.168.79.200", "luci /admin from 192.168.79.200"; anything
+# else is "local"): before, one address's refused logins (a script with the key, trying again and again) held every
+# other one off too, the owner's own among them (V50, 2026-12-08). Someone who changes address to get round it meets
+# the whole device's cooldown: while COOL_MANY addresses (3) are held off, all logins are.
 COOL=$RUN/tap-login.cooldown
-cooling() {  # true while refused; says until when
-    set -- $(cat "$COOL" 2>/dev/null)
+COOL_MANY=3
+cool_key() {  # cool_key WHY: the address a login comes from, as a file name
+    _a=${1##* }
+    case $_a in ''|*[!0-9A-Fa-f.:]*) _a=local ;; esac
+    printf '%s\n' "$_a" | tr : _
+}
+cool_dir() {  # the cooldowns' directory (a file of the single cooldown of before is dropped: /var/run starts empty)
+    [ -f "$COOL" ] && rm -f "$COOL"
+    mkdir -p "$COOL" 2>/dev/null
+}
+cool_held() {  # cool_held FILE: true while the cooldown in FILE runs
+    set -- $(cat "$1" 2>/dev/null)
     [ -n "${1:-}" ] && [ "$(now)" -lt "$1" ]
 }
-cool_more() {  # cool_more WINDOW: armed before a wait of WINDOW seconds, counted from its end
-    _w=${1:-0}
-    set -- $(cat "$COOL" 2>/dev/null)
+cooling() {  # cooling WHY: true while logins from WHY's address are refused
+    cool_dir
+    cool_held "$COOL/$(cool_key "${1:-}")" && return 0
+    _many=0
+    for _f in "$COOL"/*; do [ -f "$_f" ] && cool_held "$_f" && _many=$((_many + 1)); done
+    [ "$_many" -ge "$COOL_MANY" ]
+}
+cool_more() {  # cool_more WINDOW WHY: armed before a wait of WINDOW seconds, counted from its end
+    _w=${1:-0}; _c=$COOL/$(cool_key "${2:-}")
+    cool_dir
+    set -- $(cat "$_c" 2>/dev/null)
     _n=$(( ${2:-0} + 1 )); _d=60; _i=1
     while [ "$_i" -lt "$_n" ] && [ "$_d" -lt 3600 ]; do _d=$((_d * 2)); _i=$((_i + 1)); done
     [ "$_d" -le 3600 ] || _d=3600
-    mkdir -p "$RUN" 2>/dev/null; echo "$(( $(now) + _w + _d )) $_n" > "$COOL"
+    echo "$(( $(now) + _w + _d )) $_n" > "$_c"
 }
-cool_reset() { rm -f "$COOL"; }
+cool_reset() { rm -f "$COOL/$(cool_key "${1:-}")"; }   # cool_reset WHY: an approval from that address
 
 # newcode: 6 random digits. Digits of the kernel's random bytes, read from the file itself (od under LuCI's dispatcher,
 # whose standard input is closed, failed with "Bad file descriptor").
@@ -220,21 +242,21 @@ cmd_wait() {
     # an enable (ENABLE_TEST) comes from someone logged in already and approves no login, so it neither waits for the
     # cooldown nor adds to it (before, an enable from LuCI after a refused login failed as "no tap was seen").
     if [ "${ENABLE_TEST:-0}" != 1 ]; then
-        if cooling; then say "refused (too soon after a login without a tap): $why"; die "too soon after a login that was not approved; try again later" 3; fi
-        cool_more "$secs"   # counted as not approved from the start, whatever ends it (a dropped session, a signal); a tap clears it
+        if cooling "$why"; then say "refused (too soon after a login without a tap): $why"; die "too soon after a login that was not approved; try again later" 3; fi
+        cool_more "$secs" "$why"   # counted as not approved from the start, whatever ends it (a dropped session, a signal); a tap clears it
     fi
     tag_prepare
     say "waiting ${secs}s for a tap: $why"
     EDGE=none
     if [ "${MU300_TAP_GPIOMON:-1}" = 1 ] && edge "$chip" "$pin" "$secs"; then
-        say "approved by a tap: $why"; APPROVED=1; [ "${ENABLE_TEST:-0}" = 1 ] || cool_reset; return 0
+        say "approved by a tap: $why"; APPROVED=1; [ "${ENABLE_TEST:-0}" = 1 ] || cool_reset "$why"; return 0
     elif [ "$EDGE" = none ]; then
         end=$(( $(now) + secs )); prev=$(level "$chip" "$pin")
         while [ "$(now)" -lt "$end" ]; do
             nap "$POLL"
             cur=$(level "$chip" "$pin")
             if [ "$prev" = active ] && [ "$cur" = inactive ]; then
-                say "approved by a tap: $why"; APPROVED=1; [ "${ENABLE_TEST:-0}" = 1 ] || cool_reset; return 0; fi
+                say "approved by a tap: $why"; APPROVED=1; [ "${ENABLE_TEST:-0}" = 1 ] || cool_reset "$why"; return 0; fi
             [ "$cur" = unknown ] || prev=$cur
         done
     fi
@@ -255,8 +277,8 @@ cmd_code() {
     [ "$(conf MODE tap)" = totp ] && { cmd_code_totp "$secs" "$why"; return; }
     "$NFC" supported 2>/dev/null || die "this device has no NFC tag" 4
     take_lock || { say "refused (another login is waiting): $why"; die "another login is waiting for its tap" 3; }
-    if cooling; then say "refused (too soon after a login without a tap): $why"; die "too soon after a login that was not approved; try again later" 3; fi
-    cool_more "$secs"   # as in wait: only the right code clears it
+    if cooling "$why"; then say "refused (too soon after a login without a tap): $why"; die "too soon after a login that was not approved; try again later" 3; fi
+    cool_more "$secs" "$why"   # as in wait: only the right code clears it
     # 6 digits from the kernel's random source, never on a command line or in the log
     code=$(newcode) || die "no random source" 1
     tag_prepare "$(code_link "$code")" || die "the tag cannot take the code now (TAG=keep, or it holds a record of its own)" 4
@@ -274,7 +296,7 @@ cmd_code() {
         got=$(printf '%s' "$got" | tr -cd 0-9)
         if [ "$got" = "$code" ]; then
             kill "$timer" 2>/dev/null; trap - TERM
-            say "approved by the code: $why"; APPROVED=1; cool_reset; return 0
+            say "approved by the code: $why"; APPROVED=1; cool_reset "$why"; return 0
         fi
         echo "Wrong code." >&2
     done
@@ -373,7 +395,7 @@ cmd_code_start() {
     # In code mode a tap approves nothing: the code has to be typed into this login. The cooldown guards against guessing
     # it: every wrong code holds new logins off (60 s, doubling to an hour); a reload or a second try that only replaces
     # the pending login of the same address costs nothing.
-    if cooling; then say "refused (too soon after a wrong code): $why"; die "too soon after a wrong code; try again later" 3; fi
+    if cooling "$why"; then say "refused (too soon after a wrong code): $why"; die "too soon after a wrong code; try again later" 3; fi
     if [ -n "$totp" ]; then
         # the app makes the code: nothing goes onto the tag, the pending login only waits for it
         umask 077
@@ -409,15 +431,16 @@ cmd_code_check() {
     [ -f "$f" ] || return 2
     web_lock "$id" || return 1
     [ -f "$f" ] || return 2                           # finished by the run that held the lock
+    from=$(sed -n 3p "$f")                            # the address the login came from: its cooldown
     set -- $(head -n1 "$f")
     if [ -z "${1:-}" ] || [ "$(now)" -ge "$1" ]; then web_finish "$id"; return 2; fi
     if { [ "${2:-}" = totp ] && cmd_totp_check "$got"; } || { [ "${#got}" = 6 ] && [ "$(sha "$got")" = "${2:-}" ]; }; then
         say "approved by the code: LuCI"
-        cool_reset; web_finish "$id" approved
+        cool_reset "$from"; web_finish "$id" approved
         return 0
     fi
     left=$(( ${3:-1} - 1 ))
-    cool_more 0
+    cool_more 0 "$from"
     if [ "$left" -le 0 ]; then say "refused (wrong code, 3 times): LuCI"; web_finish "$id"; return 2; fi
     { echo "$1 $2 $left"; sed -n '2,3p' "$f"; } > "$f.new" && mv "$f.new" "$f"
     return 1
@@ -508,7 +531,7 @@ cmd_code_totp() {
     take_lock || { say "refused (another login is waiting): $why"; die "another login is waiting" 3; }
     # one place to guess at a time: not while LuCI has a login waiting for its code (that one has its own tries)
     web_pending "" "" && { say "refused (a LuCI login is pending): $why"; die "another login is waiting for its code" 3; }
-    if cooling; then say "refused (too soon after a wrong code): $why"; die "too soon after a wrong code; try again later" 3; fi
+    if cooling "$why"; then say "refused (too soon after a wrong code): $why"; die "too soon after a wrong code; try again later" 3; fi
     ( nap "$secs"; [ "$(cat "$LOCK/pid" 2>/dev/null)" = "$$" ] && kill -TERM $$ 2>/dev/null ) </dev/null >/dev/null 2>&1 &
     timer=$!
     trap 'say "no 2FA code within ${secs}s: $why"; exit 1' TERM
@@ -519,9 +542,9 @@ cmd_code_totp() {
         IFS= read -r got || break
         if cmd_totp_check "$got"; then
             kill "$timer" 2>/dev/null; trap - TERM
-            say "approved by the 2FA code: $why"; cool_reset; return 0
+            say "approved by the 2FA code: $why"; cool_reset "$why"; return 0
         fi
-        cool_more 0
+        cool_more 0 "$why"
         echo "Wrong code." >&2
     done
     kill "$timer" 2>/dev/null; trap - TERM
@@ -702,7 +725,10 @@ cmd_status() {
     else
         echo "web: off"
     fi
-    cooling && echo "cooldown: new logins refused until uptime $(cut -d' ' -f1 "$COOL")"
+    for _f in "$COOL"/*; do
+        [ -f "$_f" ] && cool_held "$_f" &&
+            echo "cooldown: logins from $(echo "${_f##*/}" | tr _ :) refused until uptime $(cut -d' ' -f1 "$_f")"
+    done
     echo "mode: $(conf MODE tap)"
     echo "2fa secret: $([ -n "$(totp_key)" ] && echo set || echo none)"
     echo "window: $(conf WINDOW 30) s"
