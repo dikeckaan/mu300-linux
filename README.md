@@ -120,6 +120,14 @@ F50's or U30 Air's has, so `mu300-device` says `v50` even where an older install
 update such an installation moves from `192.168.77.1` to `192.168.79.1` unless `/etc/mu300/lan.conf` or OpenWrt's
 LAN setting pins the address).
 
+**The global V50** (`ro.build.display.id` `MU3351_GEN_...`) has the same model, device, platform and device tree
+as the Chinese one, so it installs the same way and nothing needs to be chosen for it. This was read from a firmware
+dump, not tried on a device ([FINDINGS 245](docs/FINDINGS.md)). Two things to know:
+
+* Its board reports `board_id` 0, so the SIM card list offers three built-in cards. Keep the default (no card
+  chosen): Linux then reaches SIM1 the way the global Android does. Please report which physical SIM gets service.
+* The unit that was read had a locked bootloader: the prerequisites under [Before you start](#before-you-start) apply.
+
 ## What you get
 
 * **A real Linux system**, not an app or a container: Ubuntu 24.04 or 26.04 LTS with systemd and `apt`, OpenWrt
