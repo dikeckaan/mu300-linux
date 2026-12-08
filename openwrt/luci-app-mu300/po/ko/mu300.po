@@ -82,6 +82,12 @@ msgstr "설정"
 msgid "Logs"
 msgstr "로그"
 
+msgid "Security"
+msgstr "보안"
+
+msgid "Login protection"
+msgstr "로그인 보호"
+
 msgid "Packages after an update"
 msgstr "업데이트 후 패키지"
 
@@ -951,9 +957,6 @@ msgstr "메일 서버"
 
 msgid "Port"
 msgstr "포트"
-
-msgid "Security"
-msgstr "보안"
 
 msgid "User name"
 msgstr "사용자 이름"
@@ -2098,6 +2101,105 @@ msgstr "유휴 시 LED"
 msgid "Ignored lines in power.conf: %s"
 msgstr "power.conf에서 무시된 줄: %s"
 
+msgid "Hold a phone to the device now (within a minute)."
+msgstr "지금 휴대전화를 기기에 대세요(1분 이내)."
+
+msgid "Enabled."
+msgstr "켜졌습니다."
+
+msgid "Not enabled: no tap was seen."
+msgstr "켜지지 않음: 터치가 감지되지 않았습니다."
+
+msgid "Add this to your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): open the link on the phone, or type the key by hand. Keep it secret: anyone who has it can make the codes."
+msgstr "이것을 인증 앱(Google Authenticator, Microsoft Authenticator, Aegis, 1Password 등)에 추가하세요: 휴대전화에서 링크를 열거나 키를 직접 입력하세요. 비밀로 유지하세요: 이것을 가진 사람은 누구나 코드를 만들 수 있습니다."
+
+msgid "Open in the authenticator app"
+msgstr "인증 앱에서 열기"
+
+msgid "Authenticator app (2FA code)"
+msgstr "인증 앱(2FA 코드)"
+
+msgid "NFC tap"
+msgstr "NFC 터치"
+
+msgid "NFC code"
+msgstr "NFC 코드"
+
+msgid "After the password, a login can also ask for a phone held to the device (NFC tap), for a one-time code the phone reads from the NFC tag, or for the code of an authenticator app. Off by default. The serial console and adb never ask."
+msgstr "비밀번호 다음에 로그인에서 기기에 댄 휴대전화(NFC 터치), 휴대전화가 NFC 태그에서 읽는 일회용 코드 또는 인증 앱의 코드를 추가로 요구할 수 있습니다. 기본값은 꺼짐입니다. 직렬 콘솔과 adb는 절대 묻지 않습니다."
+
+msgid "This device has no NFC tag: only the authenticator app."
+msgstr "이 기기에는 NFC 태그가 없습니다: 인증 앱만 사용할 수 있습니다."
+
+msgid "Method"
+msgstr "방식"
+
+msgid "To change the method, turn the SSH and LuCI logins off first."
+msgstr "방식을 바꾸려면 먼저 SSH와 LuCI 로그인 보호를 끄세요."
+
+msgid "on the internet (kaandikec.com)"
+msgstr "인터넷에서(kaandikec.com)"
+
+msgid "on this device (no internet needed)"
+msgstr "이 기기에서(인터넷 필요 없음)"
+
+msgid "The phone shows the code"
+msgstr "휴대전화가 코드를 표시하는 곳"
+
+msgid "Show the 2FA key"
+msgstr "2FA 키 보기"
+
+msgid "Create the 2FA key"
+msgstr "2FA 키 만들기"
+
+msgid "New 2FA key"
+msgstr "새 2FA 키"
+
+msgid "Make a new 2FA key?"
+msgstr "새 2FA 키를 만들까요?"
+
+msgid "The app then needs the new key; codes of the old one stop working."
+msgstr "앱에 새 키가 필요하며, 이전 키의 코드는 더 이상 작동하지 않습니다."
+
+msgid "Turn off"
+msgstr "끄기"
+
+msgid "Turn on"
+msgstr "켜기"
+
+msgid "Type a current code of your authenticator app first."
+msgstr "먼저 인증 앱의 현재 코드를 입력하세요."
+
+msgid "on"
+msgstr "켜짐"
+
+msgid "off"
+msgstr "꺼짐"
+
+msgid "Where it applies"
+msgstr "적용 대상"
+
+msgid "Code of the app, to turn on"
+msgstr "인증 앱의 코드(켜기용)"
+
+msgid "SSH logins"
+msgstr "SSH 로그인"
+
+msgid "LuCI logins"
+msgstr "LuCI 로그인"
+
+msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
+msgstr "LuCI 로그인 보호가 켜져 있지만 적용되지 않습니다(패키지 업그레이드가 LuCI 또는 rpcd 파일을 교체함). 2분 이내에 복원됩니다."
+
+msgid "Reset pin"
+msgstr "리셋 버튼"
+
+msgid "Held 10 seconds with a pin: the settings go back to the release's (network, Wi-Fi, LuCI, the login protection; the password too), then the device restarts. Yours are kept aside: mu300-reset undo brings them back. Pressed 5 times: the device restarts into Android. Files, installed packages and the VPN settings stay."
+msgstr "핀으로 10초 동안 누르면: 설정이 릴리스의 설정으로 돌아가고(네트워크, Wi-Fi, LuCI, 로그인 보호, 비밀번호도) 기기가 다시 시작됩니다. 기존 설정은 따로 보관됩니다: mu300-reset undo로 되돌릴 수 있습니다. 5번 누르면: 기기가 Android로 다시 시작됩니다. 파일, 설치된 패키지, VPN 설정은 그대로 남습니다."
+
+msgid "Anyone holding the device can use the pin to get past the password and the login protection. Turn it off if that matters more than a way back in."
+msgstr "기기를 손에 든 사람은 누구나 이 버튼으로 비밀번호와 로그인 보호를 우회할 수 있습니다. 되돌아갈 방법보다 그것이 더 중요하다면 끄십시오."
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "이 플러그인이 현재 Unisoc OpenWrt 플랫폼에 연결되는 방식을 설정합니다. 변경해도 대시보드, AT, 잠금, SMS 페이지를 수정할 필요는 없습니다."
 
@@ -2672,9 +2774,6 @@ msgstr "%d(으)로 설정"
 msgid "Enter a number from 1 to 255"
 msgstr "1부터 255까지의 숫자를 입력하세요"
 
-msgid "Turn off"
-msgstr "끄기"
-
 msgid "64 makes every packet leave like the device's own traffic"
 msgstr "64로 하면 모든 패킷이 기기 자체의 트래픽처럼 나갑니다"
 
@@ -3193,9 +3292,6 @@ msgstr "킬 스위치를 켤까요?"
 
 msgid "Turn the kill switch off?"
 msgstr "킬 스위치를 끌까요?"
-
-msgid "Turn on"
-msgstr "켜기"
 
 msgid "unknown"
 msgstr "알 수 없음"
@@ -3886,6 +3982,21 @@ msgstr "패키지 어댑터가 유효한 응답을 주지 않았습니다"
 msgid "Invalid packages operation"
 msgstr "잘못된 패키지 작업"
 
+msgid "Login protection is not available on this system"
+msgstr "이 시스템에서는 로그인 보호를 사용할 수 없습니다"
+
+msgid "Invalid request"
+msgstr "잘못된 요청"
+
+msgid "The setting could not be saved"
+msgstr "설정을 저장할 수 없습니다"
+
+msgid "Not enabled: not a current code of the app"
+msgstr "켜지지 않음: 앱의 현재 코드가 아닙니다"
+
+msgid "The 2FA secret could not be made or read"
+msgstr "2FA 키를 만들거나 읽을 수 없습니다"
+
 msgid "The sizes parameter must be 0 or 1"
 msgstr "sizes 매개변수는 0 또는 1이어야 합니다"
 
@@ -4071,9 +4182,6 @@ msgstr "mu300-extra가 이 시스템에 없습니다"
 
 msgid "Unknown VPN setting"
 msgstr "알 수 없는 VPN 설정"
-
-msgid "The setting could not be saved"
-msgstr "설정을 저장할 수 없습니다"
 
 msgid "The number of lines is 1 to 1000"
 msgstr "줄 수는 1에서 1000 사이여야 합니다"

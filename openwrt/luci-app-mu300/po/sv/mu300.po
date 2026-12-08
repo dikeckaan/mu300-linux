@@ -82,6 +82,12 @@ msgstr "Inställningar"
 msgid "Logs"
 msgstr "Loggar"
 
+msgid "Security"
+msgstr "Säkerhet"
+
+msgid "Login protection"
+msgstr "Inloggningsskydd"
+
 msgid "Packages after an update"
 msgstr "Paket efter en uppdatering"
 
@@ -951,9 +957,6 @@ msgstr "E-postserver"
 
 msgid "Port"
 msgstr "Port"
-
-msgid "Security"
-msgstr "Säkerhet"
 
 msgid "User name"
 msgstr "Användarnamn"
@@ -2098,6 +2101,105 @@ msgstr "LED vid inaktivitet"
 msgid "Ignored lines in power.conf: %s"
 msgstr "Ignorerade rader i power.conf: %s"
 
+msgid "Hold a phone to the device now (within a minute)."
+msgstr "Håll nu en telefon mot enheten (inom en minut)."
+
+msgid "Enabled."
+msgstr "Påslaget."
+
+msgid "Not enabled: no tap was seen."
+msgstr "Inte påslaget: ingen beröring sågs."
+
+msgid "Add this to your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): open the link on the phone, or type the key by hand. Keep it secret: anyone who has it can make the codes."
+msgstr "Lägg till detta i din autentiseringsapp (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): öppna länken på telefonen eller skriv nyckeln för hand. Håll den hemlig: alla som har den kan skapa koderna."
+
+msgid "Open in the authenticator app"
+msgstr "Öppna i autentiseringsappen"
+
+msgid "Authenticator app (2FA code)"
+msgstr "Autentiseringsapp (2FA-kod)"
+
+msgid "NFC tap"
+msgstr "NFC-beröring"
+
+msgid "NFC code"
+msgstr "NFC-kod"
+
+msgid "After the password, a login can also ask for a phone held to the device (NFC tap), for a one-time code the phone reads from the NFC tag, or for the code of an authenticator app. Off by default. The serial console and adb never ask."
+msgstr "Efter lösenordet kan en inloggning också kräva en telefon som hålls mot enheten (NFC-beröring), en engångskod som telefonen läser från NFC-taggen eller koden från en autentiseringsapp. Av som standard. Seriekonsolen och adb frågar aldrig."
+
+msgid "This device has no NFC tag: only the authenticator app."
+msgstr "Den här enheten har ingen NFC-tagg: bara autentiseringsappen."
+
+msgid "Method"
+msgstr "Metod"
+
+msgid "To change the method, turn the SSH and LuCI logins off first."
+msgstr "Stäng först av SSH- och LuCI-inloggningsskyddet för att byta metod."
+
+msgid "on the internet (kaandikec.com)"
+msgstr "på internet (kaandikec.com)"
+
+msgid "on this device (no internet needed)"
+msgstr "på den här enheten (inget internet behövs)"
+
+msgid "The phone shows the code"
+msgstr "Telefonen visar koden"
+
+msgid "Show the 2FA key"
+msgstr "Visa 2FA-nyckeln"
+
+msgid "Create the 2FA key"
+msgstr "Skapa 2FA-nyckeln"
+
+msgid "New 2FA key"
+msgstr "Ny 2FA-nyckel"
+
+msgid "Make a new 2FA key?"
+msgstr "Skapa en ny 2FA-nyckel?"
+
+msgid "The app then needs the new key; codes of the old one stop working."
+msgstr "Appen behöver då den nya nyckeln; koder från den gamla slutar fungera."
+
+msgid "Turn off"
+msgstr "Stäng av"
+
+msgid "Turn on"
+msgstr "Slå på"
+
+msgid "Type a current code of your authenticator app first."
+msgstr "Skriv först en aktuell kod från din autentiseringsapp."
+
+msgid "on"
+msgstr "på"
+
+msgid "off"
+msgstr "av"
+
+msgid "Where it applies"
+msgstr "Var det gäller"
+
+msgid "Code of the app, to turn on"
+msgstr "Appens kod, för att slå på"
+
+msgid "SSH logins"
+msgstr "SSH-inloggningar"
+
+msgid "LuCI logins"
+msgstr "LuCI-inloggningar"
+
+msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
+msgstr "LuCI-inloggningsskyddet är på men inte i kraft (en paketuppgradering ersatte LuCI- eller rpcd-filer); det återställs inom två minuter."
+
+msgid "Reset pin"
+msgstr "Återställningsknapp"
+
+msgid "Held 10 seconds with a pin: the settings go back to the release's (network, Wi-Fi, LuCI, the login protection; the password too), then the device restarts. Yours are kept aside: mu300-reset undo brings them back. Pressed 5 times: the device restarts into Android. Files, installed packages and the VPN settings stay."
+msgstr "Hållen i 10 sekunder med en nål: inställningarna går tillbaka till versionens (nätverk, Wi-Fi, LuCI, inloggningsskyddet; även lösenordet), sedan startar enheten om. Dina läggs undan: mu300-reset undo tar tillbaka dem. Tryckt 5 gånger: enheten startar om i Android. Filer, installerade paket och VPN-inställningarna finns kvar."
+
+msgid "Anyone holding the device can use the pin to get past the password and the login protection. Turn it off if that matters more than a way back in."
+msgstr "Den som håller i enheten kan med knappen ta sig förbi lösenordet och inloggningsskyddet. Stäng av den om det väger tyngre än en väg tillbaka."
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "Ställ in hur detta plugin ansluter till den aktuella Unisoc OpenWrt-plattformen. Ändringar kräver ingen redigering av sidorna för panel, AT, lås eller SMS."
 
@@ -2672,9 +2774,6 @@ msgstr "Sätt %d"
 msgid "Enter a number from 1 to 255"
 msgstr "Ange ett tal från 1 till 255"
 
-msgid "Turn off"
-msgstr "Stäng av"
-
 msgid "64 makes every packet leave like the device's own traffic"
 msgstr "Med 64 lämnar varje paket enheten som dess egen trafik"
 
@@ -3193,9 +3292,6 @@ msgstr "Slå på kill switch?"
 
 msgid "Turn the kill switch off?"
 msgstr "Slå av kill switch?"
-
-msgid "Turn on"
-msgstr "Slå på"
 
 msgid "unknown"
 msgstr "okänd"
@@ -3886,6 +3982,21 @@ msgstr "Paketadaptern gav inget giltigt svar"
 msgid "Invalid packages operation"
 msgstr "Ogiltig paketåtgärd"
 
+msgid "Login protection is not available on this system"
+msgstr "Inloggningsskydd finns inte på det här systemet"
+
+msgid "Invalid request"
+msgstr "Ogiltig begäran"
+
+msgid "The setting could not be saved"
+msgstr "Inställningen kunde inte sparas"
+
+msgid "Not enabled: not a current code of the app"
+msgstr "Inte påslaget: inte en aktuell kod från appen"
+
+msgid "The 2FA secret could not be made or read"
+msgstr "2FA-nyckeln kunde inte skapas eller läsas"
+
 msgid "The sizes parameter must be 0 or 1"
 msgstr "Parametern sizes måste vara 0 eller 1"
 
@@ -4071,9 +4182,6 @@ msgstr "mu300-extra finns inte på det här systemet"
 
 msgid "Unknown VPN setting"
 msgstr "Okänd VPN-inställning"
-
-msgid "The setting could not be saved"
-msgstr "Inställningen kunde inte sparas"
 
 msgid "The number of lines is 1 to 1000"
 msgstr "Antalet rader är 1 till 1000"

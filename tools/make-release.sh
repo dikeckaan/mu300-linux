@@ -358,6 +358,13 @@ cat > "$notes" <<EOF
 Prebuilt images for \`./install.sh\` (ZTE F50 / MU300 and ZTE U30 Air; the installer recognises which). Check your device
 first with \`./install.sh --check\`.
 
+> [!IMPORTANT]
+> **Reset pin (the hole on the device), in Linux.** Held **10 s** with a pin: the settings go back to the release's
+> and the device restarts; **the password is the default again: OpenWrt \`root\` has none (empty), Ubuntu
+> \`ubuntu\` is \`ubuntu\`**; the hotspot has the Wi-Fi name and password of the device's label again, as with Android's reset (\`1234567890\` if there was none); \`mu300-reset undo\` brings the old
+> settings back. Pressed **5 times**: the device restarts into **Android**. Off: \`mu300-reset pin off\` or LuCI →
+> Security. (README: "The reset pin".)
+
 | file | contents |
 |---|---|
 | mu300-kernel.tar.gz | Linux 5.4.254 \`Image\` and modules (with the U30 Air's own in \`modules-u30air/\`), with the patches of \`kernel/patches\` (among them: no panic when a network namespace goes away, #103, and the Wi-Fi driver's routine lines no longer at error level, #140), static busybox, logdw and e2fsck for the boot image, the installers' static password checker \`mu300-pwcheck\`, and the generic boot ramdisk segment \`mu300-update\` uses |

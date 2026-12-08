@@ -1030,6 +1030,12 @@ for os in $OSES; do
     if [ "${SD_MODE:-0}" = 1 ]; then sd_fstab $R; fi
     mkdir -p $R/etc/mu300
     install_device_model "$R"
+    # the hotspot of Android - the device's label, unless it was changed there - for mu300-reset: the reset pin puts it
+    # back as Android's reset does. Written at every install that reads it; nothing else changes it
+    if [ -n "$ssid" ]; then
+        ( umask 077; printf 'SSID=%s\nPSK=%s\n' "$ssid" "$psk" > $R/etc/mu300/hotspot.factory )
+        chmod 600 $R/etc/mu300/hotspot.factory
+    fi
     if [ -n "$ssid" ] && ! { [ "${UPDATE:-0}" = 1 ] && [ -s $R/etc/mu300/hotspot.conf ]; }; then
         umask 077
         printf 'SSID=%s\nPSK=%s\nBAND=5\nCHANNEL=auto\nCOUNTRY=TR\n' "$ssid" "$psk" > $R/etc/mu300/hotspot.conf
@@ -1066,6 +1072,14 @@ esac
 rm -f $M/boot/installed.tag
 [ -n "$ssid" ] && say "hotspot: SSID $ssid imported (passphrase ${#psk} chars)"
 say "installed: $(ls -d $M/ubuntu $M/openwrt $M/openwrt-luci 2>/dev/null | sed "s|$M/||g" | tr '\n' ' ')boot-os=$BOOT_OS default-linux=$DEFAULT_LINUX"
+# the reset pin, where nobody misses it (mu300-reset; README "The reset pin")
+say "=================================================================="
+say "RESET PIN (the hole on the device), in Linux:"
+say "  held 10 s: settings back to the release, then a restart; the password is"
+say "  the default again: OpenWrt root has none (empty), Ubuntu ubuntu/ubuntu"
+say "  pressed 5 times: restart into Android"
+say "  undo a reset: mu300-reset undo   turn the pin off: mu300-reset pin off"
+say "=================================================================="
 sd_mark_internal
 # the card's dirty pages go out now, bounded like the other card stages (the unmount in sd_exit then has little
 # left to wait for); a timeout here is a failure like any other: the OK line never comes, nothing is armed

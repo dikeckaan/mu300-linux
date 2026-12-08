@@ -82,6 +82,12 @@ msgstr "Nastavení"
 msgid "Logs"
 msgstr "Protokoly"
 
+msgid "Security"
+msgstr "Zabezpečení"
+
+msgid "Login protection"
+msgstr "Ochrana přihlášení"
+
 msgid "Packages after an update"
 msgstr "Balíčky po aktualizaci"
 
@@ -951,9 +957,6 @@ msgstr "Poštovní server"
 
 msgid "Port"
 msgstr "Port"
-
-msgid "Security"
-msgstr "Zabezpečení"
 
 msgid "User name"
 msgstr "Uživatelské jméno"
@@ -2098,6 +2101,105 @@ msgstr "LED při nečinnosti"
 msgid "Ignored lines in power.conf: %s"
 msgstr "Ignorované řádky v power.conf: %s"
 
+msgid "Hold a phone to the device now (within a minute)."
+msgstr "Přiložte nyní telefon k zařízení (do minuty)."
+
+msgid "Enabled."
+msgstr "Zapnuto."
+
+msgid "Not enabled: no tap was seen."
+msgstr "Nezapnuto: nebylo zjištěno přiložení."
+
+msgid "Add this to your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): open the link on the phone, or type the key by hand. Keep it secret: anyone who has it can make the codes."
+msgstr "Přidejte to do své ověřovací aplikace (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): otevřete odkaz v telefonu nebo zadejte klíč ručně. Uchovejte ho v tajnosti: kdo ho má, může vytvářet kódy."
+
+msgid "Open in the authenticator app"
+msgstr "Otevřít v ověřovací aplikaci"
+
+msgid "Authenticator app (2FA code)"
+msgstr "Ověřovací aplikace (kód 2FA)"
+
+msgid "NFC tap"
+msgstr "Přiložení NFC"
+
+msgid "NFC code"
+msgstr "Kód NFC"
+
+msgid "After the password, a login can also ask for a phone held to the device (NFC tap), for a one-time code the phone reads from the NFC tag, or for the code of an authenticator app. Off by default. The serial console and adb never ask."
+msgstr "Po hesle může přihlášení vyžadovat také telefon přiložený k zařízení (přiložení NFC), jednorázový kód, který telefon přečte z NFC štítku, nebo kód ověřovací aplikace. Ve výchozím stavu vypnuto. Sériová konzole a adb se nikdy neptají."
+
+msgid "This device has no NFC tag: only the authenticator app."
+msgstr "Toto zařízení nemá NFC štítek: pouze ověřovací aplikace."
+
+msgid "Method"
+msgstr "Metoda"
+
+msgid "To change the method, turn the SSH and LuCI logins off first."
+msgstr "Chcete-li změnit metodu, nejprve vypněte přihlášení přes SSH a LuCI."
+
+msgid "on the internet (kaandikec.com)"
+msgstr "na internetu (kaandikec.com)"
+
+msgid "on this device (no internet needed)"
+msgstr "na tomto zařízení (bez internetu)"
+
+msgid "The phone shows the code"
+msgstr "Telefon zobrazí kód"
+
+msgid "Show the 2FA key"
+msgstr "Zobrazit klíč 2FA"
+
+msgid "Create the 2FA key"
+msgstr "Vytvořit klíč 2FA"
+
+msgid "New 2FA key"
+msgstr "Nový klíč 2FA"
+
+msgid "Make a new 2FA key?"
+msgstr "Vytvořit nový klíč 2FA?"
+
+msgid "The app then needs the new key; codes of the old one stop working."
+msgstr "Aplikace pak bude potřebovat nový klíč; kódy starého přestanou fungovat."
+
+msgid "Turn off"
+msgstr "Vypnout"
+
+msgid "Turn on"
+msgstr "Zapnout"
+
+msgid "Type a current code of your authenticator app first."
+msgstr "Nejprve zadejte aktuální kód z ověřovací aplikace."
+
+msgid "on"
+msgstr "zap."
+
+msgid "off"
+msgstr "vyp."
+
+msgid "Where it applies"
+msgstr "Kde platí"
+
+msgid "Code of the app, to turn on"
+msgstr "Kód z aplikace, pro zapnutí"
+
+msgid "SSH logins"
+msgstr "Přihlášení SSH"
+
+msgid "LuCI logins"
+msgstr "Přihlášení LuCI"
+
+msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
+msgstr "Přihlášení LuCI jsou zapnutá, ale neplatí (aktualizace balíčku nahradila soubory LuCI nebo rpcd); obnoví se do dvou minut."
+
+msgid "Reset pin"
+msgstr "Resetovací tlačítko"
+
+msgid "Held 10 seconds with a pin: the settings go back to the release's (network, Wi-Fi, LuCI, the login protection; the password too), then the device restarts. Yours are kept aside: mu300-reset undo brings them back. Pressed 5 times: the device restarts into Android. Files, installed packages and the VPN settings stay."
+msgstr "Podrženo jehlou 10 sekund: nastavení se vrátí na nastavení vydání (síť, Wi-Fi, LuCI, ochrana přihlášení; i heslo), pak se zařízení restartuje. Vaše se odloží stranou: mu300-reset undo je vrátí. Stisknuto 5krát: zařízení se restartuje do Androidu. Soubory, nainstalované balíčky a nastavení VPN zůstanou."
+
+msgid "Anyone holding the device can use the pin to get past the password and the login protection. Turn it off if that matters more than a way back in."
+msgstr "Kdokoli drží zařízení, může tlačítkem obejít heslo a ochranu přihlášení. Vypněte ho, pokud je to důležitější než cesta zpět."
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "Nastavte, jak se tento plugin připojuje k aktuální platformě Unisoc OpenWrt. Změny nevyžadují úpravu stránek přehledu, AT, zámků ani SMS."
 
@@ -2672,9 +2774,6 @@ msgstr "Nastavit %d"
 msgid "Enter a number from 1 to 255"
 msgstr "Zadejte číslo od 1 do 255"
 
-msgid "Turn off"
-msgstr "Vypnout"
-
 msgid "64 makes every packet leave like the device's own traffic"
 msgstr "S 64 odchází každý paket jako vlastní provoz zařízení"
 
@@ -3193,9 +3292,6 @@ msgstr "Zapnout kill switch?"
 
 msgid "Turn the kill switch off?"
 msgstr "Vypnout kill switch?"
-
-msgid "Turn on"
-msgstr "Zapnout"
 
 msgid "unknown"
 msgstr "neznámé"
@@ -3886,6 +3982,21 @@ msgstr "Adaptér balíčků nevrátil platnou odpověď"
 msgid "Invalid packages operation"
 msgstr "Neplatná operace s balíčky"
 
+msgid "Login protection is not available on this system"
+msgstr "Ochrana přihlášení není v tomto systému k dispozici"
+
+msgid "Invalid request"
+msgstr "Neplatný požadavek"
+
+msgid "The setting could not be saved"
+msgstr "Nastavení nelze uložit"
+
+msgid "Not enabled: not a current code of the app"
+msgstr "Nezapnuto: není to aktuální kód aplikace"
+
+msgid "The 2FA secret could not be made or read"
+msgstr "Klíč 2FA nelze vytvořit ani přečíst"
+
 msgid "The sizes parameter must be 0 or 1"
 msgstr "Parametr sizes musí být 0 nebo 1"
 
@@ -4071,9 +4182,6 @@ msgstr "mu300-extra v tomto systému není"
 
 msgid "Unknown VPN setting"
 msgstr "Neznámé nastavení VPN"
-
-msgid "The setting could not be saved"
-msgstr "Nastavení nelze uložit"
 
 msgid "The number of lines is 1 to 1000"
 msgstr "Počet řádků je 1 až 1000"

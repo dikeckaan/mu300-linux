@@ -937,3 +937,8 @@ USB of Android: adb only for this run (was {1}; MTP can stall the connection, Wi
 Android kept its USB functions ({1}); going on with them	Android USB işlevlerini korudu ({1}); onlarla devam ediliyor
 the device did not come back on adb within {1} seconds after its USB was set to adb only: unplug it and plug it in again (or restart Android), then run this again (MU300_USB_ADB_ONLY=0 leaves the USB as it is)	USB'si yalnızca adb yapıldıktan sonra cihaz {1} saniye içinde adb'ye geri gelmedi: çıkarıp yeniden takın (ya da Android'i yeniden başlatın), sonra bunu yeniden çalıştırın (MU300_USB_ADB_ONLY=0 USB'yi olduğu gibi bırakır)
 USB of Android set back to {1}	Android'in USB'si yeniden {1} yapıldı
+RESET PIN (the hole on the device), in Linux:	SIFIRLAMA DELİĞİ (cihazdaki delik), Linux'tayken:
+  held 10 s: settings back to the release, then a restart; the password	  10 sn basılı tutun: ayarlar sürümünkine döner, cihaz yeniden başlar; şifre
+  is the default again: OpenWrt root has none (empty), Ubuntu ubuntu/ubuntu	  varsayılana döner: OpenWrt root şifresiz (boş), Ubuntu ubuntu/ubuntu
+  pressed 5 times: restart into Android	  5 kez basın: Android'e yeniden başlar
+  undo a reset: mu300-reset undo   turn the pin off: mu300-reset pin off	  sıfırlamayı geri al: mu300-reset undo   deliği kapat: mu300-reset pin off

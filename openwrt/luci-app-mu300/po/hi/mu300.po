@@ -82,6 +82,12 @@ msgstr "सेटिंग्स"
 msgid "Logs"
 msgstr "लॉग"
 
+msgid "Security"
+msgstr "सुरक्षा"
+
+msgid "Login protection"
+msgstr "लॉगिन सुरक्षा"
+
 msgid "Packages after an update"
 msgstr "अपडेट के बाद पैकेज"
 
@@ -951,9 +957,6 @@ msgstr "मेल सर्वर"
 
 msgid "Port"
 msgstr "पोर्ट"
-
-msgid "Security"
-msgstr "सुरक्षा"
 
 msgid "User name"
 msgstr "उपयोगकर्ता नाम"
@@ -2098,6 +2101,105 @@ msgstr "निष्क्रिय होने पर LED"
 msgid "Ignored lines in power.conf: %s"
 msgstr "power.conf में अनदेखी की गई पंक्तियाँ: %s"
 
+msgid "Hold a phone to the device now (within a minute)."
+msgstr "अब फ़ोन को डिवाइस के पास लाएँ (एक मिनट के भीतर)।"
+
+msgid "Enabled."
+msgstr "चालू किया गया।"
+
+msgid "Not enabled: no tap was seen."
+msgstr "चालू नहीं हुआ: कोई टैप नहीं दिखा।"
+
+msgid "Add this to your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): open the link on the phone, or type the key by hand. Keep it secret: anyone who has it can make the codes."
+msgstr "इसे अपने ऑथेंटिकेटर ऐप (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...) में जोड़ें: फ़ोन पर लिंक खोलें, या कुंजी हाथ से लिखें। इसे गुप्त रखें: जिसके पास यह है वह कोड बना सकता है।"
+
+msgid "Open in the authenticator app"
+msgstr "ऑथेंटिकेटर ऐप में खोलें"
+
+msgid "Authenticator app (2FA code)"
+msgstr "ऑथेंटिकेटर ऐप (2FA कोड)"
+
+msgid "NFC tap"
+msgstr "NFC टैप"
+
+msgid "NFC code"
+msgstr "NFC कोड"
+
+msgid "After the password, a login can also ask for a phone held to the device (NFC tap), for a one-time code the phone reads from the NFC tag, or for the code of an authenticator app. Off by default. The serial console and adb never ask."
+msgstr "पासवर्ड के बाद, लॉगिन डिवाइस के पास लाया गया फ़ोन (NFC टैप), NFC टैग से फ़ोन द्वारा पढ़ा गया एक बार का कोड, या ऑथेंटिकेटर ऐप का कोड भी माँग सकता है। डिफ़ॉल्ट रूप से बंद। सीरियल कंसोल और adb कभी नहीं माँगते।"
+
+msgid "This device has no NFC tag: only the authenticator app."
+msgstr "इस डिवाइस में NFC टैग नहीं है: केवल ऑथेंटिकेटर ऐप।"
+
+msgid "Method"
+msgstr "तरीका"
+
+msgid "To change the method, turn the SSH and LuCI logins off first."
+msgstr "तरीका बदलने के लिए पहले SSH और LuCI लॉगिन बंद करें।"
+
+msgid "on the internet (kaandikec.com)"
+msgstr "इंटरनेट पर (kaandikec.com)"
+
+msgid "on this device (no internet needed)"
+msgstr "इस डिवाइस पर (इंटरनेट की ज़रूरत नहीं)"
+
+msgid "The phone shows the code"
+msgstr "फ़ोन कोड यहाँ दिखाता है"
+
+msgid "Show the 2FA key"
+msgstr "2FA कुंजी दिखाएँ"
+
+msgid "Create the 2FA key"
+msgstr "2FA कुंजी बनाएँ"
+
+msgid "New 2FA key"
+msgstr "नई 2FA कुंजी"
+
+msgid "Make a new 2FA key?"
+msgstr "नई 2FA कुंजी बनाएँ?"
+
+msgid "The app then needs the new key; codes of the old one stop working."
+msgstr "तब ऐप को नई कुंजी चाहिए; पुरानी कुंजी के कोड काम नहीं करेंगे।"
+
+msgid "Turn off"
+msgstr "बंद करें"
+
+msgid "Turn on"
+msgstr "चालू करें"
+
+msgid "Type a current code of your authenticator app first."
+msgstr "पहले अपने ऑथेंटिकेटर ऐप का वर्तमान कोड लिखें।"
+
+msgid "on"
+msgstr "चालू"
+
+msgid "off"
+msgstr "बंद"
+
+msgid "Where it applies"
+msgstr "कहाँ लागू होता है"
+
+msgid "Code of the app, to turn on"
+msgstr "ऐप का कोड, चालू करने के लिए"
+
+msgid "SSH logins"
+msgstr "SSH लॉगिन"
+
+msgid "LuCI logins"
+msgstr "LuCI लॉगिन"
+
+msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
+msgstr "LuCI लॉगिन चालू हैं पर लागू नहीं (किसी पैकेज अपग्रेड ने LuCI या rpcd फ़ाइलें बदल दीं); दो मिनट में वापस लगा दिया जाता है।"
+
+msgid "Reset pin"
+msgstr "रीसेट पिन"
+
+msgid "Held 10 seconds with a pin: the settings go back to the release's (network, Wi-Fi, LuCI, the login protection; the password too), then the device restarts. Yours are kept aside: mu300-reset undo brings them back. Pressed 5 times: the device restarts into Android. Files, installed packages and the VPN settings stay."
+msgstr "पिन से 10 सेकंड दबाए रखने पर: सेटिंग्स रिलीज़ की सेटिंग्स पर लौट जाती हैं (नेटवर्क, Wi-Fi, LuCI, लॉगिन सुरक्षा; पासवर्ड भी), फिर डिवाइस फिर से शुरू होता है। आपकी सेटिंग्स अलग रख दी जाती हैं: mu300-reset undo उन्हें वापस लाता है। 5 बार दबाने पर: डिवाइस Android में फिर से शुरू होता है। फ़ाइलें, इंस्टॉल किए गए पैकेज और VPN सेटिंग्स बनी रहती हैं।"
+
+msgid "Anyone holding the device can use the pin to get past the password and the login protection. Turn it off if that matters more than a way back in."
+msgstr "डिवाइस हाथ में रखने वाला कोई भी व्यक्ति पिन से पासवर्ड और लॉगिन सुरक्षा को पार कर सकता है। अगर यह वापसी के रास्ते से ज़्यादा मायने रखता है तो इसे बंद करें।"
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "कॉन्फ़िगर करें कि यह प्लगइन वर्तमान Unisoc OpenWrt प्लेटफ़ॉर्म से कैसे जुड़ता है। बदलावों के लिए डैशबोर्ड, AT, लॉक या SMS पेजों को संपादित करने की ज़रूरत नहीं है।"
 
@@ -2672,9 +2774,6 @@ msgstr "%d सेट करें"
 msgid "Enter a number from 1 to 255"
 msgstr "1 से 255 तक की संख्या दर्ज करें"
 
-msgid "Turn off"
-msgstr "बंद करें"
-
 msgid "64 makes every packet leave like the device's own traffic"
 msgstr "64 से हर पैकेट डिवाइस के अपने ट्रैफ़िक की तरह बाहर जाता है"
 
@@ -3193,9 +3292,6 @@ msgstr "Kill switch चालू करें?"
 
 msgid "Turn the kill switch off?"
 msgstr "Kill switch बंद करें?"
-
-msgid "Turn on"
-msgstr "चालू करें"
 
 msgid "unknown"
 msgstr "अज्ञात"
@@ -3886,6 +3982,21 @@ msgstr "पैकेज एडेप्टर ने मान्य जवा�
 msgid "Invalid packages operation"
 msgstr "अमान्य पैकेज क्रिया"
 
+msgid "Login protection is not available on this system"
+msgstr "इस सिस्टम पर लॉगिन सुरक्षा उपलब्ध नहीं है"
+
+msgid "Invalid request"
+msgstr "अमान्य अनुरोध"
+
+msgid "The setting could not be saved"
+msgstr "सेटिंग सहेजी नहीं जा सकी"
+
+msgid "Not enabled: not a current code of the app"
+msgstr "चालू नहीं हुआ: ऐप का वर्तमान कोड नहीं"
+
+msgid "The 2FA secret could not be made or read"
+msgstr "2FA कुंजी बनाई या पढ़ी नहीं जा सकी"
+
 msgid "The sizes parameter must be 0 or 1"
 msgstr "sizes पैरामीटर 0 या 1 होना चाहिए"
 
@@ -4071,9 +4182,6 @@ msgstr "mu300-extra इस सिस्टम पर नहीं है"
 
 msgid "Unknown VPN setting"
 msgstr "अज्ञात VPN सेटिंग"
-
-msgid "The setting could not be saved"
-msgstr "सेटिंग सहेजी नहीं जा सकी"
 
 msgid "The number of lines is 1 to 1000"
 msgstr "पंक्तियों की संख्या 1 से 1000 है"

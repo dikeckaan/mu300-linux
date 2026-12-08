@@ -82,6 +82,12 @@ msgstr "Налаштування"
 msgid "Logs"
 msgstr "Журнали"
 
+msgid "Security"
+msgstr "Захист"
+
+msgid "Login protection"
+msgstr "Захист входу"
+
 msgid "Packages after an update"
 msgstr "Пакети після оновлення"
 
@@ -951,9 +957,6 @@ msgstr "Поштовий сервер"
 
 msgid "Port"
 msgstr "Порт"
-
-msgid "Security"
-msgstr "Захист"
 
 msgid "User name"
 msgstr "Ім'я користувача"
@@ -2098,6 +2101,105 @@ msgstr "Індикатори в простої"
 msgid "Ignored lines in power.conf: %s"
 msgstr "Ігноровані рядки в power.conf: %s"
 
+msgid "Hold a phone to the device now (within a minute)."
+msgstr "Піднесіть телефон до пристрою (протягом хвилини)."
+
+msgid "Enabled."
+msgstr "Увімкнено."
+
+msgid "Not enabled: no tap was seen."
+msgstr "Не увімкнено: дотик не виявлено."
+
+msgid "Add this to your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): open the link on the phone, or type the key by hand. Keep it secret: anyone who has it can make the codes."
+msgstr "Додайте це до застосунку-автентифікатора (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): відкрийте посилання на телефоні або введіть ключ вручну. Тримайте його в таємниці: будь-хто, хто його має, може створювати коди."
+
+msgid "Open in the authenticator app"
+msgstr "Відкрити в застосунку-автентифікаторі"
+
+msgid "Authenticator app (2FA code)"
+msgstr "Застосунок-автентифікатор (код 2FA)"
+
+msgid "NFC tap"
+msgstr "Дотик NFC"
+
+msgid "NFC code"
+msgstr "Код NFC"
+
+msgid "After the password, a login can also ask for a phone held to the device (NFC tap), for a one-time code the phone reads from the NFC tag, or for the code of an authenticator app. Off by default. The serial console and adb never ask."
+msgstr "Після пароля вхід може також вимагати телефон, піднесений до пристрою (дотик NFC), одноразовий код, який телефон зчитує з NFC-мітки, або код застосунку-автентифікатора. Типово вимкнено. Послідовна консоль і adb ніколи не питають."
+
+msgid "This device has no NFC tag: only the authenticator app."
+msgstr "Цей пристрій не має NFC-мітки: лише застосунок-автентифікатор."
+
+msgid "Method"
+msgstr "Спосіб"
+
+msgid "To change the method, turn the SSH and LuCI logins off first."
+msgstr "Щоб змінити спосіб, спершу вимкніть вхід через SSH і LuCI."
+
+msgid "on the internet (kaandikec.com)"
+msgstr "в інтернеті (kaandikec.com)"
+
+msgid "on this device (no internet needed)"
+msgstr "на цьому пристрої (інтернет не потрібен)"
+
+msgid "The phone shows the code"
+msgstr "Телефон показує код"
+
+msgid "Show the 2FA key"
+msgstr "Показати ключ 2FA"
+
+msgid "Create the 2FA key"
+msgstr "Створити ключ 2FA"
+
+msgid "New 2FA key"
+msgstr "Новий ключ 2FA"
+
+msgid "Make a new 2FA key?"
+msgstr "Створити новий ключ 2FA?"
+
+msgid "The app then needs the new key; codes of the old one stop working."
+msgstr "Застосунку тоді потрібен новий ключ; коди старого перестануть працювати."
+
+msgid "Turn off"
+msgstr "Вимкнути"
+
+msgid "Turn on"
+msgstr "Увімкнути"
+
+msgid "Type a current code of your authenticator app first."
+msgstr "Спершу введіть поточний код застосунку-автентифікатора."
+
+msgid "on"
+msgstr "увімк."
+
+msgid "off"
+msgstr "вимк."
+
+msgid "Where it applies"
+msgstr "Де діє"
+
+msgid "Code of the app, to turn on"
+msgstr "Код застосунку, щоб увімкнути"
+
+msgid "SSH logins"
+msgstr "Вхід через SSH"
+
+msgid "LuCI logins"
+msgstr "Вхід у LuCI"
+
+msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
+msgstr "Вхід у LuCI увімкнено, але він не діє (оновлення пакетів замінило файли LuCI або rpcd); його буде відновлено протягом двох хвилин."
+
+msgid "Reset pin"
+msgstr "Кнопка скидання"
+
+msgid "Held 10 seconds with a pin: the settings go back to the release's (network, Wi-Fi, LuCI, the login protection; the password too), then the device restarts. Yours are kept aside: mu300-reset undo brings them back. Pressed 5 times: the device restarts into Android. Files, installed packages and the VPN settings stay."
+msgstr "Утримання голкою 10 секунд: налаштування повертаються до налаштувань випуску (мережа, Wi-Fi, LuCI, захист входу; пароль теж), потім пристрій перезавантажується. Ваші відкладаються: mu300-reset undo повертає їх. 5 натискань: пристрій перезавантажується в Android. Файли, встановлені пакети й налаштування VPN залишаються."
+
+msgid "Anyone holding the device can use the pin to get past the password and the login protection. Turn it off if that matters more than a way back in."
+msgstr "Будь-хто, хто тримає пристрій, може кнопкою обійти пароль і захист входу. Вимкніть її, якщо це важливіше за шлях назад."
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "Налаштування підключення цього плагіна до поточної платформи Unisoc OpenWrt. Зміни не потребують редагування сторінок панелі, AT, фіксації чи SMS."
 
@@ -2672,9 +2774,6 @@ msgstr "Задати %d"
 msgid "Enter a number from 1 to 255"
 msgstr "Введіть число від 1 до 255"
 
-msgid "Turn off"
-msgstr "Вимкнути"
-
 msgid "64 makes every packet leave like the device's own traffic"
 msgstr "З 64 кожен пакет виходить як власний трафік пристрою"
 
@@ -3193,9 +3292,6 @@ msgstr "Увімкнути kill switch?"
 
 msgid "Turn the kill switch off?"
 msgstr "Вимкнути kill switch?"
-
-msgid "Turn on"
-msgstr "Увімкнути"
 
 msgid "unknown"
 msgstr "невідомо"
@@ -3886,6 +3982,21 @@ msgstr "Адаптер пакетів не дав коректної відпо�
 msgid "Invalid packages operation"
 msgstr "Недійсна операція з пакетами"
 
+msgid "Login protection is not available on this system"
+msgstr "Захист входу недоступний у цій системі"
+
+msgid "Invalid request"
+msgstr "Неправильний запит"
+
+msgid "The setting could not be saved"
+msgstr "Не вдалося зберегти параметр"
+
+msgid "Not enabled: not a current code of the app"
+msgstr "Не увімкнено: це не поточний код застосунку"
+
+msgid "The 2FA secret could not be made or read"
+msgstr "Не вдалося створити або прочитати ключ 2FA"
+
 msgid "The sizes parameter must be 0 or 1"
 msgstr "Параметр sizes має дорівнювати 0 або 1"
 
@@ -4071,9 +4182,6 @@ msgstr "mu300-extra відсутній у цій системі"
 
 msgid "Unknown VPN setting"
 msgstr "Невідоме налаштування VPN"
-
-msgid "The setting could not be saved"
-msgstr "Не вдалося зберегти параметр"
 
 msgid "The number of lines is 1 to 1000"
 msgstr "Кількість рядків - від 1 до 1000"

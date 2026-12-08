@@ -12831,6 +12831,35 @@ unit's LE link and its GATT exchange again within a second after boot, and BR/ED
 **Not checked:** 7.3 (both patches apply to 7.3.1; not built for it here), a bonded LE peer with an IRK
 (0035's path), Ubuntu, the U30 Air and the V50.
 
+### 244. The reset pin: a key Linux sees, and what a settings reset has to take away (V50, 2026-12-08)
+**The pin.** The reset hole of the V50 is not wired to the PMIC's hardware reset: a short press with a pin rebooted
+nothing, and `/proc/interrupts` counted it on `sprd-pmic-eic 1 Edge Volume Up Key` (gpio-keys; the device tree's
+`linux,code` is 0x73, KEY_VOLUMEUP). The V50 has no volume keys of its own; the F50's gpio-keys has the same line
+(§20). `mu300-buttons` takes 115 as the pin: held 10 s (`mu300-keys -x 10000`, which prints `115 xlong` once),
+`mu300-reset settings`; pressed 5 times, each within 2 s of the one before, `mu300-next-boot android` and a reboot.
+Both run in their own session (`setsid`): the reboot stops the buttons service first. Measured on the V50 with the
+actions replaced by loggers: the fifth press and the tenth second each gave their action once, 19 s apart.
+**What a reset has to take away.** The first real reset left a device with no LAN, no hotspot and no logd: OpenWrt's
+`/etc/config/network` and `system` are not in the image; `lib/preinit/82_config_generate` writes them, but only when
+`/etc/board.json` is missing, and the reset had left that file. Without them the next boot had nothing on br-lan
+(the USB host got no DHCP lease, 169.254 only; the device answered on IPv6 link-local, where the empty root password
+let us in). `etc/board.json` is now one of the reset's paths, and `network`, `system` and `wireless` are always taken
+away even though no file of the image's has their name (the rule that keeps a package's own `/etc/config` file would
+have kept them). Second reset: network, system and wireless made again within the first boot, br-lan at
+192.168.79.1, the hotspot up with the label's name and password, root with no password, `/bin/ash`, LuCI's login
+page, the VPN settings and dropbear's host keys kept; `mu300-reset undo` brought every file back (and the device's
+own IPv6 prefix) after one more boot.
+**The SIM and the V50's card.** The third reset (with wan carried over by a first-boot script) still came up on card
+0: `mu300-sim v50-boot` sets the card's switch before the modem starts, long before `/etc/uci-defaults` run, so wan had
+no `v50_card` yet. The reset now also writes `/etc/mu300/sim-reset` (`slot=`, `card=`), which `lib/sim-config.sh`
+reads only while wan has no value, and the wan script removes it. Fourth reset: card 3 at the first boot, mobile data
+29 s after the start, the VPN's tunnel up with its exit address and a page fetched through it by the device; undo and
+one more boot brought the user's settings back with card 3 and data.
+**The label's Wi-Fi.** No readable partition holds it (§18; searched again on the V50: miscdata, prodnv, ztecfg,
+ztepersist, persist, calinv, isedata). The installer has it from Android (`WifiConfigStoreSoftAp.xml`, the label's
+values unless changed there) and now keeps it in `/etc/mu300/hotspot.factory`, which the reset never changes; a
+device with no password there gets `1234567890`, as a stock device does.
+
 ### 245. The global ZTE V50 (`MU3351_GEN_HKV1.0.0B03`): it installs as the Chinese one does
 
 **Status: offline only.** This entry comes from a firmware dump of a global V50 (`v50_b03.7z`, the owner's,

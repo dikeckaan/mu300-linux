@@ -74,6 +74,9 @@ var callCpuVoltageSet = rpc.declare({ object: 'mu300dash', method: 'cpu_voltage_
 	params: [ 'op', 'offsets', 'confirm', 'minutes' ], expect: { '': {} }, nobatch: true });
 var callPackagesGet = rpc.declare({ object: 'mu300dash', method: 'packages_get', expect: { '': {} }, nobatch: true });
 var callPackagesAct = rpc.declare({ object: 'mu300dash', method: 'packages_act', params: [ 'op' ], expect: { '': {} }, nobatch: true });
+var callSecurityGet = rpc.declare({ object: 'mu300dash', method: 'security_get', expect: { '': {} }, nobatch: true });
+var callSecuritySet = rpc.declare({ object: 'mu300dash', method: 'security_set', params: [ 'key', 'value' ], expect: { '': {} }, nobatch: true });
+var callSecurityAct = rpc.declare({ object: 'mu300dash', method: 'security_act', params: [ 'op', 'code' ], expect: { '': {} }, nobatch: true });
 /* System > Update: what is installed and offered, the one update task, and every action (each parameter a fixed word,
  * a release tag, a size or a SHA-256; the backend checks them again) */
 var callUpdateGet = rpc.declare({ object: 'mu300dash', method: 'update_get', params: [ 'sizes' ], expect: { '': {} }, nobatch: true });
@@ -816,6 +819,7 @@ return baseclass.extend({
 	callFwdGet: callFwdGet, callFwdSet: callFwdSet, callFwdTest: callFwdTest, callFwdLogClear: callFwdLogClear,
 	callCpuGet: callCpuGet, callCpuSet: callCpuSet, callCpuTune: callCpuTune, callCpuVoltageGet: callCpuVoltageGet, callCpuVoltageSet: callCpuVoltageSet,
 	callPackagesGet: callPackagesGet, callPackagesAct: callPackagesAct,
+	callSecurityGet: callSecurityGet, callSecuritySet: callSecuritySet, callSecurityAct: callSecurityAct,
 	callUpdateGet: callUpdateGet, callUpdateJob: callUpdateJob, callUpdateAct: callUpdateAct,
 	callBackupExport: callBackupExport, callBackupImport: callBackupImport, callBackupJob: callBackupJob,
 	callTrafficGet: callTrafficGet, callTrafficSet: callTrafficSet, callNetDev: callNetDev, netDev: netDev,

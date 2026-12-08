@@ -937,3 +937,8 @@ USB of Android: adb only for this run (was {1}; MTP can stall the connection, Wi
 Android kept its USB functions ({1}); going on with them	Android 保留了其 USB 功能（{1}）；继续使用这些功能
 the device did not come back on adb within {1} seconds after its USB was set to adb only: unplug it and plug it in again (or restart Android), then run this again (MU300_USB_ADB_ONLY=0 leaves the USB as it is)	USB 设为仅 adb 后，设备在 {1} 秒内没有重新出现在 adb 上：请拔下后重新插入（或重启 Android），然后再次运行（MU300_USB_ADB_ONLY=0 保持 USB 不变）
 USB of Android set back to {1}	Android 的 USB 已恢复为 {1}
+RESET PIN (the hole on the device), in Linux:	复位孔（设备上的小孔），在 Linux 中：
+  held 10 s: settings back to the release, then a restart; the password	  按住 10 秒：设置恢复为该版本的设置，然后重启；密码
+  is the default again: OpenWrt root has none (empty), Ubuntu ubuntu/ubuntu	  恢复为默认：OpenWrt root 无密码（空），Ubuntu ubuntu/ubuntu
+  pressed 5 times: restart into Android	  按 5 次：重启进入 Android
+  undo a reset: mu300-reset undo   turn the pin off: mu300-reset pin off	  撤销复位：mu300-reset undo   关闭复位孔：mu300-reset pin off

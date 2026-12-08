@@ -266,7 +266,8 @@ class Inventory(Mu300Dash):
                'ttl_get', 'ttl_set', 'led_get', 'led_set', 'tcp_get', 'tcp_set', 'boot_get', 'cpu_get', 'cpu_set', 'cpu_tune', 'cpu_voltage_get', 'cpu_voltage_set', 'forward_get',
                'forward_set', 'forward_test',
                'forward_log_clear', 'traffic_get', 'traffic_set', 'packages_get', 'packages_act', 'sim_get', 'sim_set', 'simcard_get', 'simcard_set',
-               'update_get', 'update_job', 'update_act', 'backup_export', 'backup_import', 'backup_job'}
+               'update_get', 'update_job', 'update_act', 'backup_export', 'backup_import', 'backup_job',
+               'security_get', 'security_set', 'security_act'}
 
     def test_list_declares_every_method(self):
         for shell in self.each_shell():
@@ -1510,10 +1511,10 @@ class Backup(Mu300Dash):
 class Acl(unittest.TestCase):
     # SMS bodies (one-time codes) and the AT history (AT+CPIN PINs) are not for read-only users (ruling R14)
     READ = {'sysinfo', 'status', 'signal', 'lock_get', 'lock_job', 'usb_get', 'usb_net_list', 'lang_get', 'power_get', 'ttl_get', 'led_get',
-            'tcp_get', 'boot_get', 'cpu_get', 'cpu_voltage_get', 'traffic_get', 'ops_log', 'packages_get', 'sim_get', 'simcard_get', 'update_get', 'update_job'}
+            'tcp_get', 'boot_get', 'cpu_get', 'cpu_voltage_get', 'traffic_get', 'ops_log', 'packages_get', 'security_get', 'sim_get', 'simcard_get', 'update_get', 'update_job'}
     WRITE = {'act', 'at', 'at_job', 'at_history', 'lock_set', 'sms_list', 'sms_show', 'sms_send', 'sms_job', 'sms_delete', 'sms_sync',
              'usb_set', 'usb_net_add', 'lang_set', 'power_set', 'ttl_set', 'led_set', 'tcp_set', 'cpu_set', 'cpu_tune', 'cpu_voltage_set', 'forward_get',
-             'forward_set', 'forward_test', 'forward_log_clear', 'traffic_set', 'packages_act', 'sim_set', 'simcard_set',
+             'forward_set', 'forward_test', 'forward_log_clear', 'traffic_set', 'packages_act', 'security_set', 'security_act', 'sim_set', 'simcard_set',
              'update_act', 'backup_export', 'backup_import', 'backup_job'}
 
     def test_actions_need_write_access(self):

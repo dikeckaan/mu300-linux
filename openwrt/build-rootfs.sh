@@ -68,6 +68,8 @@ FW4FTPATCH=$TOP/openwrt/patches/fw4-old-kernel-flowtable.patch
 # never an access point on a DFS channel: the SC2355 driver has no radar detection (FINDINGS 42)
 NODFSPATCH=$TOP/openwrt/patches/wifi-scripts-no-dfs.patch
 [ -s "$NODFSPATCH" ] || { echo "missing $NODFSPATCH" >&2; exit 1; }
+TAPPATCH=$TOP/openwrt/patches/luci-dispatcher-tap-login.patch
+[ -s "$TAPPATCH" ] || { echo "missing $TAPPATCH" >&2; exit 1; }
 # Docker (FINDINGS 130): in the image (MU300_DOCKER=1) or ready to install with apk (0, the default: the image carries
 # its settings and firewall zone only). In the image, its 190 MB are there twice while an update unpacks the new system
 # beside the old one, and an update by zip or installer no longer fits the smallest region OpenWrt is installed in
@@ -173,6 +175,7 @@ docker run --rm --platform linux/arm64 \
   -v "$FW4PATCH":/in/fw4-sipa-offload.patch:ro \
   -v "$FW4FTPATCH":/in/fw4-old-kernel-flowtable.patch:ro \
   -v "$NODFSPATCH":/in/wifi-scripts-no-dfs.patch:ro \
+  -v "$TAPPATCH":/in/luci-dispatcher-tap-login.patch:ro \
   -v "$WPA2PATCH":/in/wifi-scripts-wpa2-only.patch:ro \
   -v "$NTPPATCH":/in/sysntpd-ip-first.patch:ro \
   -v "$TOP/boot/module-order.txt":/in/module-order.txt:ro -v "$IN/out/modules":/in/modules:ro \
@@ -209,11 +212,12 @@ apk upgrade >/dev/null
 # openssl-util: the VPN module (mu300-vpn, github.com/dikeckaan/mu300-linux-vpn) fetches the VPN server certificate
 # with it to pin, for links that ask for allowInsecure;
 # i2c-tools, gpiod-tools: mu300-usb (the charger of the U30 Air) and mu300-nfc (its NFC tag);
+# qrencode: the QR of the 2FA key on Security > Login protection (mu300-tap-login, the key read on stdin);
 # jq: the VPN module reads vmess links and raw Xray/sing-box configs with it, and rewrites those configs at every start
 # curl: mu300-update fetches with it where it is (and tells "the mirror cannot be reached" from "the source
 # answered" by its exit codes, which the wget family does not distinguish); the Ubuntu image has it too, so both
 # systems behave the same
-apk add wpad-basic-mbedtls wifi-scripts iwinfo wireless-regdb iw bash flock ip-full coreutils-stty openssl-util \
+apk add wpad-basic-mbedtls wifi-scripts iwinfo wireless-regdb iw bash flock ip-full coreutils-stty openssl-util qrencode \
     i2c-tools gpiod-tools jq curl >/dev/null
 # The host checked both target kernel configs. This container runs the host kernel, so the live pre-install
 # checks do not apply here. The packages have no other scripts, no modules and no firewall settings.
@@ -324,6 +328,12 @@ if [ -e /in/busybox ]; then
 else
     rm -f $R/opt/mu300/bin/mu300-ntpd
 fi
+# LuCI logins with the NFC tap (mu300-tap-login enable web, off by default): the dispatcher asks for the tap before a
+# login with the right password becomes a session, and its login page says so. Every system that has LuCI.
+if [ -f $R/usr/share/ucode/luci/dispatcher.uc ]; then
+    patch --batch --fuzz=0 -d $R -p1 -i /in/luci-dispatcher-tap-login.patch
+    grep -q mu300_tap_on $R/usr/share/ucode/luci/dispatcher.uc || { echo "LuCI tap-login patch not applied" >&2; exit 1; }
+fi
 apk del patch >/dev/null   # out of packages.txt below, which lists what the image has
 # The package manager of LuCI (System > Software): an uploaded or repository package is installed with
 # --allow-untrusted only when the owner allowed unsigned packages on System > Packages (unisoc_modem.main.
@@ -419,7 +429,7 @@ printf "%s\n" "${MU300_VERSION:-dev}" > $R/etc/mu300/image-version
 # enable the services (rc.common "enable" needs ubus, which is not running in the build container)
 # accounts still those of the image until an installer or mu300-update puts the device ones in place
 : > $R/etc/.mu300-accounts-from-image
-for s in mu300-accounts mu300-vendor mu300-hw mu300-post mu300-toolkit mu300-cpu mu300-cpu-voltage mu300-atd mu300-modem-log mu300-wifi-client mu300-buttons mu300-power mu300-traffic mu300-user-packages mu300-adbd; do
+for s in mu300-accounts mu300-vendor mu300-hw mu300-post mu300-toolkit mu300-cpu mu300-cpu-voltage mu300-atd mu300-modem-log mu300-wifi-client mu300-buttons mu300-power mu300-traffic mu300-user-packages mu300-tap-login mu300-adbd; do
     n=$(sed -n "s/^START=//p" $R/etc/init.d/$s)
     ln -sf ../init.d/$s $R/etc/rc.d/S$n$s
 done
@@ -483,6 +493,8 @@ if ls /in/mainline-modules/*.ko >/dev/null 2>&1; then
     krel=$(for f in /in/mainline-modules/*.ko; do tr "\0" "\n" < $f | sed -n "s/^vermagic=\([^ ]*\) .*/\1/p"; break; done)
     [ -n "$krel" ] && mkdir -p $R/lib/modules/$krel && cp /in/mainline-modules/*.ko $R/lib/modules/$krel/
 fi
+# The settings as the release brings them, for mu300-reset (the reset pin held 10 s): before the manifest, which lists them
+sh $R/opt/mu300/bin/mu300-reset pack $R openwrt || exit 1
 # The manifest of the image: every file it holds, with type, mode, owner, size and sha256 (tools/image-manifest.py has
 # the format and makes the same lines from the tarball; make-release.sh holds the two against each other). The next
 # update reads it to tell the files of the image from those of the user. Last, when nothing in $R changes any more.

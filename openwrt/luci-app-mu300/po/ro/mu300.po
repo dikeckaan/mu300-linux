@@ -82,6 +82,12 @@ msgstr "Setări"
 msgid "Logs"
 msgstr "Jurnale"
 
+msgid "Security"
+msgstr "Securitate"
+
+msgid "Login protection"
+msgstr "Protecția autentificării"
+
 msgid "Packages after an update"
 msgstr "Pachete după o actualizare"
 
@@ -951,9 +957,6 @@ msgstr "Server de e-mail"
 
 msgid "Port"
 msgstr "Port"
-
-msgid "Security"
-msgstr "Securitate"
 
 msgid "User name"
 msgstr "Nume de utilizator"
@@ -2098,6 +2101,105 @@ msgstr "LED-uri în repaus"
 msgid "Ignored lines in power.conf: %s"
 msgstr "Linii ignorate în power.conf: %s"
 
+msgid "Hold a phone to the device now (within a minute)."
+msgstr "Apropiați acum un telefon de dispozitiv (în cel mult un minut)."
+
+msgid "Enabled."
+msgstr "Activat."
+
+msgid "Not enabled: no tap was seen."
+msgstr "Neactivat: nu s-a detectat nicio atingere."
+
+msgid "Add this to your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): open the link on the phone, or type the key by hand. Keep it secret: anyone who has it can make the codes."
+msgstr "Adăugați aceasta în aplicația de autentificare (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): deschideți linkul pe telefon sau introduceți cheia manual. Păstrați-o secretă: oricine o are poate genera codurile."
+
+msgid "Open in the authenticator app"
+msgstr "Deschide în aplicația de autentificare"
+
+msgid "Authenticator app (2FA code)"
+msgstr "Aplicație de autentificare (cod 2FA)"
+
+msgid "NFC tap"
+msgstr "Atingere NFC"
+
+msgid "NFC code"
+msgstr "Cod NFC"
+
+msgid "After the password, a login can also ask for a phone held to the device (NFC tap), for a one-time code the phone reads from the NFC tag, or for the code of an authenticator app. Off by default. The serial console and adb never ask."
+msgstr "După parolă, o autentificare poate cere și un telefon apropiat de dispozitiv (atingere NFC), un cod de unică folosință pe care telefonul îl citește de pe eticheta NFC sau codul unei aplicații de autentificare. Dezactivat implicit. Consola serială și adb nu cer niciodată."
+
+msgid "This device has no NFC tag: only the authenticator app."
+msgstr "Acest dispozitiv nu are etichetă NFC: doar aplicația de autentificare."
+
+msgid "Method"
+msgstr "Metodă"
+
+msgid "To change the method, turn the SSH and LuCI logins off first."
+msgstr "Pentru a schimba metoda, dezactivați mai întâi autentificările SSH și LuCI."
+
+msgid "on the internet (kaandikec.com)"
+msgstr "pe internet (kaandikec.com)"
+
+msgid "on this device (no internet needed)"
+msgstr "pe acest dispozitiv (fără internet)"
+
+msgid "The phone shows the code"
+msgstr "Telefonul arată codul"
+
+msgid "Show the 2FA key"
+msgstr "Afișează cheia 2FA"
+
+msgid "Create the 2FA key"
+msgstr "Creează cheia 2FA"
+
+msgid "New 2FA key"
+msgstr "Cheie 2FA nouă"
+
+msgid "Make a new 2FA key?"
+msgstr "Creați o cheie 2FA nouă?"
+
+msgid "The app then needs the new key; codes of the old one stop working."
+msgstr "Aplicația va avea nevoie de cheia nouă; codurile celei vechi nu mai funcționează."
+
+msgid "Turn off"
+msgstr "Dezactivează"
+
+msgid "Turn on"
+msgstr "Pornește"
+
+msgid "Type a current code of your authenticator app first."
+msgstr "Introduceți mai întâi un cod actual din aplicația de autentificare."
+
+msgid "on"
+msgstr "activat"
+
+msgid "off"
+msgstr "dezactivat"
+
+msgid "Where it applies"
+msgstr "Unde se aplică"
+
+msgid "Code of the app, to turn on"
+msgstr "Codul aplicației, pentru activare"
+
+msgid "SSH logins"
+msgstr "Autentificări SSH"
+
+msgid "LuCI logins"
+msgstr "Autentificări LuCI"
+
+msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
+msgstr "Autentificările LuCI sunt activate, dar nu sunt în vigoare (o actualizare de pachete a înlocuit fișiere LuCI sau rpcd); se restabilește în două minute."
+
+msgid "Reset pin"
+msgstr "Buton de resetare"
+
+msgid "Held 10 seconds with a pin: the settings go back to the release's (network, Wi-Fi, LuCI, the login protection; the password too), then the device restarts. Yours are kept aside: mu300-reset undo brings them back. Pressed 5 times: the device restarts into Android. Files, installed packages and the VPN settings stay."
+msgstr "Ținut apăsat 10 secunde cu un ac: setările revin la cele ale versiunii (rețea, Wi-Fi, LuCI, protecția autentificării; și parola), apoi dispozitivul repornește. Ale dumneavoastră sunt puse deoparte: mu300-reset undo le aduce înapoi. Apăsat de 5 ori: dispozitivul repornește în Android. Fișierele, pachetele instalate și setările VPN rămân."
+
+msgid "Anyone holding the device can use the pin to get past the password and the login protection. Turn it off if that matters more than a way back in."
+msgstr "Oricine ține dispozitivul în mână poate folosi butonul pentru a trece de parolă și de protecția autentificării. Dezactivați-l dacă asta contează mai mult decât o cale de întoarcere."
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "Configurați modul în care acest plugin se conectează la platforma OpenWrt Unisoc curentă. Modificările nu necesită editarea paginilor de panou, AT, blocări sau SMS."
 
@@ -2672,9 +2774,6 @@ msgstr "Setează %d"
 msgid "Enter a number from 1 to 255"
 msgstr "Introduceți un număr de la 1 la 255"
 
-msgid "Turn off"
-msgstr "Dezactivează"
-
 msgid "64 makes every packet leave like the device's own traffic"
 msgstr "Cu 64 fiecare pachet pleacă la fel ca traficul propriu al dispozitivului"
 
@@ -3193,9 +3292,6 @@ msgstr "Pornești kill switch?"
 
 msgid "Turn the kill switch off?"
 msgstr "Oprești kill switch?"
-
-msgid "Turn on"
-msgstr "Pornește"
 
 msgid "unknown"
 msgstr "necunoscut"
@@ -3886,6 +3982,21 @@ msgstr "Adaptorul de pachete nu a dat un răspuns valid"
 msgid "Invalid packages operation"
 msgstr "Operație pe pachete nevalidă"
 
+msgid "Login protection is not available on this system"
+msgstr "Protecția autentificării nu este disponibilă pe acest sistem"
+
+msgid "Invalid request"
+msgstr "Cerere nevalidă"
+
+msgid "The setting could not be saved"
+msgstr "Setarea nu a putut fi salvată"
+
+msgid "Not enabled: not a current code of the app"
+msgstr "Neactivat: nu este un cod actual al aplicației"
+
+msgid "The 2FA secret could not be made or read"
+msgstr "Cheia 2FA nu a putut fi creată sau citită"
+
 msgid "The sizes parameter must be 0 or 1"
 msgstr "Parametrul sizes trebuie să fie 0 sau 1"
 
@@ -4071,9 +4182,6 @@ msgstr "mu300-extra nu este pe acest sistem"
 
 msgid "Unknown VPN setting"
 msgstr "Setare VPN necunoscută"
-
-msgid "The setting could not be saved"
-msgstr "Setarea nu a putut fi salvată"
 
 msgid "The number of lines is 1 to 1000"
 msgstr "Numărul de linii este între 1 și 1000"

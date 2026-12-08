@@ -28,6 +28,22 @@ lamps) are supported too. The installer recognises which one it is talking to; s
 > ile kurun; `./uninstall.sh` ile kaldırın. Linux dahili belleğe ya da SD karta kurulur; bilgisayarsız kurulum için
 > Magisk zip'leri de var. ZTE U30 Air (aynı kart, pilli) ve ZTE V50 de desteklenir; kurulum programı cihazı kendisi tanır.
 
+> [!IMPORTANT]
+> **The reset pin (the small hole on the device).** In Linux, with a pin:
+> - **held 10 seconds:** the settings go back to the release's (network, Wi-Fi, LuCI, the LAN address, the login
+>   protection) and the device restarts. **The password goes back to the default: OpenWrt `root` has none (empty),
+>   Ubuntu `ubuntu` is `ubuntu`.** The hotspot comes back with the Wi-Fi name and password on the device's label, as with Android's reset (`1234567890` if there was no password). Your old settings
+>   are kept aside: `mu300-reset undo` brings them back. Files, installed packages and the VPN settings stay.
+> - **pressed 5 times quickly:** the device restarts into **Android**.
+>
+> Anyone holding the device can do this. Turn it off with `mu300-reset pin off` or in LuCI → Security. Details:
+> [The reset pin](#the-reset-pin).
+>
+> **Türkçe — sıfırlama deliği:** Linux'tayken iğneyle **10 saniye basılı tutun**: ayarlar sürümün ayarlarına döner
+> ve cihaz yeniden başlar; **şifre varsayılana döner: OpenWrt'de `root` şifresiz (boş), Ubuntu'da `ubuntu` /
+> `ubuntu`**. Hotspot, Android'in sıfırlamasında olduğu gibi etiketteki Wi-Fi adı ve şifresiyle gelir (şifre yoksa `1234567890`); eski ayarlarınız saklanır (`mu300-reset undo`).
+> **Hızlıca 5 kez basın**: cihaz **Android**'e döner. Kapatmak için: `mu300-reset pin off` veya LuCI → Security.
+
 ---
 
 ## A hobby project, at your own risk
@@ -519,6 +535,43 @@ the archive once online). `mu300-panel status` says where it is.
 | Find out which LED is which | `sudo mu300-led test` |
 | LEDs: a lamp off, dimmer, how long they stay lit, a boot indicator, how the heat alarm shows | `mu300-led settings`, `sudo mu300-led set network 0` (`wifi`, `battery`; `network_brightness 30`, `timeout 120`, `boot 1`, `thermal blink` or `off`); on `openwrt-luci` the page System -> LEDs, on Ubuntu the panel's LEDs card. By default nothing changes: every lamp on at its usual level, no boot indicator, the siren |
 | `adb shell`, `adb push`/`pull`, `adb forward` to Linux from a computer, as with Android | on by default, for every computer (a root shell without a password for anyone with a cable); only your own computers: `sudo mu300-usb adb key adbkey.pub`, then `sudo mu300-usb adb auth keys`; not at all: `sudo mu300-usb adb off`; see [adb to Linux](#adb-to-linux) |
+
+### The reset pin
+
+The reset hole of the device is a key Linux sees (on the V50 it is wired to the volume-up line of the board; the F50
+and U30 Air use the same line). `mu300-buttons` watches it:
+
+| With a pin | What happens |
+| --- | --- |
+| held 10 s | `mu300-reset settings`: the settings back to the release's, then a restart (the LEDs flash first) |
+| pressed 5 times, each within 2 s of the one before | `mu300-next-boot android`, then a restart: the device comes up in Android |
+| pressed once | the LEDs wake, as any key |
+
+**After a reset the password is the default again: OpenWrt's `root` has none (log in to LuCI or `ssh
+root@192.168.77.1` with an empty password and set one), Ubuntu's `ubuntu` is `ubuntu`.** The login protection
+(Security) is off, the LAN address is the device's default (192.168.77.1, 78.1 on a U30 Air or M3, 79.1 on a V50),
+and the hotspot has the Wi-Fi name and password on the device's label again, as with Android's reset: the ones the
+installer took from Android (kept in `/etc/mu300/hotspot.factory`, which a reset never changes), or `1234567890`
+where there was no password, as on a stock device. The hotspot's country stays.
+
+What is reset: OpenWrt's `/etc/config`, `/etc/mu300`, `/etc/dropbear` (its `authorized_keys`, not the host keys),
+`/etc/rc.local`, `/etc/crontabs`, and the release's first-boot scripts run again; Ubuntu's `/etc/mu300`. What stays:
+`/root` and `/home`, installed packages (and their own files in `/etc/config`), the boot choice, the update state,
+the SMS store and the VPN settings (a reset never lets traffic
+out past the tunnel). Nothing is deleted: the old settings go to `/mnt/mu300-disk/.mu300-reset/<time>/`, and
+`sudo mu300-reset undo` puts them back.
+
+```sh
+mu300-reset status          # the pin on or off, the last reset
+sudo mu300-reset settings   # the same reset without the pin (asks first)
+sudo mu300-reset undo       # the settings from before the last reset
+sudo mu300-reset pin off    # the pin does nothing (on: back)
+```
+
+The pin works only while Linux runs (in Android it is Android's own reset), and only on an image that carries the
+release's settings (from this release on). Anyone holding the device can use it to get past the password and the
+login protection; if that matters more to you than a way back in, turn it off (`mu300-reset pin off`, or LuCI →
+Security → Reset pin).
 
 ### CPU voltage offset (EXPERIMENTAL)
 

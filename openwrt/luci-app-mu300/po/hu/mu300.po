@@ -82,6 +82,12 @@ msgstr "Beállítások"
 msgid "Logs"
 msgstr "Naplók"
 
+msgid "Security"
+msgstr "Biztonság"
+
+msgid "Login protection"
+msgstr "Bejelentkezésvédelem"
+
 msgid "Packages after an update"
 msgstr "Csomagok frissítés után"
 
@@ -951,9 +957,6 @@ msgstr "Levelezőkiszolgáló"
 
 msgid "Port"
 msgstr "Port"
-
-msgid "Security"
-msgstr "Biztonság"
 
 msgid "User name"
 msgstr "Felhasználónév"
@@ -2098,6 +2101,105 @@ msgstr "LED-ek tétlenül"
 msgid "Ignored lines in power.conf: %s"
 msgstr "Figyelmen kívül hagyott sorok a power.conf fájlban: %s"
 
+msgid "Hold a phone to the device now (within a minute)."
+msgstr "Tartson most egy telefont az eszközhöz (egy percen belül)."
+
+msgid "Enabled."
+msgstr "Bekapcsolva."
+
+msgid "Not enabled: no tap was seen."
+msgstr "Nincs bekapcsolva: nem észlelt érintést."
+
+msgid "Add this to your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): open the link on the phone, or type the key by hand. Keep it secret: anyone who has it can make the codes."
+msgstr "Adja hozzá ezt a hitelesítő alkalmazásához (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): nyissa meg a hivatkozást a telefonon, vagy írja be a kulcsot kézzel. Tartsa titokban: aki birtokolja, kódokat tud előállítani."
+
+msgid "Open in the authenticator app"
+msgstr "Megnyitás a hitelesítő alkalmazásban"
+
+msgid "Authenticator app (2FA code)"
+msgstr "Hitelesítő alkalmazás (2FA-kód)"
+
+msgid "NFC tap"
+msgstr "NFC-érintés"
+
+msgid "NFC code"
+msgstr "NFC-kód"
+
+msgid "After the password, a login can also ask for a phone held to the device (NFC tap), for a one-time code the phone reads from the NFC tag, or for the code of an authenticator app. Off by default. The serial console and adb never ask."
+msgstr "A jelszó után a bejelentkezés kérhet egy az eszközhöz tartott telefont (NFC-érintés), egy egyszer használatos kódot, amelyet a telefon az NFC-címkéről olvas, vagy egy hitelesítő alkalmazás kódját is. Alapértelmezés szerint ki van kapcsolva. A soros konzol és az adb soha nem kéri."
+
+msgid "This device has no NFC tag: only the authenticator app."
+msgstr "Ennek az eszköznek nincs NFC-címkéje: csak a hitelesítő alkalmazás."
+
+msgid "Method"
+msgstr "Módszer"
+
+msgid "To change the method, turn the SSH and LuCI logins off first."
+msgstr "A módszer módosításához először kapcsolja ki az SSH- és LuCI-bejelentkezések védelmét."
+
+msgid "on the internet (kaandikec.com)"
+msgstr "az interneten (kaandikec.com)"
+
+msgid "on this device (no internet needed)"
+msgstr "ezen az eszközön (internet nélkül)"
+
+msgid "The phone shows the code"
+msgstr "A telefon itt mutatja a kódot"
+
+msgid "Show the 2FA key"
+msgstr "2FA-kulcs megjelenítése"
+
+msgid "Create the 2FA key"
+msgstr "2FA-kulcs létrehozása"
+
+msgid "New 2FA key"
+msgstr "Új 2FA-kulcs"
+
+msgid "Make a new 2FA key?"
+msgstr "Új 2FA-kulcsot hoz létre?"
+
+msgid "The app then needs the new key; codes of the old one stop working."
+msgstr "Az alkalmazásnak ekkor az új kulcs kell; a régi kódjai nem működnek tovább."
+
+msgid "Turn off"
+msgstr "Kikapcsolás"
+
+msgid "Turn on"
+msgstr "Bekapcsolás"
+
+msgid "Type a current code of your authenticator app first."
+msgstr "Először írja be a hitelesítő alkalmazás aktuális kódját."
+
+msgid "on"
+msgstr "be"
+
+msgid "off"
+msgstr "ki"
+
+msgid "Where it applies"
+msgstr "Hol érvényes"
+
+msgid "Code of the app, to turn on"
+msgstr "Az alkalmazás kódja, a bekapcsoláshoz"
+
+msgid "SSH logins"
+msgstr "SSH-bejelentkezések"
+
+msgid "LuCI logins"
+msgstr "LuCI-bejelentkezések"
+
+msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
+msgstr "A LuCI-bejelentkezések védelme be van kapcsolva, de nem érvényes (egy csomagfrissítés lecserélte a LuCI vagy az rpcd fájljait); két percen belül visszaáll."
+
+msgid "Reset pin"
+msgstr "Visszaállító gomb"
+
+msgid "Held 10 seconds with a pin: the settings go back to the release's (network, Wi-Fi, LuCI, the login protection; the password too), then the device restarts. Yours are kept aside: mu300-reset undo brings them back. Pressed 5 times: the device restarts into Android. Files, installed packages and the VPN settings stay."
+msgstr "Tűvel 10 másodpercig nyomva: a beállítások visszaállnak a kiadás beállításaira (hálózat, Wi-Fi, LuCI, a bejelentkezésvédelem; a jelszó is), majd az eszköz újraindul. Az önéit félreteszi: a mu300-reset undo visszahozza őket. 5-ször megnyomva: az eszköz Androidba indul újra. A fájlok, a telepített csomagok és a VPN-beállítások maradnak."
+
+msgid "Anyone holding the device can use the pin to get past the password and the login protection. Turn it off if that matters more than a way back in."
+msgstr "Bárki, akinél az eszköz van, a gombbal megkerülheti a jelszót és a bejelentkezésvédelmet. Kapcsolja ki, ha ez fontosabb egy visszaútnál."
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "Annak beállítása, hogyan csatlakozik ez a bővítmény a jelenlegi Unisoc OpenWrt platformhoz. A változtatásokhoz nem kell szerkeszteni az irányítópult, AT, zárolási vagy SMS oldalakat."
 
@@ -2672,9 +2774,6 @@ msgstr "Legyen %d"
 msgid "Enter a number from 1 to 255"
 msgstr "Adjon meg egy számot 1 és 255 között"
 
-msgid "Turn off"
-msgstr "Kikapcsolás"
-
 msgid "64 makes every packet leave like the device's own traffic"
 msgstr "64 esetén minden csomag úgy távozik, mint az eszköz saját forgalma"
 
@@ -3193,9 +3292,6 @@ msgstr "Bekapcsolja a kill switch-et?"
 
 msgid "Turn the kill switch off?"
 msgstr "Kikapcsolja a kill switch-et?"
-
-msgid "Turn on"
-msgstr "Bekapcsolás"
 
 msgid "unknown"
 msgstr "ismeretlen"
@@ -3886,6 +3982,21 @@ msgstr "A csomagadapter nem adott érvényes választ"
 msgid "Invalid packages operation"
 msgstr "Érvénytelen csomagművelet"
 
+msgid "Login protection is not available on this system"
+msgstr "A bejelentkezésvédelem nem érhető el ezen a rendszeren"
+
+msgid "Invalid request"
+msgstr "Érvénytelen kérés"
+
+msgid "The setting could not be saved"
+msgstr "A beállítás nem menthető"
+
+msgid "Not enabled: not a current code of the app"
+msgstr "Nincs bekapcsolva: nem az alkalmazás aktuális kódja"
+
+msgid "The 2FA secret could not be made or read"
+msgstr "A 2FA-kulcsot nem sikerült létrehozni vagy beolvasni"
+
 msgid "The sizes parameter must be 0 or 1"
 msgstr "A sizes paraméter értéke csak 0 vagy 1 lehet"
 
@@ -4071,9 +4182,6 @@ msgstr "A mu300-extra nincs a rendszeren"
 
 msgid "Unknown VPN setting"
 msgstr "Ismeretlen VPN-beállítás"
-
-msgid "The setting could not be saved"
-msgstr "A beállítás nem menthető"
 
 msgid "The number of lines is 1 to 1000"
 msgstr "A sorok száma 1 és 1000 közötti"
