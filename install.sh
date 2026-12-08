@@ -253,7 +253,7 @@ fetch_vpn_module() {
 }
 
 # adb shell/exec-out read stdin; never let them eat the answers typed (or piped) into this script
-su_do() { adb shell "su -c '$1'" </dev/null | tr -d '\r'; }
+su_do() { adb shell "$SU -c '$1'" </dev/null | tr -d '\r'; }
 
 # Never stream a binary through `adb exec-out "su -c ..."`. On some devices su gives the command a pty, and
 # the tty layer's ONLCR rewrites every LF as CRLF: the bytes arrive inflated by about one in 256 and nothing
@@ -315,6 +315,7 @@ fi
 . "$TOP/tools/linux-mode.sh"
 . "$TOP/tools/usb-adb.sh"
 require_android
+find_su             # su is not always on adb shell's PATH (tools/linux-mode.sh)
 adb_prop() { adb shell getprop "$1" </dev/null 2>/dev/null | tr -d '\r' | head -n1; }
 # The bootloader's lock is a warning and never a refusal (the owner's decision of 2026-10-13, FINDINGS 71): Linux
 # needs a device that boots a modified boot image, and that is an unlocked bootloader or a locked one with a patched
@@ -335,12 +336,12 @@ if [ -n "$PROGRESS_FD" ]; then
     info bootloader.state "$BL_STATE"
     info bootloader.verified "$(adb_prop ro.boot.verifiedbootstate)"
     if [ "$(su_do 'id -u')" = 0 ]; then
-        info root yes; info root.su "$(adb shell su -v </dev/null 2>/dev/null | tr -d '\r' | head -n1)"
+        info root yes; info root.su "$(adb shell "$SU -v" </dev/null 2>/dev/null | tr -d '\r' | head -n1)"
     else
         info root no
     fi
 fi
-[ "$(su_do 'id -u')" = 0 ] || die "$(t 'su does not work on the device')"
+require_root
 usb_adb_only        # adb alone on USB for this run, no MTP (tools/usb-adb.sh); back at the end while in Android
 model="$(su_do 'getprop ro.product.model') / $(su_do 'getprop ro.product.device')"
 echo "$(t 'device: {1}' "$model")"

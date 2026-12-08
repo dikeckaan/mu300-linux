@@ -917,7 +917,8 @@ class Control(unittest.TestCase):
 
     def test_no_root(self):
         c = self.checked(root=False)
-        self.assertEqual((c.check_state, c.facts.root, c.check_error), ('failed', False, 'su does not work on the device'))
+        self.assertEqual((c.check_state, c.facts.root), ('failed', False))
+        self.assertTrue(c.check_error.startswith('no root access: su does not work over adb on this device'), c.check_error)
         self.assertEqual(c.facts.get('device.model'), 'F50 / MU300')           # what needs no root is still known
         self.assertEqual([p[0] for p in c.problems()][:1], ['device'])
         self.assertFalse(c.install())
@@ -1270,7 +1271,7 @@ class Window(unittest.TestCase):
         ctl.choices, ctl.package = saved, None
         a._sync()
         # other devices: no root, a locked bootloader, data in the free space, a card, no room
-        ctl.facts = facts(root='no'); ctl.check_state = 'failed'; ctl.check_error = 'su does not work on the device'
+        ctl.facts = facts(root='no'); ctl.check_state = 'failed'; ctl.check_error = 'no root access: su does not work over adb on this device'
         self.assertIn('Without root nothing can be installed', show('install', 0))
         # a locked bootloader: the question about TrustOS, in the warning colour, and nothing is blocked
         ctl.facts = facts(bootloader__locked='1')
