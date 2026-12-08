@@ -196,6 +196,7 @@ what replaced it. The table below gives each section's state.
 | 218 | CPU0's cluster power-down: USB, IPA and the Wi-Fi's PCIe were not wake sources of LP_AP_INTC (TF-A's IRQ_EN table); `ums9620_lpintc` adds every SPI the kernel enabled | current (U30 Air OpenWrt 6.18.57: USB pings 9.5 ms avg / 42 ms max instead of 15.7 / 69; F50 Ubuntu 6.18.58: 1.2 / 1.5 ms instead of 30.6 / 150; builds for 7.2.12; suspend path not run) |
 | 242 | USB network "multi": RNDIS and NCM in one configuration (bcdDevice 0x0305, 0x0306 with adb), both netdevs in br-lan; and "net-name eth", a computer's side MAC in the Wi-Fi address' vendor block, which Linux names eth0 as with Android | current (F50-B Ubuntu, 7.3 and 5.4, macOS host; no Windows or Linux host) |
 | 245 | The global ZTE V50 (`MU3351_GEN_HKV1.0.0B03`, from a firmware dump): the same identity, device tree, LEDs, NFC, SIM switch and boot chain as the Chinese one, so it installs alike; board_id 0 with ZTE's three-card logic off, a locked bootloader, an SML known only by its payload; the V50's compatibles join the build's device-tree check | offline (dump read 2026-12-08; no global V50 here) |
+| 246 | The unused camera (MM) and DPU/VSP power domains switched off by a built-in driver, their clock controllers no longer registered (liuwang97, #454) | ported; run by the author and by Snrat on a U30 Air (7.3.x), not yet from this tree; power not measured |
 
 ## Hardware and firmware facts
 
@@ -12951,3 +12952,35 @@ images (Linux runs the device's own, through Android's slot, so a global unit ge
 3. With nothing chosen, `mu300-sim status --json`: the `v50` member's board (0 expected) and levels. Then say
    which physical SIM got service.
 4. `sha256sum /dev/block/by-name/sml_a /dev/block/by-name/sml_b` from Android, for the CPU voltage list.
+
+### 246. The unused camera (MM) and DPU/VSP power domains off (liuwang97, from closed PR #454)
+
+**Status: ported unchanged from liuwang97's f10c629c (written in liuwang97/mu300-wrt, d520f386). The author ran it
+on a U30 Air (OpenWrt 25.12.6, 7.3.0, a fork build, 2026-10-29): both domains off, Wi-Fi AP, mobile data and USB
+working. In #454 Snrat booted the same change on a U30 Air with 7.3.1 (OpenWrt up, SIM2 ready). Not yet run from
+this tree on an F50, a U30 Air or a V50; the power saving is not measured. #454's DDR part is not taken: main's
+`sprd_dvfs` (877eaf9c, §234) already binds `sprd,ddr-dvfs`.**
+
+LK leaves the camera (MM, PMU APB `0x508[28:24]`) and the DPU/VSP (`0x510[28:24]`) top domains on, with their bus
+enables and the pixel PLL running. The F50, the U30 Air and the V50 have no display, camera or codec, no driver on
+mainline uses those blocks, and the forced `pd_ignore_unused clk_ignore_unused` kept them on.
+`upstream/port/drivers/pmdomain/sprd/ums9620-unused-pd.c` (built in, `CONFIG_SPRD_UMS9620_UNUSED_PD`) runs the
+Unisoc 5.4 sequence: bus enable off, auto shutdown off, force shutdown on, state 7 within 15 ms, then the pixel PLL
+off. It does that only on a domain that is on with every sub-domain off, and it switches a domain that does not reach
+7 back on. It takes regmaps of the PMU and AON APB only and registers no genpd provider, so no driver of a device in
+those domains can probe. A read of a block without power hangs the bus, so `ums9620-clk` no longer registers the MM
+(`0x30000000`, `0x30010000`) and DPU/VSP (`0x30100000`, `0x30110000`) clock controllers (debugfs `clk_summary` read
+their gates). The IPA side's `ipadispc-gate` (`0x31800000`) stays.
+
+* On the author's U30 Air, 7.3.0: `soc:mm:mm_domain: powered off`, `soc:mm:power-domain@0: powered off` at 0.14 s.
+  The three VPU sub-domain nodes (`power-domain@1-3`, `sprd,vpu-pd` with `power-domains` to `@0`) each log
+  `deferred probe timeout, ignoring dependency` and `probe ... failed with error -110`: the platform bus attaches
+  their power domain before the probe, and `@0` has no provider. The driver would leave them alone anyway; only the
+  log lines are new.
+* The V50's device tree adds four compatibles to the F50's and U30 Air's (§245), none in these domains.
+
+Tests: `tests/test_unused_pd.py` (no clock controller of the two domains, the vendor's order, regmaps of the PMU and
+AON APB only, no genpd provider, built in).
+
+To check on a board: `dmesg | grep -i 'powered off\|stays on\|neither off'`, `cat /sys/kernel/debug/clk/clk_summary`
+completes, and the battery current at idle against the release before.
