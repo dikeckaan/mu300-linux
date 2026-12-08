@@ -30,3 +30,11 @@ Locally built unsigned packages can be installed offline with `apk add --no-netw
 Do not use `--no-scripts` for a live install. Remove them with `apk del kmod-nft-socket kmod-nft-tproxy` if needed.
 These declarations apply to the project's kernels; a replacement kernel without these features needs matching
 real modules instead, and the declarations must be removed.
+
+Their version (2026.11.02-r1) sorts above the feed's 6.12 kmods, so a plain `apk upgrade` keeps them.
+`apk upgrade --available` prefers what the repositories offer and may swap them for the feed's kmod-nft-socket /
+kmod-nft-tproxy, whose .ko files do not load on these kernels; reinstall the declarations after such an upgrade.
+OpenWrt's own apk (3.0.5 in 25.12) is built without `mkpkg`, which is why the packages come from Alpine's apk.
+
+Checked on an F50 (OpenWrt 25.12.6, kernel 7.3.1, 2026-12-08): both packages install with their pre-install checks,
+leave no check table behind, and real `tproxy to :1041` (UDP) and `socket transparent 1` rules load.
