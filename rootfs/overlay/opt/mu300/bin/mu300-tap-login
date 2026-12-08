@@ -178,7 +178,9 @@ edge() {
 # Wi-Fi. Kept per address (the last word of WHY: "ssh 192.168.79.200", "luci /admin from 192.168.79.200"; anything
 # else is "local"): before, one address's refused logins (a script with the key, trying again and again) held every
 # other one off too, the owner's own among them (V50, 2026-12-08). Someone who changes address to get round it meets
-# the whole device's cooldown: while COOL_MANY addresses (3) are held off, all logins are.
+# the whole device's cooldown ("all"): an unapproved login while COOL_MANY addresses (3) are held off arms it, and from
+# then on every unapproved login, from any address, makes it longer as an address's own (60 s ... 1 h); it holds every
+# login off, and an approval clears it.
 COOL=$RUN/tap-login.cooldown
 COOL_MANY=3
 cool_key() {  # cool_key WHY: the address a login comes from, as a file name
@@ -196,21 +198,30 @@ cool_held() {  # cool_held FILE: true while the cooldown in FILE runs
 }
 cooling() {  # cooling WHY: true while logins from WHY's address are refused
     cool_dir
-    cool_held "$COOL/$(cool_key "${1:-}")" && return 0
+    cool_held "$COOL/$(cool_key "${1:-}")" || cool_held "$COOL/all"
+}
+cool_many() {  # true while COOL_MANY addresses are held off
     _many=0
-    for _f in "$COOL"/*; do [ -f "$_f" ] && cool_held "$_f" && _many=$((_many + 1)); done
+    for _f in "$COOL"/*; do
+        [ "${_f##*/}" != all ] && [ -f "$_f" ] && cool_held "$_f" && _many=$((_many + 1))
+    done
     [ "$_many" -ge "$COOL_MANY" ]
 }
-cool_more() {  # cool_more WINDOW WHY: armed before a wait of WINDOW seconds, counted from its end
-    _w=${1:-0}; _c=$COOL/$(cool_key "${2:-}")
-    cool_dir
-    set -- $(cat "$_c" 2>/dev/null)
-    _n=$(( ${2:-0} + 1 )); _d=60; _i=1
+cool_bump() {  # cool_bump FILE WINDOW: the cooldown in FILE one step longer (60 s, doubling, 1 h at most)
+    set -- "$1" "$2" $(cat "$1" 2>/dev/null)
+    _n=$(( ${4:-0} + 1 )); _d=60; _i=1
     while [ "$_i" -lt "$_n" ] && [ "$_d" -lt 3600 ]; do _d=$((_d * 2)); _i=$((_i + 1)); done
     [ "$_d" -le 3600 ] || _d=3600
-    echo "$(( $(now) + _w + _d )) $_n" > "$_c"
+    echo "$(( $(now) + $2 + _d )) $_n" > "$1"
 }
-cool_reset() { rm -f "$COOL/$(cool_key "${1:-}")"; }   # cool_reset WHY: an approval from that address
+cool_more() {  # cool_more WINDOW WHY: armed before a wait of WINDOW seconds, counted from its end
+    _w=${1:-0}
+    cool_dir
+    cool_bump "$COOL/$(cool_key "${2:-}")" "$_w"
+    # once armed it stays armed until an approval: waiting for the addresses to run out does not start it over
+    if [ -f "$COOL/all" ] || cool_many; then cool_bump "$COOL/all" "$_w"; fi
+}
+cool_reset() { rm -f "$COOL/$(cool_key "${1:-}")" "$COOL/all"; }   # cool_reset WHY: an approval from that address
 
 # newcode: 6 random digits. Digits of the kernel's random bytes, read from the file itself (od under LuCI's dispatcher,
 # whose standard input is closed, failed with "Bad file descriptor").
@@ -727,7 +738,7 @@ cmd_status() {
     fi
     for _f in "$COOL"/*; do
         [ -f "$_f" ] && cool_held "$_f" &&
-            echo "cooldown: logins from $(echo "${_f##*/}" | tr _ :) refused until uptime $(cut -d' ' -f1 "$_f")"
+            echo "cooldown: logins from $(echo "${_f##*/}" | tr _ : | sed 's/^all$/everywhere/') refused until uptime $(cut -d' ' -f1 "$_f")"
     done
     echo "mode: $(conf MODE tap)"
     echo "2fa secret: $([ -n "$(totp_key)" ] && echo set || echo none)"

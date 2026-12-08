@@ -366,6 +366,17 @@ class TapLogin(TapBase):
             r = self.run_tap(shell, 'wait', '5', 'ssh 10.0.0.5')
             self.assertEqual(r.returncode, 3)
             self.assertIn('too soon', r.stderr)
+            allc = self.tmp / 'run' / 'tap-login.cooldown' / 'all'
+            until, n = allc.read_text().split()
+            self.assertEqual(n, '1')
+            self.assertIn('cooldown: logins from everywhere', self.run_tap(shell, 'status').stdout)
+            # it grows: the next address after it ends doubles it, though that address is new
+            (self.tmp / 'uptime').write_text(f'{int(until) + 1}.00 0.00\n')
+            (self.tmp / 'levels').write_text('active\n'); (self.tmp / 'calls').unlink(missing_ok=True)
+            self.assertEqual(self.run_tap(shell, 'wait', '3', 'ssh 10.0.0.69').returncode, 1)
+            until2, n2 = allc.read_text().split()
+            self.assertEqual(n2, '2')
+            self.assertEqual(int(until2), int(until) + 1 + 3 + 120)
             # an IPv6 address is a file name too
             self.fresh(['active'])
             self.assertEqual(self.run_tap(shell, 'wait', '3', 'ssh fe80::1').returncode, 1)
