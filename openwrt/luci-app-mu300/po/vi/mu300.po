@@ -2191,6 +2191,15 @@ msgstr "Đăng nhập LuCI"
 msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
 msgstr "Đăng nhập LuCI đang bật nhưng chưa có hiệu lực (một bản nâng cấp gói đã thay tệp của LuCI hoặc rpcd); sẽ được khôi phục trong hai phút."
 
+msgid "Reset pin"
+msgstr "Nút đặt lại"
+
+msgid "Held 10 seconds with a pin: the settings go back to the release's (network, Wi-Fi, LuCI, the login protection; the password too), then the device restarts. Yours are kept aside: mu300-reset undo brings them back. Pressed 5 times: the device restarts into Android. Files, installed packages and the VPN settings stay."
+msgstr "Giữ 10 giây bằng kim: cài đặt trở về cài đặt của bản phát hành (mạng, Wi-Fi, LuCI, bảo vệ đăng nhập; cả mật khẩu), rồi thiết bị khởi động lại. Cài đặt của bạn được để riêng: mu300-reset undo đưa chúng trở lại. Nhấn 5 lần: thiết bị khởi động lại vào Android. Tệp, gói đã cài và cài đặt VPN được giữ nguyên."
+
+msgid "Anyone holding the device can use the pin to get past the password and the login protection. Turn it off if that matters more than a way back in."
+msgstr "Bất kỳ ai cầm thiết bị đều có thể dùng nút này để vượt qua mật khẩu và bảo vệ đăng nhập. Hãy tắt nó nếu điều đó quan trọng hơn một đường quay lại."
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "Cấu hình cách plugin này kết nối với nền tảng Unisoc OpenWrt hiện tại. Thay đổi không cần sửa các trang bảng trạng thái, AT, khóa hay SMS."
 

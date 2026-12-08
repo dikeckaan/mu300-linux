@@ -1022,16 +1022,27 @@ m_packages_act() {
 # The Security page: logins that need an NFC tap, an NFC code or an authenticator app's code after the password
 # (mu300-tap-login, docs/design/NFC-TAP-LOGIN.md). Every value is a fixed word or 6 digits; the tool checks them again.
 TAPL=${MU300_TAPL:-/opt/mu300/bin/mu300-tap-login}
+# and the reset pin (mu300-reset: held 10 s, the release's settings; pressed 5 times, Android), on or off
+RESETB=${MU300_RESETB:-/opt/mu300/bin/mu300-reset}
 m_security_get() {
+    local j pin=
     [ -x "$TAPL" ] || { refuse 'Login protection is not available on this system'; return; }
-    reply_obj "$("$TAPL" status-json 2>/dev/null)" 'Login protection is not available on this system'
+    j=$("$TAPL" status-json 2>/dev/null)
+    if [ -x "$RESETB" ]; then pin=$("$RESETB" pin 2>/dev/null); fi
+    case $pin in on|off) case $j in *'}') j="${j%\}},\"reset_pin\":\"$pin\"}" ;; esac ;; esac
+    reply_obj "$j" 'Login protection is not available on this system'
 }
 m_security_set() {
     local key value out
     inp '@.key'; key=$V
     inp '@.value'; value=$V
-    allowed "$key" '(mode|window|code_site)' || { refuse 'Invalid request'; return; }
-    allowed "$value" '(tap|code|totp|external|local|[0-9]{2,3})' || { refuse 'Invalid request'; return; }
+    allowed "$key" '(mode|window|code_site|reset_pin)' || { refuse 'Invalid request'; return; }
+    allowed "$value" '(tap|code|totp|external|local|on|off|[0-9]{2,3})' || { refuse 'Invalid request'; return; }
+    if [ "$key" = reset_pin ]; then
+        allowed "$value" '(on|off)' && [ -x "$RESETB" ] || { refuse 'Invalid request'; return; }
+        if out=$("$RESETB" pin "$value" 2>&1); then printf '{"ok":1}\n'; else refuse 'The setting could not be saved' "$out"; fi
+        return
+    fi
     [ -x "$TAPL" ] || { refuse 'Login protection is not available on this system'; return; }
     if out=$("$TAPL" set "$key" "$value" 2>&1); then printf '{"ok":1}\n'
     else case $? in

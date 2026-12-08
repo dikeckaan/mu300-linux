@@ -2191,6 +2191,15 @@ msgstr "LuCI-kirjautumiset"
 msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
 msgstr "LuCI-kirjautumisten suojaus on päällä mutta ei voimassa (pakettipäivitys korvasi LuCI- tai rpcd-tiedostoja); se palautetaan kahden minuutin kuluessa."
 
+msgid "Reset pin"
+msgstr "Nollauspainike"
+
+msgid "Held 10 seconds with a pin: the settings go back to the release's (network, Wi-Fi, LuCI, the login protection; the password too), then the device restarts. Yours are kept aside: mu300-reset undo brings them back. Pressed 5 times: the device restarts into Android. Files, installed packages and the VPN settings stay."
+msgstr "Neulalla 10 sekuntia painettuna: asetukset palaavat julkaisun asetuksiin (verkko, Wi-Fi, LuCI, kirjautumissuojaus; myös salasana), sitten laite käynnistyy uudelleen. Omasi siirretään syrjään: mu300-reset undo palauttaa ne. 5 kertaa painettuna: laite käynnistyy Androidiin. Tiedostot, asennetut paketit ja VPN-asetukset säilyvät."
+
+msgid "Anyone holding the device can use the pin to get past the password and the login protection. Turn it off if that matters more than a way back in."
+msgstr "Kuka tahansa laitetta pitelevä voi painikkeella ohittaa salasanan ja kirjautumissuojauksen. Poista se käytöstä, jos se on tärkeämpää kuin tie takaisin."
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "Määritä, miten tämä laajennus liittyy nykyiseen Unisoc OpenWrt -alustaan. Muutokset eivät vaadi yleiskatsaus-, AT-, lukitus- tai SMS-sivujen muokkaamista."
 

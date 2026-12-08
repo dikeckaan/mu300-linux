@@ -2191,6 +2191,15 @@ msgstr "LuCI-bejelentkezések"
 msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
 msgstr "A LuCI-bejelentkezések védelme be van kapcsolva, de nem érvényes (egy csomagfrissítés lecserélte a LuCI vagy az rpcd fájljait); két percen belül visszaáll."
 
+msgid "Reset pin"
+msgstr "Visszaállító gomb"
+
+msgid "Held 10 seconds with a pin: the settings go back to the release's (network, Wi-Fi, LuCI, the login protection; the password too), then the device restarts. Yours are kept aside: mu300-reset undo brings them back. Pressed 5 times: the device restarts into Android. Files, installed packages and the VPN settings stay."
+msgstr "Tűvel 10 másodpercig nyomva: a beállítások visszaállnak a kiadás beállításaira (hálózat, Wi-Fi, LuCI, a bejelentkezésvédelem; a jelszó is), majd az eszköz újraindul. Az önéit félreteszi: a mu300-reset undo visszahozza őket. 5-ször megnyomva: az eszköz Androidba indul újra. A fájlok, a telepített csomagok és a VPN-beállítások maradnak."
+
+msgid "Anyone holding the device can use the pin to get past the password and the login protection. Turn it off if that matters more than a way back in."
+msgstr "Bárki, akinél az eszköz van, a gombbal megkerülheti a jelszót és a bejelentkezésvédelmet. Kapcsolja ki, ha ez fontosabb egy visszaútnál."
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "Annak beállítása, hogyan csatlakozik ez a bővítmény a jelenlegi Unisoc OpenWrt platformhoz. A változtatásokhoz nem kell szerkeszteni az irányítópult, AT, zárolási vagy SMS oldalakat."
 

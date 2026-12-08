@@ -157,7 +157,20 @@ return view.extend({
 		if (st.job === 'running')
 			card.appendChild(E('div', { 'class': 'mud-note' }, [ _('Hold a phone to the device now (within a minute).') ]));
 
-		dom.content(this.root, [ card ]);
+		var cards = [ card ];
+		/* the reset hole (mu300-reset): held 10 s, the settings go back to the release's; pressed 5 times, Android */
+		if (st.reset_pin === 'on' || st.reset_pin === 'off') {
+			var pinOn = st.reset_pin === 'on';
+			var pb = E('button', { 'class': 'mud-btn' + (pinOn ? ' warn' : ''), 'id': 'mud-sec-pin' }, [ pinOn ? _('Turn off') : _('Turn on') ]);
+			pb.addEventListener('click', function() { self.set(pb, 'reset_pin', pinOn ? 'off' : 'on'); });
+			cards.push(E('section', { 'class': 'mud-card', 'id': 'mud-sec-reset' }, [ E('h3', {}, _('Reset pin')),
+				E('div', { 'class': 'mud-note' }, [ _('Held 10 seconds with a pin: the settings go back to the release\'s (network, Wi-Fi, LuCI, the login protection; the password too), then the device restarts. Yours are kept aside: mu300-reset undo brings them back. Pressed 5 times: the device restarts into Android. Files, installed packages and the VPN settings stay.') ]),
+				E('div', { 'style': 'display:flex;gap:8px;align-items:center;margin:6px 0' }, [
+					E('strong', { 'style': 'min-width:10em' }, [ _('Reset pin') ]), E('span', {}, [ pinOn ? _('on') : _('off') ]), pb ]),
+				E('div', { 'class': 'mud-note' }, [ _('Anyone holding the device can use the pin to get past the password and the login protection. Turn it off if that matters more than a way back in.') ])
+			]));
+		}
+		dom.content(this.root, cards);
 	},
 
 	handleSaveApply: null, handleSave: null, handleReset: null

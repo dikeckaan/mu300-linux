@@ -482,6 +482,8 @@ if ls /in/mainline-modules/*.ko >/dev/null 2>&1; then
     krel=$(for f in /in/mainline-modules/*.ko; do tr "\0" "\n" < $f | sed -n "s/^vermagic=\([^ ]*\) .*/\1/p"; break; done)
     [ -n "$krel" ] && mkdir -p $R/lib/modules/$krel && cp /in/mainline-modules/*.ko $R/lib/modules/$krel/
 fi
+# The settings as the release brings them, for mu300-reset (the reset pin held 10 s): before the manifest, which lists them
+sh $R/opt/mu300/bin/mu300-reset pack $R openwrt || exit 1
 # The manifest of the image: every file it holds, with type, mode, owner, size and sha256 (tools/image-manifest.py has
 # the format and makes the same lines from the tarball; make-release.sh holds the two against each other). The next
 # update reads it to tell the files of the image from those of the user. Last, when nothing in $R changes any more.

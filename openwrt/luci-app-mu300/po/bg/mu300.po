@@ -2191,6 +2191,15 @@ msgstr "Влизания в LuCI"
 msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
 msgstr "Влизанията в LuCI са включени, но не са в сила (обновяване на пакет замени файлове на LuCI или rpcd); ще бъде възстановено до две минути."
 
+msgid "Reset pin"
+msgstr "Бутон за нулиране"
+
+msgid "Held 10 seconds with a pin: the settings go back to the release's (network, Wi-Fi, LuCI, the login protection; the password too), then the device restarts. Yours are kept aside: mu300-reset undo brings them back. Pressed 5 times: the device restarts into Android. Files, installed packages and the VPN settings stay."
+msgstr "Задържан 10 секунди с игла: настройките се връщат към тези на изданието (мрежа, Wi-Fi, LuCI, защитата на входа; и паролата), след това устройството се рестартира. Вашите се запазват настрана: mu300-reset undo ги връща. Натиснат 5 пъти: устройството се рестартира в Android. Файловете, инсталираните пакети и настройките на VPN остават."
+
+msgid "Anyone holding the device can use the pin to get past the password and the login protection. Turn it off if that matters more than a way back in."
+msgstr "Всеки, който държи устройството, може с бутона да заобиколи паролата и защитата на входа. Изключете го, ако това е по-важно от път обратно."
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "Настройте как тази добавка се свързва с текущата платформа Unisoc OpenWrt. Промените не изискват редактиране на страниците на таблото, AT, заключванията или SMS."
 

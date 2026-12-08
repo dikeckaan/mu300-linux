@@ -2190,6 +2190,15 @@ msgstr "LuCI 登录"
 msgid "LuCI logins are on but not in force (a package upgrade replaced LuCI or rpcd files); it is put back within two minutes."
 msgstr "LuCI 登录保护已开启但未生效（软件包升级替换了 LuCI 或 rpcd 文件）；两分钟内会恢复。"
 
+msgid "Reset pin"
+msgstr "复位孔"
+
+msgid "Held 10 seconds with a pin: the settings go back to the release's (network, Wi-Fi, LuCI, the login protection; the password too), then the device restarts. Yours are kept aside: mu300-reset undo brings them back. Pressed 5 times: the device restarts into Android. Files, installed packages and the VPN settings stay."
+msgstr "用针按住 10 秒：设置恢复为该版本的设置（网络、Wi-Fi、LuCI、登录保护；密码也一样），然后设备重启。您的设置会另存：mu300-reset undo 可将其恢复。按 5 次：设备重启进入 Android。文件、已安装的软件包和 VPN 设置保持不变。"
+
+msgid "Anyone holding the device can use the pin to get past the password and the login protection. Turn it off if that matters more than a way back in."
+msgstr "任何拿到设备的人都可以用复位孔绕过密码和登录保护。如果这比留一条恢复之路更重要，请将其关闭。"
+
 msgid "Configure how this plugin connects to the current Unisoc OpenWrt platform. Changes do not require editing the dashboard, AT, locks or SMS pages."
 msgstr "这里定义插件与当前紫光 OpenWrt 的边界。修改后无需改动看板、AT、锁定或短信页面。"
 

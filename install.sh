@@ -1309,5 +1309,15 @@ progress done result ok boot_os "$BOOT_OS" systems "$OSES" ip "$IP" release "${R
 echo "  $(t 'USB network: {1}   SSH: {2}' $IP "$([ "$BOOT_OS" = ubuntu ] && echo ubuntu@$IP || echo root@$IP, LuCI http://$IP)")"
 echo "  $(t 'switch systems: mu300-os {1}   back to Android: mu300-next-boot android' "$(echo "$OSES" | tr ' ' '|')")"
 echo "  $(t 'back to Linux from Android (with Magisk): su -c mu300-linux')"
+# the reset pin, where nobody misses it (mu300-reset; README "The reset pin")
+echo
+echo "  ==================================================================="
+echo "  $(t 'RESET PIN (the hole on the device), in Linux:')"
+echo "  $(t '  held 10 s: settings back to the release, then a restart; the password')"
+echo "  $(t '  is the default again: OpenWrt root has none (empty), Ubuntu ubuntu/ubuntu')"
+echo "  $(t '  pressed 5 times: restart into Android')"
+echo "  $(t '  undo a reset: mu300-reset undo   turn the pin off: mu300-reset pin off')"
+echo "  ==================================================================="
+echo
 echo "  $(t 'News and new releases are on the Telegram channel of the project, you can follow it: {1}' https://t.me/mu300project)"
 adb reboot </dev/null
