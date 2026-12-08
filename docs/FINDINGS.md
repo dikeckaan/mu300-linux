@@ -195,6 +195,7 @@ what replaced it. The table below gives each section's state.
 | 213 | A kernel oops on a restart of mu300-adbd: f_ncm and f_rndis free `os_desc_table` at unbind and keep the pointer, and a bind without MS OS descriptors (adbd's `without_adb` wrote `os_desc/use` 0) leaves it for the next unbind to free again - a kmalloc-16 double free that came back as `kstrdup()` oopsing in the UDC store; patch 0027 clears the pointer (6.18.57, 7.2.11 and 7.3 all have the bug), mu300-adbd keeps the descriptors on for every kernel | current (F50 Ubuntu, 2026-10-24: unpatched 7.3 with the release's mu300-adbd went down within 11 restarts of it once, and oopsed at restart 118 a second time - "Unable to handle kernel paging request" at an address made of string bytes; 6.18.58 with 0027 and the same mu300-adbd 200 restarts clean; unpatched 7.3 with the new mu300-adbd 150 restarts clean. A U30 Air on OpenWrt 6.18.58 dropped off the air during the same loop) |
 | 218 | CPU0's cluster power-down: USB, IPA and the Wi-Fi's PCIe were not wake sources of LP_AP_INTC (TF-A's IRQ_EN table); `ums9620_lpintc` adds every SPI the kernel enabled | current (U30 Air OpenWrt 6.18.57: USB pings 9.5 ms avg / 42 ms max instead of 15.7 / 69; F50 Ubuntu 6.18.58: 1.2 / 1.5 ms instead of 30.6 / 150; builds for 7.2.12; suspend path not run) |
 | 242 | USB network "multi": RNDIS and NCM in one configuration (bcdDevice 0x0305, 0x0306 with adb), both netdevs in br-lan; and "net-name eth", a computer's side MAC in the Wi-Fi address' vendor block, which Linux names eth0 as with Android | current (F50-B Ubuntu, 7.3 and 5.4, macOS host; no Windows or Linux host) |
+| 245 | The global ZTE V50 (`MU3351_GEN_HKV1.0.0B03`, from a firmware dump): the same identity, device tree, LEDs, NFC, SIM switch and boot chain as the Chinese one, so it installs alike; board_id 0 with ZTE's three-card logic off, a locked bootloader, an SML known only by its payload; the V50's compatibles join the build's device-tree check | offline (dump read 2026-12-08; no global V50 here) |
 
 ## Hardware and firmware facts
 
@@ -12858,3 +12859,95 @@ one more boot brought the user's settings back with card 3 and data.
 ztepersist, persist, calinv, isedata). The installer has it from Android (`WifiConfigStoreSoftAp.xml`, the label's
 values unless changed there) and now keeps it in `/etc/mu300/hotspot.factory`, which the reset never changes; a
 device with no password there gets `1234567890`, as a stock device does.
+
+### 245. The global ZTE V50 (`MU3351_GEN_HKV1.0.0B03`): it installs as the Chinese one does
+
+**Status: offline only.** This entry comes from a firmware dump of a global V50 (`v50_b03.7z`, the owner's,
+2026-12-08). Nobody here has a global V50, and nothing below has run on one. The dump was only read as data: image
+headers, `dtc`, `fsck.erofs --extract`, `jadx` and `llvm-objdump`. Nothing from it was executed.
+
+**What the dump holds.** Both slots of every image, plus the shared partitions. It has no `userdata` and no
+partition table. The names are the F50 family's: `boot`, `vendor_boot`, `dtbo`, `dtb`, `init_boot`, `vbmeta*`,
+`uboot`, `sml`, `teecfg`, `trustos`, `nr_*`, `ch_sys`, `pm_sys`, `hypervsior`, `ise`, `avbmeta_rs`, `common_rs1/2`,
+`logo`, `misc`, `metadata`, `super`, `prodnv`, `persist`, `ztecfg` and `ztepersist`. The sizes:
+
+* `boot`: 64 MiB, header v4. The stock kernel is 5.4.254-android12-9, built 2026-07-14.
+* `vendor_boot`: 100 MiB, header v4, one DTB.
+* `dtbo`: 8 MiB, one overlay, `sprd,board_id` 0x1600.
+* `init_boot` and `dtb`: empty.
+* `super`: 2 GiB, holding slot a's `system`, `system_ext`, `vendor`, `product`, `odm` and `vendor_dlkm`, all EROFS.
+
+Slots a and b are byte for byte the same. The dump cut `uboot`, `sml`, `teecfg`, `trustos` and `splloader` down to
+their content, so those file sizes are not partition sizes.
+
+**The same as the Chinese V50, in everything the project relies on** (compared with FINDINGS 95, 204 and 229):
+
+| | global b03 |
+|---|---|
+| identity | `ro.product.model` V50, `ro.product.device` MU3351, `ro.board.platform` ums9620; board `ums9620_2h10_feimao` (`androidboot.hardware`; DT model "Spreadtrum UMS9620 2H10_FEIMAO Board"). The installers' check (`V50 / MU3351` on ums9620) accepts it; `ro.build.display.id` is only shown |
+| build | Android 13, security patch 2026-04-05, `ro.product.locale` en-US, `ro.boot.wificountrycode` HK |
+| LEDs | the AW9523B at `/soc/ap-ahb/i2c@2270000/aw9523b_led@5b` (so `mu300-device` and `boot/init` say `v50`); `led_enable` 1, `gpio_enable` 0, `default_imax` 0x11, the four groups on exactly the pins `leds-aw9523b` checks (all 16; 8 11 14 1 4 5; 9 12 15 2 6; 10 13 0 3 7), so the `v50:*` lamps are registered. ZTE names the white group "green"; the driver does not read the names |
+| no charger | no `/charger_policy_service` (so the board is not taken for a U30 Air, and nothing binds at 0x1a) |
+| SIM switch | `zte,sim_gpio_ctrl`: `esim1-psim-switch` GPIO 105, `esim2-esim3-switch` 106, `soft-psim-switch` 108 |
+| NFC | `/ntag_fm11_gpio`: `ntag-irq-gpio` 127 (the field-detect line), `ntag-reset-gpio` 189 |
+| keys | the dtbo's `gpio-keys`: volume up on PMIC EIC 1 (the reset hole), power on EIC 4, volume down on AP GPIO 7, a function key (KEY_FN, 464) on AP GPIO 9 |
+| what Linux borrows from Android | `/odm/firmware/wcnmodem.bin`, `wifi_board_config*.ini`; `/vendor/bin/modem_control`, `refnotify`, `cp_diskserver`; `/vendor/etc/modem_cp_info.xml`. `userdata` is F2FS with file-based and metadata encryption |
+| boot chain | `uboot`, `sml`, `teecfg`, `trustos` and `vbmeta` on both slots, the same on each; `misc` holds the AOSP `bootloader_control` ("BCAB") at 0x800, as `android-bootchain.sh` expects |
+| RAM | `androidboot.ddrsize=2048M`, like the F50 |
+
+**What differs, and what it means here.**
+
+1. **`androidboot.zte_boardid=0`** (every boot in `uboot_log`), which in ZTE's table means three built-in cards
+   and no tray. The table itself is unchanged: `ElfDeviceManager` of `ZteWebServerPlus` still has 0 three chip
+   cards, 1 three plus a physical card, 2 two plus a physical card, 3 two. On the global build, however, ZTE's
+   three-card logic is switched off:
+   * `ro.vendor.feature.zte_feature_sprd_mbb_threecard_router=false`;
+   * `zte_feature_mbb_abroad=true`;
+   * `zte_product_double_esim_mbb=false`.
+
+   `UniSubscriptionInfoUpdater` (`uni-telephony-common.jar`) only writes the switches
+   (`/sys/module/sim_gpio_ctl/parameters/*`) through that logic. LK passes neither `androidboot.simswitch` nor
+   `androidboot.psimswitch`. Without them, `sim_gpio_ctl.ko`'s probe (disassembled) requests `soft-psim-switch` as
+   `GPIOD_OUT_LOW` ("switch to esim1") and `esim2-esim3-switch` as `GPIOD_OUT_HIGH` ("switch to esim3"). Nothing
+   changes either level after that. So the global Android reaches SIM1 with the psim switch low and SIM2 with the
+   esim2/3 switch high.
+
+   Here, Linux drives neither switch until the owner chooses a card (FINDINGS 204). SIM1 keeps the level LK leaves,
+   and on a Chinese V50 that level reaches the card the psim-low position holds (#332: "only the first built-in card
+   worked"). That is the global Android's own level, so the default install should reach the same SIM1 card Android
+   uses.
+
+   **Not changed:** the card list. `mu300-sim card`, LuCI and Cockpit take board 0 at its word and offer "built-in
+   SIM 1, 2, 3" with no external card. Those names probably do not fit a global unit's hardware, and choosing card
+   3 is refused there. The firmware does not say which switch positions a global unit wires to its tray, and a
+   wrong guess would switch an empty position in.
+
+   What needs a test on a device: which physical slot the default reaches, and whether a second card reaches SIM2
+   under Linux. Android drives esim2/3 high; Linux leaves it at LK's level.
+2. **Locked bootloader.** The dumped unit's LK log has `androidboot.flash.locked=1`,
+   `androidboot.vbmeta.device_state=locked`, `verifiedbootstate=green` and `allow_verification_error is 0`. This is
+   no new case: the README's prerequisite (unlocked, or locked with a patched TrustOS) and the installers' warning
+   apply as they do for any board. Whether a patched TrustOS exists for this build is outside the project.
+3. **SML.** Its payload `[0x200, 0x23150)` is the F50's byte for byte. Only 509 bytes in the authentication trailer
+   (0x233e8 to 0x235e7) differ, the pattern FINDINGS 201 found on the U30 Air and kano's V50. The whole partition's
+   SHA-256 cannot be taken from a cut dump, so it is not added to `CPUV_SML_KNOWN`. On a global V50 the opt-in CPU
+   voltage offset stays unavailable until a device's `sha256sum /dev/block/by-name/sml_a` (and `sml_b`) is read. The
+   default offset of 0 does not depend on it.
+4. **Device-tree compatibles.** Four of the tree's compatibles were missing from `upstream/dt-compatibles.txt`,
+   which until now listed only the F50's and the U30 Air's: `awinic,aw9523b`, `zte,sim_gpio_ctrl`, `sprd,iq-mem`
+   and `sprd,ums9620-2h10_feimao`. **Changed:** the four are added, so `check-dt-modules.py` also guards the V50's
+   tree. Against the 7.3 and 7.2.11 `modules.alias` sets it still passes, so no module binds to them by itself. The
+   two SAR sensors on I2C2 (`awinic,aw9610x_sar` at 0x13, `stk,stk501xx` at 0x28) were already in the list from
+   the F50.
+5. **Wi-Fi country.** Android's is HK. Linux uses its own setting (TR unless the user changes it) on every board, so
+   nothing here is regional.
+
+Not looked at further: `zte_feature_disable_sa_sim=true`, a ZTE Android setting that Linux does not read; the modem
+images (Linux runs the device's own, through Android's slot, so a global unit gets its own bands).
+
+**Checklist for a global V50 owner** (the FINDINGS 95 list, and):
+1. `getprop ro.build.display.id` says `MU3351_GEN_...`; the installer accepts the board as a V50.
+2. In Linux: `mu300-device` says `v50`; `ls /sys/class/leds` lists `v50:*`; `mu300-nfc supported` exits 0.
+3. With nothing chosen, `mu300-sim status --json`: the `v50` member's board (0 expected) and levels. Then say
+   which physical SIM got service.
+4. `sha256sum /dev/block/by-name/sml_a /dev/block/by-name/sml_b` from Android, for the CPU voltage list.
