@@ -12848,6 +12848,12 @@ have kept them). Second reset: network, system and wireless made again within th
 192.168.79.1, the hotspot up with the label's name and password, root with no password, `/bin/ash`, LuCI's login
 page, the VPN settings and dropbear's host keys kept; `mu300-reset undo` brought every file back (and the device's
 own IPv6 prefix) after one more boot.
+**The SIM and the V50's card.** The third reset (with wan carried over by a first-boot script) still came up on card
+0: `mu300-sim v50-boot` sets the card's switch before the modem starts, long before `/etc/uci-defaults` run, so wan had
+no `v50_card` yet. The reset now also writes `/etc/mu300/sim-reset` (`slot=`, `card=`), which `lib/sim-config.sh`
+reads only while wan has no value, and the wan script removes it. Fourth reset: card 3 at the first boot, mobile data
+29 s after the start, the VPN's tunnel up with its exit address and a page fetched through it by the device; undo and
+one more boot brought the user's settings back with card 3 and data.
 **The label's Wi-Fi.** No readable partition holds it (§18; searched again on the V50: miscdata, prodnv, ztecfg,
 ztepersist, persist, calinv, isedata). The installer has it from Android (`WifiConfigStoreSoftAp.xml`, the label's
 values unless changed there) and now keeps it in `/etc/mu300/hotspot.factory`, which the reset never changes; a

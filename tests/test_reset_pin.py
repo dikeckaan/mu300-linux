@@ -82,12 +82,15 @@ class Reset(ResetBase):
             wan = self.read('etc/uci-defaults/99-mu300-reset-wan')
             for line in ("uci -q set network.wan.sim_slot='0'", "uci -q set network.wan.v50_card='3'",
                          "uci -q set network.wan.proto='mu300cell'", "uci -q set network.wan.apn='it'\\''s'",
-                         "uci -q delete network.wan.dns", "uci -q add_list network.wan.dns='1.1.1.1'", 'uci commit network'):
+                         "uci -q delete network.wan.dns", "uci -q add_list network.wan.dns='1.1.1.1'"):
                 self.assertIn(line + '\n', wan)
             self.assertNotIn('10.0.0.1', wan)
             self.assertNotIn("'none'", wan)
             self.assertEqual(oct((self.root / 'etc/uci-defaults/99-mu300-reset-wan').stat().st_mode & 0o777), '0o600')
             self.assertEqual(self.read('etc/mu300/sim-radio'), '1 0\n')
+            # and for the boot before that script runs: the card is chosen before the modem starts
+            self.assertEqual(self.read('etc/mu300/sim-reset'), 'slot=0\ncard=3\n')
+            self.assertIn('uci commit network && rm -f /etc/mu300/sim-reset\n', wan)
             self.assertFalse((self.root / 'etc/mu300/tap-login.conf').exists())
             self.assertFalse((self.root / 'etc/dropbear/authorized_keys').exists())
             # kept: a package's own config, the update state, the VPN, the SMS store, the host key
@@ -119,6 +122,7 @@ class Reset(ResetBase):
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertTrue(self.read('etc/config/network').startswith('my network\n'))
             self.assertFalse((self.root / 'etc/uci-defaults/99-mu300-reset-wan').exists())
+            self.assertFalse((self.root / 'etc/mu300/sim-reset').exists())
             self.assertEqual(self.read('etc/mu300/tap-login.conf'), 'SSH=1\n')
             self.assertEqual(self.read('etc/dropbear/authorized_keys'), 'ssh-ed25519 AAAA mine\n')
             self.assertFalse((self.root / 'etc/uci-defaults/90-mu300').exists())

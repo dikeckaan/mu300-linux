@@ -132,9 +132,16 @@ keep_wan() {
     { echo '# mu300-reset: the mobile data connection from before the reset (wan); runs once'
       echo 'uci -q get network.wan >/dev/null || uci -q set network.wan=interface'
       cat "$_out.tmp"
-      echo 'uci commit network'
+      echo 'uci commit network && rm -f /etc/mu300/sim-reset'
       echo 'exit 0'; } > "$_out"
     rm -f "$_out.tmp"; chmod 600 "$_out"
+    # the SIM and the V50's card for the boot before that script: the card is chosen before the modem starts
+    # (mu300-sim v50-boot), while wan has no value yet; lib/sim-config.sh reads this file until wan has one
+    awk '
+        /^config[ \t]/ { w = ($0 ~ /^config[ \t]+interface[ \t]+.?wan.?[ \t]*$/); next }
+        w && /^[ \t]*option[ \t]+(sim_slot|v50_card)[ \t]/ { v = $3; gsub(/[^0-9]/, "", v)
+            if (v != "") print ($2 == "sim_slot" ? "slot" : "card") "=" v }' "$_net" > "$ROOT/etc/mu300/sim-reset"
+    [ -s "$ROOT/etc/mu300/sim-reset" ] || rm -f "$ROOT/etc/mu300/sim-reset"
 }
 
 # reset_hotspot SET_ASIDE_DIR: hotspot.conf with the label's name and password (above)
