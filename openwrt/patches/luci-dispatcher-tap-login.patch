@@ -1,10 +1,14 @@
 --- a/usr/share/ucode/luci/dispatcher.uc
 +++ b/usr/share/ucode/luci/dispatcher.uc
-@@ -492,8 +492,146 @@
+@@ -492,8 +492,150 @@
  		push(bytes, sprintf('%02x', rand() % 256));
  
  	return join('', bytes);
 +}
++
++/* MU300: a match that covers the whole value. ucode 2026.07.09 (the OpenWrt 25.12 feed) compiles a pattern with
++ * REG_NEWLINE, so ^ and $ also match at a line break and /^[0-9a-f]{32}$/ alone accepts a second line after it. */
++function mu300_whole(s, re) { let m = match(s, re); return m && m[0] === '' + s ? m : null; }
 +
 +/* MU300: NFC tap-to-approve (mu300-tap-login enable web, docs/design/NFC-TAP-LOGIN.md). With WEB=1 a login with the
 + * right password becomes a session - gets its token - only once a phone was held to the device within the window. */
@@ -14,7 +18,7 @@
 +
 +	if (f) {
 +		for (let l = f.read('line'); length(l); l = f.read('line')) {
-+			let m = match(trim(l), /^([A-Z_]+)=([A-Za-z0-9]*)$/);
++			let m = mu300_whole(trim(l), /^([A-Z_]+)=([A-Za-z0-9]*)$/);
 +			if (m?.[1] == key)
 +				val = m[2];
 +		}
@@ -64,7 +68,7 @@
 +
 +/* LuCI's code mode: the code typed for the pending login SID; its grants back and a token, or the page again */
 +function mu300_tap_finish(sid, code, site) {
-+	if (type(sid) != 'string' || !match(sid, /^[0-9a-f]{32}$/))
++	if (type(sid) != 'string' || !mu300_whole(sid, /^[0-9a-f]{32}$/))
 +		return null;
 +
 +	/* the code page's choice: a new code, its link to the project's site or to this device's own page */
@@ -147,7 +151,7 @@
  function session_setup(user, pass, path) {
  	let timeout = uci.get('luci', 'sauth', 'sessiontime');
  	let login = ubus.call("session", "login", {
-@@ -503,6 +641,42 @@
+@@ -503,6 +645,42 @@
  	});
  
  	openlog('dispatcher.uc');
@@ -190,7 +194,7 @@
  	if (type(login?.ubus_rpc_session) == 'string') {
  		ubus.call("session", "set", {
  			ubus_rpc_session: login.ubus_rpc_session,
-@@ -936,9 +1110,19 @@
+@@ -936,9 +1114,19 @@
  					pass = http.formvalue('luci_password');
  				}
  
@@ -211,7 +215,7 @@
  				if (!session) {
  					resolved.ctx.path = [];
  
-@@ -950,14 +1134,20 @@
+@@ -950,14 +1138,20 @@
  
  					if (runtime.is_ucode_template(theme_sysauth) || runtime.is_lua_template(theme_sysauth)) {
  						try {

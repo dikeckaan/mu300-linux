@@ -779,7 +779,7 @@ class WebGateBuild(unittest.TestCase):
         self.assertIn("+\t\t\tubus.call(\"session\", \"revoke\", { ubus_rpc_session: sid, scope });", patch)
         self.assertIn("+\tlet rc = system([ '/opt/mu300/bin/mu300-tap-login', 'code-check', sid, `${code ?? ''}` ]);", patch)
         self.assertIn('+\t\tubus.call("session", "grant", { ubus_rpc_session: sid, scope, objects: list });', patch)
-        self.assertIn("+\tif (type(sid) != 'string' || !match(sid, /^[0-9a-f]{32}$/))", patch)
+        self.assertIn("+\tif (type(sid) != 'string' || !mu300_whole(sid, /^[0-9a-f]{32}$/))", patch)
         # the code page's choice of site: a new code through code-renew, only local or external
         self.assertIn("+\tif (site == 'local' || site == 'external') {", patch)
         self.assertIn("+\t\tif (system([ '/opt/mu300/bin/mu300-tap-login', 'code-renew', sid, site ]) == 0)", patch)
