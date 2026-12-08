@@ -16,7 +16,7 @@
 # The assets must never contain proprietary files or anything from a particular device: the audit below fails the
 # build if firmware, Android userspace, host keys or local settings end up in an image.
 set -eu
-USAGE='usage: tools/make-release.sh TAG [--publish [--prerelease]] [--any-date] | --next-tag | --check-tag TAG [--any-date]'
+USAGE='usage: tools/make-release.sh TAG [--publish [--prerelease]] [--any-date] | --next-tag | --check-tag TAG [--any-date] | --check-changes TAG'
 TOP=$(cd "$(dirname "$0")/.." && pwd)
 REPO=${MU300_REPO:-dikeckaan/mu300-linux}
 # tag_ok, tag_key, newer: the release tags (the same block as mu300-update's)
@@ -47,6 +47,19 @@ check_tag() {
     [ -n "$ANY_DATE" ] || [ "${1%.*}" = "v$(today)" ] ||
         { echo "$1 is not of today (v$(today)): a release is named after the day it is built (--any-date takes it anyway)" >&2; return 1; }
 }
+# The rule: every release says what changed. Its notes and its Telegram messages carry the "What's new" list
+# (tools/release-changes.sh: the pull requests merged since the release before); a release whose list comes out empty
+# (nothing merged, or GitHub could not tell) is not published. Checked before the build (the Release workflow, and
+# --publish here), not after hours of it. MU300_NO_CHANGES_OK=1 publishes one anyway (a rebuild of the same sources).
+check_changes() {  # check_changes TAG COMMIT: the list on stdout, 1 when it is empty
+    _c=$(sh "$TOP/tools/release-changes.sh" "$1" "$2" 2>/dev/null) || _c=
+    if [ -z "$_c" ]; then
+        [ "${MU300_NO_CHANGES_OK:-}" = 1 ] && { echo "no What's new list for $1 (MU300_NO_CHANGES_OK=1: published anyway)" >&2; return 0; }
+        echo "no What's new list for $1: no pull request merged since the release before, or GitHub could not tell (every release says what changed; MU300_NO_CHANGES_OK=1 publishes one without)" >&2
+        return 1
+    fi
+    printf '%s\n' "$_c"
+}
 ARG= PUBLISH="" PRERELEASE="" ANY_DATE="" MODE=build
 for a in "$@"; do
     case $a in
@@ -55,6 +68,7 @@ for a in "$@"; do
         --any-date) ANY_DATE=1 ;;
         --next-tag) MODE=next ;;
         --check-tag) MODE=check ;;
+        --check-changes) MODE=changes ;;
         -*) echo "unknown option $a ($USAGE)" >&2; exit 1 ;;
         *) [ -z "$ARG" ] || { echo "$USAGE" >&2; exit 1; }; ARG=$a ;;
     esac
@@ -62,10 +76,12 @@ done
 case $MODE in
     next) [ -z "$ARG" ] || { echo "$USAGE" >&2; exit 1; }; next_tag; exit ;;
     check) [ -n "$ARG" ] || { echo "$USAGE" >&2; exit 1; }; check_tag "$ARG" || exit 1; echo "$ARG"; exit 0 ;;
+    changes) [ -n "$ARG" ] || { echo "$USAGE" >&2; exit 1; }; check_changes "$ARG" "$(git -C "$TOP" rev-parse HEAD)"; exit ;;
 esac
 TAG=$ARG
 [ -n "$TAG" ] || { echo "$USAGE" >&2; exit 1; }
 check_tag "$TAG" || exit 1
+[ "$PUBLISH" != --publish ] || check_changes "$TAG" "$(git -C "$TOP" rev-parse HEAD)" >/dev/null || exit 1
 KOUT=${MU300_KERNEL_OUT:-$TOP/out}
 D=$TOP/release/$TAG
 IN=$D/inputs
@@ -356,7 +372,7 @@ modules_rev=$(sed -n 's/^MODULES_REV=//p' "$TOP/kernel/build-all.sh")
 notes=$(mktemp "${TMPDIR:-/tmp}/mu300-notes.XXXXXX")
 # what changed since the release before (the pull requests merged since; empty when GitHub cannot tell): at the top of
 # the notes, and in the Telegram message (tools/telegram-announce.sh)
-changes=$(sh "$TOP/tools/release-changes.sh" "$TAG" "$commit" 2>/dev/null) || changes=
+changes=$(check_changes "$TAG" "$commit") || exit 1
 [ -z "$changes" ] || printf '%s\n\n' "$changes" > "$notes"
 cat >> "$notes" <<EOF
 Prebuilt images for \`./install.sh\` (ZTE F50 / MU300 and ZTE U30 Air; the installer recognises which). Check your device
