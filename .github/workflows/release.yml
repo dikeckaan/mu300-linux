@@ -54,6 +54,8 @@ jobs:
           TAG=$INPUT_TAG
           [ -n "$TAG" ] || TAG=$(sh tools/make-release.sh --next-tag)
           sh tools/make-release.sh --check-tag "$TAG"
+          # every release says what changed (the "What's new" list of its notes and its Telegram messages): none, no build
+          sh tools/make-release.sh --check-changes "$TAG"
           echo "TAG=$TAG" >> "$GITHUB_ENV"
           echo "release $TAG from $GITHUB_REF_NAME@$GITHUB_SHA"
       # make-release.sh adds to a release that exists (its retry path for a hand run); the workflow must never build
