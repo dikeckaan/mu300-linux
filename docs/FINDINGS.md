@@ -198,6 +198,7 @@ what replaced it. The table below gives each section's state.
 | 245 | The global ZTE V50 (`MU3351_GEN_HKV1.0.0B03`, from a firmware dump): the same identity, device tree, LEDs, NFC, SIM switch and boot chain as the Chinese one, so it installs alike; board_id 0 with ZTE's three-card logic off, a locked bootloader, an SML known only by its payload; the V50's compatibles join the build's device-tree check | offline (dump read 2026-12-08; no global V50 here) |
 | 247 | The U30 Air on battery with the cable in (charger HIZ), no client: 5 GHz hotspot 145-155 mA (~0.65 W), hotspot down 45-57 mA; the idle hotspot 90-100 mA; for small traffic NR SA connected about 380 mA against LTE 240; EasyTier +220-230 mA (the bearer never idles); NTP after boot ~50 mA; DDR DFS, cpu0 cluster-pd, cpu4-7 off 4-9 mA each | measured by liuwang97 (fork build v2026.10.29.50, 7.3.0, 2026-10-29); nothing changed yet; phone, NSA, heavy hour not measured |
 | 248 | A USB Wi-Fi adapter (MT7921AU, `0e8d:7961`) through a USB-C PD hub: `mt7921u` and a scan on both bands; the images carry no MT7961 firmware; the hub's charging port on a computer offers 5 V 100 mA only | run by liuwang97 on kano's 7.2.8 (2026-11-30); no traffic, AP/client mode or reboot tried |
+| 249 | Wi-Fi Direct (P2P GO) on the SC2355: a phone joins once hostap stops registering for Authentication frames on the GO, a second wpa_supplicant on the hotspot clears its group key (beacons lose RSN), and the firmware beacons one AP at a time | reported by phobbi on a U30 Air (v2026.11.02.1, 7.3.1), issue #505; not reproduced here |
 
 ## Hardware and firmware facts
 
@@ -13121,3 +13122,34 @@ kernel, not this one.
   risk the hub's power.
 * **The retries**: `AMS DISCOVER_IDENTITY start` / `Sink TX No Go` every 100 ms, seen with this hub before, is on 7.2.8 too, about
   50 pairs in 5 s, ten minutes after the attach.
+
+### 249. Wi-Fi Direct (P2P GO) on the SC2355: a phone joins with two hostap changes; the firmware beacons one AP at a time (phobbi, #505)
+
+Reported by phobbi on a U30 Air (v2026.11.02.1, OpenWrt 25.12.6, kernel 7.3.1, WCN firmware `MARLIN3_20A_RLS2_W25.15.2`,
+`fw_ver:64038`) with a Galaxy S24 Ultra as the client. Not reproduced here; nothing in the images uses P2P. The full logs
+and both hostap patches are in issue #505.
+
+* **The driver advertises P2P** (`P2P-GO`, `P2P-device`, `#{ AP } + #{ P2P-GO } + #{ P2P-device }, #channels <= 2`).
+  `wpa-supplicant-p2p` brings a group up, and discovery, provision discovery and GO negotiation all work.
+* **A client authenticates, and its Association Request never arrives.** On a `device_ap_sme` driver, hostap's
+  `nl80211_mgmt_subscribe_ap_dev_sme()` registers for every Authentication frame (for SAE offload). The driver hands
+  that registration to the firmware (`sprd_cfg80211_mgmt_frame_register` -> `sprd_register_frame`). From then on the
+  host answers the Authentication (it is ACKed), but the firmware never learns that the station is authenticated.
+  It reports no Association Request and no `NEW_STATION`, so the phone starts over until `P2P-GROUP-FORMATION-FAILURE`.
+  Not registering for Authentication frames on a P2P GO (the issue's patch 990) lets the firmware do authentication
+  and association itself, as it does for the hotspot. The phone then joins (`AP-STA-CONNECTED`, 4-way handshake done),
+  gets a DHCP lease and comes back to the persistent group without pairing again. Whether the hotspot's own hostapd
+  takes the same path was not checked. The cleaner fix is probably in the driver: don't pass an Authentication
+  registration on to a firmware that does its own SME.
+* **A second `wpa_supplicant` on the hotspot's interface deletes the hotspot's group key.** `driver_nl80211` treats the
+  interface as `static_ap` and at init clears the keys, flushes PMKIDs and sets the operstate to DORMANT. Right after
+  that, the hotspot's beacons lose the RSN element (IE 48) and it advertises itself as an open network. Whether a client
+  could join unencrypted was not tried. The issue's patch 991 leaves a "foreign" static AP (`static_ap && !beacon_set`)
+  alone: no key, PMKSA, deauthentication or operstate changes. With it, RSN stays.
+* **The firmware beacons one AP at a time.** As soon as a P2P group starts, the hotspot stops beaconing, whatever the
+  channel (GO on 5180 or 2437 MHz, hotspot on 36). hostapd still says `ENABLED` and `iw dev` lists both, and the host
+  sends no command to `wlan0`. So it is either the group or the hotspot; the reporter ran the group instead of the
+  hotspot (a GO also takes plain WPA2 clients), bridged into `br-lan`.
+
+Not taken into the images: P2P is not offered, and the AP-or-group limit is in the firmware. Someone who wants Wi-Fi
+Direct can build hostap with the two patches from #505.
