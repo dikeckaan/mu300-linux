@@ -862,8 +862,8 @@ msgstr "Formular (URL-kodet)"
 msgid "Plain text"
 msgstr "Almindelig tekst"
 
-msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test or power)."
-msgstr "Også {sim} (SIM 1 eller SIM 2) og {kind} (sms, test eller power)."
+msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test, power or call)."
+msgstr "Også {sim} (SIM 1 eller SIM 2) og {kind} (sms, test, power eller call)."
 
 msgid "Received messages are sent on as they reach the SMS pool. A failed delivery is retried after 30 s, then after twice as long each time (an hour at most), ten times in all."
 msgstr "Modtagne beskeder videresendes, så snart de når SMS-puljen. En mislykket levering forsøges igen efter 30 s og derefter hver gang efter dobbelt så lang tid (højst en time), ti gange i alt."
@@ -900,6 +900,15 @@ msgstr "Meddelelser om batteri og oplader"
 
 msgid "A message to every target when the battery passes 5, 20, 40, 60, 80 or 100 % and when the charger is plugged in or out."
 msgstr "En besked til alle mål, når batteriet passerer 5, 20, 40, 60, 80 eller 100 %, og når opladeren sættes i eller tages ud."
+
+msgid "Calls"
+msgstr "Opkald"
+
+msgid "Call notices"
+msgstr "Opkaldsbeskeder"
+
+msgid "A message to every target when a call comes in, when it is missed and when an answered call ends. {sender} is the caller's number; the sender filters apply to it. The device checks for calls every 3 seconds while this is on."
+msgstr "En besked til hvert mål, når et opkald kommer ind, når det er ubesvaret, og når et besvaret opkald slutter. {sender} er opkalderens nummer; afsenderfiltrene gælder for det. Enheden tjekker for opkald hvert 3. sekund, mens dette er slået til."
 
 msgid "Webhook"
 msgstr "Webhook"
@@ -1005,6 +1014,9 @@ msgstr "Ryd"
 
 msgid "Test"
 msgstr "Test"
+
+msgid "Call"
+msgstr "Opkald"
 
 msgid "Delivery log"
 msgstr "Leveringslog"

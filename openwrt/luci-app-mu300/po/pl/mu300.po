@@ -862,8 +862,8 @@ msgstr "Formularz (kodowanie URL)"
 msgid "Plain text"
 msgstr "Zwykły tekst"
 
-msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test or power)."
-msgstr "Także {sim} (SIM 1 lub SIM 2) i {kind} (sms, test lub power)."
+msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test, power or call)."
+msgstr "Także {sim} (SIM 1 lub SIM 2) i {kind} (sms, test, power lub call)."
 
 msgid "Received messages are sent on as they reach the SMS pool. A failed delivery is retried after 30 s, then after twice as long each time (an hour at most), ten times in all."
 msgstr "Odebrane wiadomości są przekazywane, gdy tylko trafią do puli SMS. Nieudane doręczenie jest ponawiane po 30 s, a potem za każdym razem po dwa razy dłuższym czasie (najwyżej godzina), łącznie dziesięć razy."
@@ -900,6 +900,15 @@ msgstr "Powiadomienia o baterii i ładowarce"
 
 msgid "A message to every target when the battery passes 5, 20, 40, 60, 80 or 100 % and when the charger is plugged in or out."
 msgstr "Wiadomość do każdego celu, gdy bateria przekroczy 5, 20, 40, 60, 80 lub 100 % oraz gdy ładowarka zostanie podłączona lub odłączona."
+
+msgid "Calls"
+msgstr "Połączenia"
+
+msgid "Call notices"
+msgstr "Powiadomienia o połączeniach"
+
+msgid "A message to every target when a call comes in, when it is missed and when an answered call ends. {sender} is the caller's number; the sender filters apply to it. The device checks for calls every 3 seconds while this is on."
+msgstr "Wiadomość do każdego celu, gdy przychodzi połączenie, gdy jest nieodebrane i gdy kończy się odebrane połączenie. {sender} to numer dzwoniącego; obowiązują go filtry nadawców. Dopóki to jest włączone, urządzenie sprawdza połączenia co 3 sekundy."
 
 msgid "Webhook"
 msgstr "Webhook"
@@ -1005,6 +1014,9 @@ msgstr "Wyczyść"
 
 msgid "Test"
 msgstr "Test"
+
+msgid "Call"
+msgstr "Połączenie"
 
 msgid "Delivery log"
 msgstr "Dziennik doręczeń"

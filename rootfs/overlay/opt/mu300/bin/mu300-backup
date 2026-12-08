@@ -242,7 +242,8 @@ sec_sms_forward() {
          keywords: many("keyword"), webhook: on("webhook"), webhook_url: one("webhook_url"),
          webhook_format: one("webhook_format"), webhook_body: (one("webhook_body") | unesc),
          webhook_expect: one("webhook_expect"), webhook_headers: many("webhook_header"),
-         webhook_secret: one("webhook_secret"), timeout: one("timeout"), power: on("power"), telegram: on("telegram"),
+         webhook_secret: one("webhook_secret"), timeout: one("timeout"), power: on("power"), calls: on("calls"),
+         telegram: on("telegram"),
          telegram_token: one("telegram_token"), telegram_chat: one("telegram_chat"), email: on("email"),
          email_host: one("email_host"), email_port: one("email_port"), email_tls: one("email_tls"),
          email_user: one("email_user"), email_password: one("email_password"), email_from: one("email_from"),
@@ -427,7 +428,7 @@ else
       sec("sms_forward"; keysin(["enabled", "template", "allow", "deny", "keywords", "webhook", "webhook_url",
           "webhook_format", "webhook_body", "webhook_expect", "webhook_headers", "telegram", "telegram_token",
           "telegram_chat", "email", "email_host", "email_port", "email_tls", "email_user", "email_password",
-          "email_from", "email_to", "sms", "sms_number", "webhook_secret", "timeout", "power"])
+          "email_from", "email_to", "sms", "sms_number", "webhook_secret", "timeout", "power", "calls"])
           and all(.[]; (type == "boolean") or s(30000))),
       sec("traffic"; keysin(["settings", "since", "days", "adj", "yadj"])
           and ((.settings // {}) | keysin(["reset_day", "cap", "warn", "cut", "daily", "daily_cut", "count", "plan",

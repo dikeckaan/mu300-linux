@@ -862,8 +862,8 @@ msgstr "Пішін (URL кодталған)"
 msgid "Plain text"
 msgstr "Қарапайым мәтін"
 
-msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test or power)."
-msgstr "Сондай-ақ {sim} (SIM 1 немесе SIM 2) және {kind} (sms, test немесе power)."
+msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test, power or call)."
+msgstr "Сондай-ақ {sim} (SIM 1 немесе SIM 2) және {kind} (sms, test, power немесе call)."
 
 msgid "Received messages are sent on as they reach the SMS pool. A failed delivery is retried after 30 s, then after twice as long each time (an hour at most), ten times in all."
 msgstr "Алынған хабарлар SMS пулына түскен бойда қайта жіберіледі. Сәтсіз жіберу 30 с кейін, содан кейін әр жолы екі есе ұзақ уақыттан соң (ең көбі бір сағат) қайталанады, барлығы он рет."
@@ -900,6 +900,15 @@ msgstr "Батарея мен зарядтағыш хабарламалары"
 
 msgid "A message to every target when the battery passes 5, 20, 40, 60, 80 or 100 % and when the charger is plugged in or out."
 msgstr "Батарея 5, 20, 40, 60, 80 немесе 100 % деңгейінен өткенде және зарядтағыш қосылғанда не ажыратылғанда әр мақсатқа хабар."
+
+msgid "Calls"
+msgstr "Қоңыраулар"
+
+msgid "Call notices"
+msgstr "Қоңырау хабарламалары"
+
+msgid "A message to every target when a call comes in, when it is missed and when an answered call ends. {sender} is the caller's number; the sender filters apply to it. The device checks for calls every 3 seconds while this is on."
+msgstr "Қоңырау түскенде, ол жауапсыз қалғанда және жауап берілген қоңырау аяқталғанда әр мақсатқа хабар. {sender} — қоңырау шалушының нөмірі; жіберуші сүзгілері оған қолданылады. Бұл қосулы тұрғанда құрылғы қоңырауларды әр 3 секунд сайын тексереді."
 
 msgid "Webhook"
 msgstr "Вебхук"
@@ -1005,6 +1014,9 @@ msgstr "Тазарту"
 
 msgid "Test"
 msgstr "Сынақ"
+
+msgid "Call"
+msgstr "Қоңырау"
 
 msgid "Delivery log"
 msgstr "Жеткізу журналы"

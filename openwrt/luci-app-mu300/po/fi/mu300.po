@@ -862,8 +862,8 @@ msgstr "Lomake (URL-koodattu)"
 msgid "Plain text"
 msgstr "Pelkkä teksti"
 
-msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test or power)."
-msgstr "Myös {sim} (SIM 1 tai SIM 2) ja {kind} (sms, test tai power)."
+msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test, power or call)."
+msgstr "Myös {sim} (SIM 1 tai SIM 2) ja {kind} (sms, test, power tai call)."
 
 msgid "Received messages are sent on as they reach the SMS pool. A failed delivery is retried after 30 s, then after twice as long each time (an hour at most), ten times in all."
 msgstr "Vastaanotetut viestit lähetetään edelleen heti, kun ne saapuvat SMS-pooliin. Epäonnistunut toimitus yritetään uudelleen 30 s kuluttua ja sen jälkeen aina kaksinkertaisen ajan päästä (enintään tunti), yhteensä kymmenen kertaa."
@@ -900,6 +900,15 @@ msgstr "Akku- ja laturi-ilmoitukset"
 
 msgid "A message to every target when the battery passes 5, 20, 40, 60, 80 or 100 % and when the charger is plugged in or out."
 msgstr "Viesti jokaiseen kohteeseen, kun akku ohittaa 5, 20, 40, 60, 80 tai 100 % ja kun laturi kytketään tai irrotetaan."
+
+msgid "Calls"
+msgstr "Puhelut"
+
+msgid "Call notices"
+msgstr "Puheluilmoitukset"
+
+msgid "A message to every target when a call comes in, when it is missed and when an answered call ends. {sender} is the caller's number; the sender filters apply to it. The device checks for calls every 3 seconds while this is on."
+msgstr "Viesti jokaiseen kohteeseen, kun puhelu saapuu, kun se jää vastaamatta ja kun vastattu puhelu päättyy. {sender} on soittajan numero; lähettäjäsuodattimet koskevat sitä. Kun tämä on päällä, laite tarkistaa puhelut 3 sekunnin välein."
 
 msgid "Webhook"
 msgstr "Webhook"
@@ -1005,6 +1014,9 @@ msgstr "Tyhjennä"
 
 msgid "Test"
 msgstr "Testi"
+
+msgid "Call"
+msgstr "Puhelu"
 
 msgid "Delivery log"
 msgstr "Toimitusloki"

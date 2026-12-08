@@ -446,6 +446,10 @@ if [ -d /in/luci-plugin ]; then
     chmod 0755 $R/opt/mu300/bin/mu300-sms $R/opt/mu300/bin/mu300-smsd $R/opt/mu300/bin/mu300-sms-forward $R/etc/init.d/mu300-smsd
     n=$(sed -n "s/^START=//p" $R/etc/init.d/mu300-smsd)
     ln -sf ../init.d/mu300-smsd $R/etc/rc.d/S${n}mu300-smsd
+    # the call notices of the SMS forwarding (mu300-call-watch): idle until the panel turns them on
+    chmod 0755 $R/opt/mu300/bin/mu300-call-watch $R/etc/init.d/mu300-call-watch
+    n=$(sed -n "s/^START=//p" $R/etc/init.d/mu300-call-watch)
+    ln -sf ../init.d/mu300-call-watch $R/etc/rc.d/S${n}mu300-call-watch
     # the dashboard AT channels, nr6 and nr7 (K19): the collector of the panel prefers them over nr1
     chmod 0755 $R/etc/init.d/mu300-atd-dash
     n=$(sed -n "s/^START=//p" $R/etc/init.d/mu300-atd-dash)

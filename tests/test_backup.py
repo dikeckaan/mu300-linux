@@ -515,7 +515,7 @@ class Luci(BackupCase):
         self.fwdconf.write_text('enabled=1\ntemplate={text}\\n-- {sender}\nallow=BANK*\nwebhook=1\n'
                                 'webhook_url=https://hook.example.com/hooksecret\nwebhook_format=json\nwebhook_body=\n'
                                 'webhook_expect=\nwebhook_header=Authorization: Bearer hdrsecret\nwebhook_secret=ppsecret\ntimeout=30\n'
-                                'power=1\ntelegram=0\ntelegram_token=\n'
+                                'power=1\ncalls=1\ntelegram=0\ntelegram_token=\n'
                                 'telegram_chat=\nemail=0\nemail_host=\nemail_port=587\nemail_tls=starttls\nemail_user=\n'
                                 'email_password=\nemail_from=\nemail_to=\nsms=0\nsms_number=\n')
         self.fwdconf.chmod(0o600)
@@ -533,6 +533,7 @@ class Luci(BackupCase):
             s = json.loads(out.read_text())['sections']
             self.assertEqual(s['locks'], {'lte': '1,3', 'cell': 'lte:100,69'})
             fw = s['sms_forward']
+            self.assertEqual((fw['power'], fw['calls']), (True, True))
             self.assertEqual((fw['enabled'], fw['template'], fw['webhook_url'], fw['webhook_headers']),
                              (True, '{text}\n-- {sender}', 'https://hook.example.com/hooksecret', 'Authorization: Bearer hdrsecret'))
             # the device changed since: other locks, forwarding off; the backup puts it back

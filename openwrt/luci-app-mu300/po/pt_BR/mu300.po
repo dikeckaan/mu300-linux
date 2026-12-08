@@ -862,8 +862,8 @@ msgstr "Formulário (codificado em URL)"
 msgid "Plain text"
 msgstr "Texto simples"
 
-msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test or power)."
-msgstr "Também {sim} (SIM 1 ou SIM 2) e {kind} (sms, test ou power)."
+msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test, power or call)."
+msgstr "Também {sim} (SIM 1 ou SIM 2) e {kind} (sms, test, power ou call)."
 
 msgid "Received messages are sent on as they reach the SMS pool. A failed delivery is retried after 30 s, then after twice as long each time (an hour at most), ten times in all."
 msgstr "As mensagens recebidas são encaminhadas assim que chegam ao pool de SMS. Uma entrega com falha é repetida após 30 s e depois, a cada vez, após o dobro do tempo (no máximo uma hora), dez vezes ao todo."
@@ -900,6 +900,15 @@ msgstr "Avisos de bateria e carregador"
 
 msgid "A message to every target when the battery passes 5, 20, 40, 60, 80 or 100 % and when the charger is plugged in or out."
 msgstr "Uma mensagem a cada destino quando a bateria passa de 5, 20, 40, 60, 80 ou 100 % e quando o carregador é ligado ou desligado."
+
+msgid "Calls"
+msgstr "Chamadas"
+
+msgid "Call notices"
+msgstr "Avisos de chamada"
+
+msgid "A message to every target when a call comes in, when it is missed and when an answered call ends. {sender} is the caller's number; the sender filters apply to it. The device checks for calls every 3 seconds while this is on."
+msgstr "Uma mensagem para cada destino quando chega uma chamada, quando ela é perdida e quando uma chamada atendida termina. {sender} é o número de quem liga; os filtros de remetente valem para ele. Enquanto isto estiver ligado, o dispositivo verifica chamadas a cada 3 segundos."
 
 msgid "Webhook"
 msgstr "Webhook"
@@ -1005,6 +1014,9 @@ msgstr "Limpar"
 
 msgid "Test"
 msgstr "Teste"
+
+msgid "Call"
+msgstr "Chamada"
 
 msgid "Delivery log"
 msgstr "Registro de entregas"

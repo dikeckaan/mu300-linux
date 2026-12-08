@@ -862,8 +862,8 @@ msgstr "فرم (کدگذاری URL)"
 msgid "Plain text"
 msgstr "متن ساده"
 
-msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test or power)."
-msgstr "همچنین {sim} (SIM 1 یا SIM 2) و {kind} (sms، test یا power)."
+msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test, power or call)."
+msgstr "همچنین {sim} (SIM 1 یا SIM 2) و {kind} (sms، test یا power یا call)."
 
 msgid "Received messages are sent on as they reach the SMS pool. A failed delivery is retried after 30 s, then after twice as long each time (an hour at most), ten times in all."
 msgstr "پیام‌های دریافتی به‌محض رسیدن به مخزن پیامک بازارسال می‌شوند. ارسال ناموفق پس از ۳۰ ثانیه و سپس هر بار پس از دو برابر زمان قبل (حداکثر یک ساعت) دوباره تلاش می‌شود، در مجموع ده بار."
@@ -900,6 +900,15 @@ msgstr "اعلان‌های باتری و شارژر"
 
 msgid "A message to every target when the battery passes 5, 20, 40, 60, 80 or 100 % and when the charger is plugged in or out."
 msgstr "پیامی به هر مقصد وقتی باتری از 5، 20، 40، 60، 80 یا 100 % بگذرد و وقتی شارژر وصل یا جدا شود."
+
+msgid "Calls"
+msgstr "تماس‌ها"
+
+msgid "Call notices"
+msgstr "اعلان تماس‌ها"
+
+msgid "A message to every target when a call comes in, when it is missed and when an answered call ends. {sender} is the caller's number; the sender filters apply to it. The device checks for calls every 3 seconds while this is on."
+msgstr "پیامی به هر مقصد هنگامی که تماسی می‌آید، هنگامی که بی‌پاسخ می‌ماند و هنگامی که تماس پاسخ‌داده‌شده تمام می‌شود. {sender} شمارهٔ تماس‌گیرنده است و فیلترهای فرستنده روی آن اعمال می‌شوند. تا وقتی این روشن است، دستگاه هر ۳ ثانیه تماس‌ها را بررسی می‌کند."
 
 msgid "Webhook"
 msgstr "Webhook"
@@ -1005,6 +1014,9 @@ msgstr "پاک کردن"
 
 msgid "Test"
 msgstr "آزمایش"
+
+msgid "Call"
+msgstr "تماس"
 
 msgid "Delivery log"
 msgstr "گزارش تحویل"

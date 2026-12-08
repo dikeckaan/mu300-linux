@@ -862,8 +862,8 @@ msgstr "Formulár (kódovanie URL)"
 msgid "Plain text"
 msgstr "Obyčajný text"
 
-msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test or power)."
-msgstr "Tiež {sim} (SIM 1 alebo SIM 2) a {kind} (sms, test alebo power)."
+msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test, power or call)."
+msgstr "Tiež {sim} (SIM 1 alebo SIM 2) a {kind} (sms, test, power alebo call)."
 
 msgid "Received messages are sent on as they reach the SMS pool. A failed delivery is retried after 30 s, then after twice as long each time (an hour at most), ten times in all."
 msgstr "Prijaté správy sa preposielajú hneď, ako prídu do fondu SMS. Neúspešné doručenie sa zopakuje po 30 s a potom zakaždým po dvojnásobnom čase (najviac hodina), celkovo desaťkrát."
@@ -900,6 +900,15 @@ msgstr "Upozornenia o batérii a nabíjačke"
 
 msgid "A message to every target when the battery passes 5, 20, 40, 60, 80 or 100 % and when the charger is plugged in or out."
 msgstr "Správa všetkým cieľom, keď batéria prejde 5, 20, 40, 60, 80 alebo 100 % a keď sa nabíjačka pripojí alebo odpojí."
+
+msgid "Calls"
+msgstr "Hovory"
+
+msgid "Call notices"
+msgstr "Upozornenia na hovory"
+
+msgid "A message to every target when a call comes in, when it is missed and when an answered call ends. {sender} is the caller's number; the sender filters apply to it. The device checks for calls every 3 seconds while this is on."
+msgstr "Správa každému cieľu, keď príde hovor, keď je zmeškaný a keď sa skončí prijatý hovor. {sender} je číslo volajúceho; platia preň filtre odosielateľov. Kým je toto zapnuté, zariadenie kontroluje hovory každé 3 sekundy."
 
 msgid "Webhook"
 msgstr "Webhook"
@@ -1005,6 +1014,9 @@ msgstr "Vymazať"
 
 msgid "Test"
 msgstr "Test"
+
+msgid "Call"
+msgstr "Hovor"
 
 msgid "Delivery log"
 msgstr "Záznam doručení"
