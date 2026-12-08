@@ -1861,7 +1861,7 @@ m_job_clear() {
 
 # ------------------------------------------------------------------ the settings as one file (mu300-backup, FINDINGS 155)
 BACKUP=${MU300_BACKUP:-${SELF%/*}/mu300-backup}
-SECTION_LIST='(wifi|data|sim|locks|vpn|sms_forward|lan|system|ssh_keys|password)(,(wifi|data|sim|locks|vpn|sms_forward|lan|system|ssh_keys|password)){0,9}'
+SECTION_LIST='(wifi|data|sim|locks|vpn|sms_forward|traffic|lan|system|ssh_keys|password)(,(wifi|data|sim|locks|vpn|sms_forward|traffic|lan|system|ssh_keys|password)){0,10}'
 # pass_field: PASS the passphrase of the request (8-256 characters on one line), or empty
 pass_field() {
     PASS=

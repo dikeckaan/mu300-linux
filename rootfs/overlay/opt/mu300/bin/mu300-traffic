@@ -29,6 +29,8 @@
 #   mu300-traffic yearly-used SIZE  what the operator says this year has used so far (the yearly count is corrected)
 #   mu300-traffic clear --yes     forget every count; counting goes on from now
 #   mu300-traffic save            write the count to the disk now
+#   mu300-traffic backup          the settings and the daily counts as one JSON object (mu300-backup's traffic section)
+#   mu300-traffic restore [--check]  such a backup, as lines on stdin, merged in (see "restore" below); --check: only checked
 #   mu300-traffic run             the service (mu300-traffic.service, init.d/mu300-traffic)
 #   mu300-traffic clock-synced    the clock is right now (OpenWrt's NTP hotplug says so)
 #
@@ -84,6 +86,7 @@ LIVE=$RUN/ledger
 SUMMARY=$RUN/summary
 LOCK=$RUN/lock
 SYNCED=$R/run/mu300/clock-synced
+RESTORE=   # the lines of a restore (op restore only)
 
 die() { echo "mu300-traffic: $*" >&2; exit 1; }
 
@@ -398,10 +401,21 @@ $1 == "dcut" && NF == 4 { ck[2] = $2; cb[2] = $3; co[2] = $4 == 1 }
 $1 == "alert" && NF == 3 { alc = $2; all = $3 }
 $1 == "yalert" && NF == 3 { yalc = $2; yall = $3 }
 $1 == "dalert" && NF == 3 { dalc = $2; dall = $3 }
+# a restore (op restore, the checked lines of restore_lines as a second file): the earliest "since"; a day this ledger
+# does not have is added, one it has takes the larger of the two counts (never their sum: a restore made twice, or
+# of a file this device wrote itself, counts nothing twice); a correction is taken when this ledger has none for that
+# cycle (or year) or a later one
+op == "restore" && $1 == "rsince" && isnum($2) { if (since == "" || $2 + 0 < since + 0) since = $2 }
+op == "restore" && $1 == "rd" && NF == 4 && isnum($3) && isnum($4) {
+    if (!($2 in drx)) addday($2, $3, $4)
+    else if ($3 + $4 > drx[$2] + dtx[$2]) { drx[$2] = $3; dtx[$2] = $4 }
+}
+op == "restore" && $1 == "radj" && NF == 4 && isnum($3) { if (adjc == "" || $2 > adjc) { adjc = $2; adjb = $3; adjm = $4 } }
+op == "restore" && $1 == "ryadj" && NF == 4 && isnum($3) { if (yadjc == "" || $2 > yadjc) { yadjc = $2; yadjb = $3; yadjm = $4 } }
 
 END {
     today = civil(now)
-    if (op == "sample" || op == "view" || op == "clear" || op == "used" || op == "yearly-used") sample()
+    if (op == "sample" || op == "view" || op == "clear" || op == "used" || op == "yearly-used" || op == "restore") sample()
     if (trusted && np) datepend()
     if (trusted && since == "" && op != "view") since = now
     if (op == "clear") {
@@ -455,6 +469,19 @@ END {
                 trusted, dlevel, dalert, n(dused), n(daily), \
                 n(cap > 0 ? cap - used : 0), n(yearly), (yearly > 0 ? ylevel : "none"), n(yused), \
                 n(yearly > 0 ? yearly - yused : 0), (yalert == "" ? "ok" : yalert), (docut == 3) > sumfile
+    }
+    # the backup: the settings a user made, when counting started, the days and the corrections; never the reading
+    # (base), pending bytes, cuts or alerts - they belong to the boots of this device
+    if (fmt == "backup") {
+        printf "{\"settings\":{\"reset_day\":%d,\"cap\":%s,\"warn\":%d,\"cut\":%s,\"daily\":%s,\"daily_cut\":%s,", \
+            reset, n(cap), warn, (cut ? "true" : "false"), n(daily), (dcut ? "true" : "false")
+        printf "\"count\":\"%s\",\"plan\":%s,\"yearly\":%s,\"yearly_start\":\"%s\",\"yearly_cut\":%s},", \
+            mode, jstr(ENVIRON["MU300_TRAFFIC_PLAN"]), n(yearly), ystart, (ycut ? "true" : "false")
+        printf "\"since\":%s,\"days\":[", (since == "" ? "null" : n(since))
+        for (i = 1; i <= nk; i++) printf "%s[\"%s\",%s,%s]", (i > 1 ? "," : ""), key[i], n(drx[key[i]]), n(dtx[key[i]])
+        printf "],\"adj\":%s,", (adjc == "" ? "null" : sprintf("{\"start\":\"%s\",\"bytes\":%s,\"count\":\"%s\"}", adjc, n(adjb), (adjm == "" ? "total" : adjm)))
+        printf "\"yadj\":%s}\n", (yadjc == "" ? "null" : sprintf("{\"start\":\"%s\",\"bytes\":%s,\"count\":\"%s\"}", yadjc, n(yadjb), (yadjm == "" ? "total" : yadjm)))
+        exit
     }
     if (fmt == "ledger") {
         print "mu300-traffic 1"
@@ -569,7 +596,7 @@ ledger_run() {
         -v daily="$DAILY" -v dcut="$DAILY_CUT" -v mode="$COUNT" -v ystart="$YEARLY_START" \
         -v yearly="$YEARLY" -v ycut="$YEARLY_CUT" \
         -v ndays="${NDAYS:-31}" -v ncyc="${NCYC:-12}" -v usedarg="${USED:-0}" -v sumfile="${SUMFILE:-}" \
-        "$@" "$AWK_LEDGER" "$_src"
+        "$@" "$AWK_LEDGER" "$_src" ${RESTORE:+"$RESTORE"}
 }
 
 # ------------------------------------------------------------------- locking
@@ -604,6 +631,56 @@ change() {
     update "$@" || { unlock; die "the ledger could not be written"; }
     save || { unlock; die "the ledger could not be saved to $STORE"; }
     unlock
+}
+
+# ---------------------------------------------------------------- restore
+# A backup (mu300-backup's traffic section) comes as lines on stdin, every one of them checked before anything is
+# written - one that is not exactly one of these and nothing is changed:
+#   set KEY VALUE           RESET_DAY CAP WARN CUT DAILY DAILY_CUT COUNT PLAN YEARLY YEARLY_START YEARLY_CUT, by the
+#                           rules of "set" (sizes in bytes; PLAN may be empty)
+#   since WALL              when counting started
+#   d YYYY-MM-DD RX TX      a day's count (a real day from 2000 on; at most 1000 of them)
+#   adj|yadj YYYY-MM-DD BYTES total|rx|tx   a correction of a cycle or a year
+# The settings are written, then the rest is merged into the ledger (the awk program, op restore).
+RESTORE_ERE='set RESET_DAY ([1-9]|[12][0-9]|3[01])|set (CAP|DAILY|YEARLY) (0|[1-9][0-9]{0,15})|set WARN ([1-9]|[1-9][0-9]|100)|set (CUT|DAILY_CUT|YEARLY_CUT) [01]|set COUNT (total|rx|tx)|set YEARLY_START [0-9]{2}-[0-9]{2}|set PLAN [^[:cntrl:]]{0,96}|since [1-9][0-9]{0,9}|d [0-9]{4}-[0-9]{2}-[0-9]{2} (0|[1-9][0-9]{0,15}) (0|[1-9][0-9]{0,15})|(adj|yadj) [0-9]{4}-[0-9]{2}-[0-9]{2} -?(0|[1-9][0-9]{0,15}) (total|rx|tx)'
+# restore_ok FILE: every line one of the above, the days real ones, YEARLY_START a day a year has
+restore_ok() {
+    [ "$(wc -c < "$1")" -le 131072 ] || return 1
+    ! LC_ALL=C grep -Evx -- "$RESTORE_ERE" "$1" | grep -q . || return 1
+    ! LC_ALL=C grep -Eqx -- '' "$1" || return 1
+    for _ys in $(sed -n 's/^set YEARLY_START //p' "$1"); do yearly_start_ok "$_ys" || return 1; done
+    awk '
+        function realday(s,   y, m, d, md) {
+            y = substr(s, 1, 4) + 0; m = substr(s, 6, 2) + 0; d = substr(s, 9, 2) + 0
+            if (y < 2000 || y > 2199 || m < 1 || m > 12 || d < 1) return 0
+            md = m == 2 ? ((y % 4 == 0 && y % 100 != 0) || y % 400 == 0 ? 29 : 28) : (m == 4 || m == 6 || m == 9 || m == 11 ? 30 : 31)
+            return d <= md
+        }
+        $1 == "d" { if (!realday($2) || ++days > 1000) bad = 1 }
+        $1 == "adj" || $1 == "yadj" { if (!realday($2)) bad = 1 }
+        $1 == "since" { if ($2 + 0 > 4102444800) bad = 1 }
+        END { exit bad }' "$1"
+}
+restore() {
+    mkdir -p "$RUN" || die "cannot create $RUN"
+    _in=$RUN/restore.$$
+    head -c 131073 > "$_in"
+    restore_ok "$_in" || { rm -f "$_in"; die "restore: not a valid data usage backup: nothing was changed"; }
+    if [ "${1:-}" = --check ]; then rm -f "$_in"; echo "checked"; return 0; fi
+    # the settings first (the yearly cap decides whether a yearly correction is kept), each by write_conf
+    while IFS= read -r _l; do
+        case $_l in "set "*) _k=${_l#set }; _v=${_k#* }; _k=${_k%% *}
+                             [ "$_k" != PLAN ] || _v=${_l#set PLAN }
+                             write_conf "$_k" "$_v" ;; esac
+    done < "$_in"
+    load_conf
+    # the rest, as the awk program reads it (r-prefixed: never taken for this ledger's own lines)
+    grep -v '^set ' "$_in" | sed 's/^/r/' > "$_in.r"
+    trap 'rm -f "$_in" "$_in.r"' EXIT
+    RESTORE=$_in.r
+    change restore ledger
+    RESTORE=
+    echo "restored: $(grep -c '^d ' "$_in") day(s) merged"
 }
 
 # ---------------------------------------------------------------- the service
@@ -781,6 +858,9 @@ case "${1:-status}" in
         [ -s "$LIVE" ] || { [ -s "$DISK" ] && cp "$DISK" "$LIVE"; }
         UNSAVED=0; round; save || die "the ledger could not be saved to $STORE" ;;
     run) run ;;
+    backup) [ -s "$CONF" ] || [ -s "$DISK" ] || [ -s "$LIVE" ] || die "nothing counted and nothing set yet"
+            ledger_run view backup ;;
+    restore) restore "${2:-}" ;;
     clock-synced) mkdir -p "${SYNCED%/*}" && : > "$SYNCED" ;;
-    *) sed -n '2,33s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
+    *) sed -n '2,35s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
 esac
