@@ -164,8 +164,14 @@ $r = RunScript 'install.ps1' '-Check -NonInteractive'
 Check 'no root: exit'           $r.Rc 1
 Check 'no root: fact'           $r.Facts['root'] 'no'
 Check 'no root: model'          $r.Facts['device.model'] 'F50 / MU300'
-Check 'no root: error'          "$((LastEvent $r).event): $((LastEvent $r).message)" 'error: su does not work on the device'
+Check 'no root: error'          "$((LastEvent $r).event): $((((LastEvent $r).message) -split '  ')[0])" 'error: no root access: su does not work over adb on this device'
+Check 'no root: what to do'     ((LastEvent $r).message -match 'Select and Patch a File' -and (LastEvent $r).message -match 'allow Shell') $true
 Check "no root: nothing written: $(UntouchedWhy)"  (Untouched) 0
+# Android 13 with Magisk: su only at /debug_ramdisk/su, not on adb shell's PATH
+Device 'su_path' '/debug_ramdisk/su'
+$r = RunScript 'install.ps1' '-Check -NonInteractive'
+Check 'su at /debug_ramdisk: exit' $r.Rc 0
+Check 'su at /debug_ramdisk: root' "$($r.Facts['root']) $($r.Facts['root.su'])" 'yes 27.0:MAGISKSU'
 
 # an installation that is there; data in the free space
 Device 'existing' $true 'existing_blocks' 1048576

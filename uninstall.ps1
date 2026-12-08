@@ -141,14 +141,22 @@ function Ask($question, $default, $Id) {
     else { Progress 'question' 'id' $Id 'text' $question 'default' $default 'answer' $r }
     return $r
 }
-function SuDo($cmd) { (Quiet { adb shell "su -c '$cmd'" }) -join "`n" -replace "`r", '' }
+# the su adb's shell can run (install.ps1's FindSu: on Android 13 with Magisk it may be only at /debug_ramdisk/su)
+$script:Su = 'su'
+$SuProbe = 'command -v su >/dev/null 2>&1 && echo su || for p in /debug_ramdisk/su /sbin/su /system/xbin/su /system/bin/su; do [ -x $p ] && { echo $p; break; }; done'
+function FindSu {
+    $o = (@(Quiet { adb shell $SuProbe }) | Select-Object -First 1)
+    $o = ([string]$o).Trim()
+    $script:Su = if ($o -match '^(su|/.*/su)$') { $o } else { 'su' }
+}
+function SuDo($cmd) { (Quiet { adb shell "$($script:Su) -c '$cmd'" }) -join "`n" -replace "`r", '' }
 # see install.ps1: `su -c` may run on a pty that rewrites LF as CRLF, so binaries are written on the device
 # and pulled rather than streamed (issue #2)
 function SuDoToFile($cmd, $path) {
     $dev = '/data/local/tmp/mu300-pull.bin'
-    & adb shell "su -c '$cmd > $dev'" | Out-Null
+    & adb shell "$($script:Su) -c '$cmd > $dev'" | Out-Null
     Quiet { adb pull $dev "$path" } | Out-Null
-    & adb shell "su -c 'rm -f $dev'" | Out-Null
+    & adb shell "$($script:Su) -c 'rm -f $dev'" | Out-Null
 }
 $script:PyExe = $null
 function Python { param([Parameter(ValueFromRemainingArguments = $true)][string[]]$PyArgs)
@@ -276,7 +284,16 @@ if ($linuxFirst -or (AdbState) -notmatch 'device') {
 if (("" + (Quiet { adb shell 'ls -d /opt/mu300/bin 2>/dev/null' })).Trim()) {
     Die 'The device is running MU300 Linux, not Android: boot Android yourself (in Linux: sudo mu300-next-boot android && sudo reboot)'
 }
-if ((SuDo 'id -u') -ne '0') { Die 'su does not work on the device' }
+FindSu
+# the same text as install.ps1's RequireRoot (English only here)
+Write-Host '  checking root (su): if Magisk asks for Superuser rights on the device screen, tap Grant'
+if ((SuDo 'id -u') -ne '0') {
+    Die ("no root access: su does not work over adb on this device`n" +
+        "  The uninstaller writes to partitions of the device, which only root can do. Fix this on the device, then run it again:`n" +
+        "  1. Not rooted yet: in the Magisk app choose Install > Select and Patch a File, patch the boot image of this device, flash the result and reboot (rooting itself is not part of this project)`n" +
+        "  2. Already rooted: open Magisk > Superuser and allow Shell, and in Settings set Superuser access to Apps and ADB`n" +
+        "  Keep the screen on and unlocked: tap Grant when Magisk asks for Superuser rights (a request nobody answers is refused after about 10 seconds)")
+}
 UsbAdbOnly          # adb alone on USB for this run, no MTP (tools\usb-adb.ps1); set back when it ends
 $model = "$(SuDo 'getprop ro.product.model') / $(SuDo 'getprop ro.product.device')"
 Write-Host "device: $model"

@@ -43,7 +43,7 @@ done
 [ -z "$_opt" ] || { echo "--answers needs a file (see --help)" >&2; exit 2; }
 . "$TOP/tools/answers.sh"    # say, die, ask; the answers mode and the progress stream
 answers_setup
-su_do() { adb shell "su -c '$1'" </dev/null | tr -d '\r'; }
+su_do() { adb shell "$SU -c '$1'" </dev/null | tr -d '\r'; }
 # tools/storage.sh finds the SD card; this script is English only: t() only fills in the {1} of its messages
 . "$TOP/tools/i18n.sh"
 MU300_LANG=en
@@ -58,7 +58,8 @@ for c in adb python3; do command -v $c >/dev/null || die "$c not found"; done
 . "$TOP/tools/linux-mode.sh"
 . "$TOP/tools/usb-adb.sh"
 require_android
-[ "$(su_do 'id -u')" = 0 ] || die "su does not work on the device"
+find_su             # su is not always on adb shell's PATH (tools/linux-mode.sh)
+require_root
 usb_adb_only        # adb alone on USB for this run, no MTP (tools/usb-adb.sh); set back when it ends
 model="$(su_do 'getprop ro.product.model') / $(su_do 'getprop ro.product.device')"
 echo "device: $model"
@@ -158,9 +159,9 @@ ask confirm "Type UNINSTALL to continue" no MU300_ANS_CONFIRM
 step misc 40
 say "Making slot $ANDROID_SLOT the boot slot"
 MISC_TMP=$(mktemp)
-adb shell "su -c 'dd if=/dev/block/by-name/misc bs=4096 count=1 2>/dev/null > /data/local/tmp/mu300-pull.bin'" </dev/null >/dev/null
+su_do 'dd if=/dev/block/by-name/misc bs=4096 count=1 2>/dev/null > /data/local/tmp/mu300-pull.bin' >/dev/null
 adb pull /data/local/tmp/mu300-pull.bin "$MISC_TMP" >/dev/null 2>&1
-adb shell "su -c 'rm -f /data/local/tmp/mu300-pull.bin'" </dev/null >/dev/null
+su_do 'rm -f /data/local/tmp/mu300-pull.bin' >/dev/null
 NEW=$(python3 - "$MISC_TMP" "$ANDROID_SLOT" <<'PY'
 import struct, sys, zlib
 head = open(sys.argv[1], 'rb').read()
