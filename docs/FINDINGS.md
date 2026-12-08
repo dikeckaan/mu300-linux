@@ -196,6 +196,7 @@ what replaced it. The table below gives each section's state.
 | 218 | CPU0's cluster power-down: USB, IPA and the Wi-Fi's PCIe were not wake sources of LP_AP_INTC (TF-A's IRQ_EN table); `ums9620_lpintc` adds every SPI the kernel enabled | current (U30 Air OpenWrt 6.18.57: USB pings 9.5 ms avg / 42 ms max instead of 15.7 / 69; F50 Ubuntu 6.18.58: 1.2 / 1.5 ms instead of 30.6 / 150; builds for 7.2.12; suspend path not run) |
 | 242 | USB network "multi": RNDIS and NCM in one configuration (bcdDevice 0x0305, 0x0306 with adb), both netdevs in br-lan; and "net-name eth", a computer's side MAC in the Wi-Fi address' vendor block, which Linux names eth0 as with Android | current (F50-B Ubuntu, 7.3 and 5.4, macOS host; no Windows or Linux host) |
 | 245 | The global ZTE V50 (`MU3351_GEN_HKV1.0.0B03`, from a firmware dump): the same identity, device tree, LEDs, NFC, SIM switch and boot chain as the Chinese one, so it installs alike; board_id 0 with ZTE's three-card logic off, a locked bootloader, an SML known only by its payload; the V50's compatibles join the build's device-tree check | offline (dump read 2026-12-08; no global V50 here) |
+| 246 | The unused camera (MM) and DPU/VSP power domains switched off by a built-in driver, their clock controllers no longer registered (liuwang97, #454) | ported; run by the author and by Snrat on a U30 Air (7.3.x), not yet from this tree; power not measured |
 | 247 | The U30 Air on battery with the cable in (charger HIZ), no client: 5 GHz hotspot 145-155 mA (~0.65 W), hotspot down 45-57 mA; the idle hotspot 90-100 mA; for small traffic NR SA connected about 380 mA against LTE 240; EasyTier +220-230 mA (the bearer never idles); NTP after boot ~50 mA; DDR DFS, cpu0 cluster-pd, cpu4-7 off 4-9 mA each | measured by liuwang97 (fork build v2026.10.29.50, 7.3.0, 2026-10-29); nothing changed yet; phone, NSA, heavy hour not measured |
 | 248 | A USB Wi-Fi adapter (MT7921AU, `0e8d:7961`) through a USB-C PD hub: `mt7921u` and a scan on both bands; the images carry no MT7961 firmware; the hub's charging port on a computer offers 5 V 100 mA only | run by liuwang97 on kano's 7.2.8 (2026-11-30); no traffic, AP/client mode or reboot tried |
 | 249 | Wi-Fi Direct (P2P GO) on the SC2355: a phone joins once hostap stops registering for Authentication frames on the GO, a second wpa_supplicant on the hotspot clears its group key (beacons lose RSN), and the firmware beacons one AP at a time | reported by phobbi on a U30 Air (v2026.11.02.1, 7.3.1), issue #505; not reproduced here |
@@ -12958,6 +12959,37 @@ images (Linux runs the device's own, through Android's slot, so a global unit ge
    which physical SIM got service.
 4. `sha256sum /dev/block/by-name/sml_a /dev/block/by-name/sml_b` from Android, for the CPU voltage list.
 
+### 246. The unused camera (MM) and DPU/VSP power domains off (liuwang97, from closed PR #454)
+
+**Status: ported unchanged from liuwang97's f10c629c (written in liuwang97/mu300-wrt, d520f386). The author ran it
+on a U30 Air (OpenWrt 25.12.6, 7.3.0, a fork build, 2026-10-29): both domains off, Wi-Fi AP, mobile data and USB
+working. In #454 Snrat booted the same change on a U30 Air with 7.3.1 (OpenWrt up, SIM2 ready). Not yet run from
+this tree on an F50, a U30 Air or a V50; the power saving is not measured. #454's DDR part is not taken: main's
+`sprd_dvfs` (877eaf9c, §234) already binds `sprd,ddr-dvfs`.**
+
+LK leaves the camera (MM, PMU APB `0x508[28:24]`) and the DPU/VSP (`0x510[28:24]`) top domains on, with their bus
+enables and the pixel PLL running. The F50, the U30 Air and the V50 have no display, camera or codec, no driver on
+mainline uses those blocks, and the forced `pd_ignore_unused clk_ignore_unused` kept them on.
+`upstream/port/drivers/pmdomain/sprd/ums9620-unused-pd.c` (built in, `CONFIG_SPRD_UMS9620_UNUSED_PD`) runs the
+Unisoc 5.4 sequence: bus enable off, auto shutdown off, force shutdown on, state 7 within 15 ms, then the pixel PLL
+off. It does that only on a domain that is on with every sub-domain off, and it switches a domain that does not reach
+7 back on. It takes regmaps of the PMU and AON APB only and registers no genpd provider, so no driver of a device in
+those domains can probe. A read of a block without power hangs the bus, so `ums9620-clk` no longer registers the MM
+(`0x30000000`, `0x30010000`) and DPU/VSP (`0x30100000`, `0x30110000`) clock controllers (debugfs `clk_summary` read
+their gates). The IPA side's `ipadispc-gate` (`0x31800000`) stays.
+
+* On the author's U30 Air, 7.3.0: `soc:mm:mm_domain: powered off`, `soc:mm:power-domain@0: powered off` at 0.14 s.
+  The three VPU sub-domain nodes (`power-domain@1-3`, `sprd,vpu-pd` with `power-domains` to `@0`) each log
+  `deferred probe timeout, ignoring dependency` and `probe ... failed with error -110`: the platform bus attaches
+  their power domain before the probe, and `@0` has no provider. The driver would leave them alone anyway; only the
+  log lines are new.
+* The V50's device tree adds four compatibles to the F50's and U30 Air's (§245), none in these domains.
+
+Tests: `tests/test_unused_pd.py` (no clock controller of the two domains, the vendor's order, regmaps of the PMU and
+AON APB only, no genpd provider, built in).
+
+To check on a board: `dmesg | grep -i 'powered off\|stays on\|neither off'`, `cat /sys/kernel/debug/clk/clk_summary`
+completes, and the battery current at idle against the release before.
 ### 247. The U30 Air's power on battery with the cable in: the hotspot, the 5G bearer's RRC tail and EasyTier (liuwang97)
 
 **Status: measured by liuwang97 on one U30 Air (OpenWrt; v2026.10.19.3 with 7.2.11, then v2026.10.29.50, a build
