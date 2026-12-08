@@ -862,8 +862,8 @@ msgstr "Formular (codificat URL)"
 msgid "Plain text"
 msgstr "Text simplu"
 
-msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test or power)."
-msgstr "De asemenea {sim} (SIM 1 sau SIM 2) și {kind} (sms, test sau power)."
+msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test, power or call)."
+msgstr "De asemenea {sim} (SIM 1 sau SIM 2) și {kind} (sms, test, power sau call)."
 
 msgid "Received messages are sent on as they reach the SMS pool. A failed delivery is retried after 30 s, then after twice as long each time (an hour at most), ten times in all."
 msgstr "Mesajele primite sunt redirecționate imediat ce ajung în fondul de SMS. O livrare eșuată este reîncercată după 30 s, apoi de fiecare dată după un timp de două ori mai lung (cel mult o oră), de zece ori în total."
@@ -900,6 +900,15 @@ msgstr "Notificări despre baterie și încărcător"
 
 msgid "A message to every target when the battery passes 5, 20, 40, 60, 80 or 100 % and when the charger is plugged in or out."
 msgstr "Un mesaj către fiecare destinație când bateria trece de 5, 20, 40, 60, 80 sau 100 % și când încărcătorul este conectat sau deconectat."
+
+msgid "Calls"
+msgstr "Apeluri"
+
+msgid "Call notices"
+msgstr "Notificări de apel"
+
+msgid "A message to every target when a call comes in, when it is missed and when an answered call ends. {sender} is the caller's number; the sender filters apply to it. The device checks for calls every 3 seconds while this is on."
+msgstr "Un mesaj către fiecare țintă când vine un apel, când este pierdut și când se încheie un apel preluat. {sender} este numărul apelantului; filtrele de expeditor i se aplică. Cât timp aceasta este pornită, dispozitivul verifică apelurile la fiecare 3 secunde."
 
 msgid "Webhook"
 msgstr "Webhook"
@@ -1005,6 +1014,9 @@ msgstr "Golire"
 
 msgid "Test"
 msgstr "Test"
+
+msgid "Call"
+msgstr "Apel"
 
 msgid "Delivery log"
 msgstr "Jurnal de livrare"

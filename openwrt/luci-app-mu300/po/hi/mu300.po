@@ -862,8 +862,8 @@ msgstr "फ़ॉर्म (URL-एन्कोडेड)"
 msgid "Plain text"
 msgstr "सादा पाठ"
 
-msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test or power)."
-msgstr "साथ ही {sim} (SIM 1 या SIM 2) और {kind} (sms, test या power)।"
+msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test, power or call)."
+msgstr "साथ ही {sim} (SIM 1 या SIM 2) और {kind} (sms, test, power या call)।"
 
 msgid "Received messages are sent on as they reach the SMS pool. A failed delivery is retried after 30 s, then after twice as long each time (an hour at most), ten times in all."
 msgstr "प्राप्त संदेश SMS पूल में पहुँचते ही आगे भेजे जाते हैं। विफल डिलीवरी 30 सेकंड बाद फिर आज़माई जाती है, फिर हर बार दोगुने समय बाद (अधिकतम एक घंटा), कुल दस बार।"
@@ -900,6 +900,15 @@ msgstr "बैटरी और चार्जर सूचनाएँ"
 
 msgid "A message to every target when the battery passes 5, 20, 40, 60, 80 or 100 % and when the charger is plugged in or out."
 msgstr "जब बैटरी 5, 20, 40, 60, 80 या 100 % पार करे और जब चार्जर लगाया या निकाला जाए, तब हर लक्ष्य को एक संदेश।"
+
+msgid "Calls"
+msgstr "कॉल"
+
+msgid "Call notices"
+msgstr "कॉल सूचनाएँ"
+
+msgid "A message to every target when a call comes in, when it is missed and when an answered call ends. {sender} is the caller's number; the sender filters apply to it. The device checks for calls every 3 seconds while this is on."
+msgstr "हर लक्ष्य को एक संदेश जब कोई कॉल आती है, जब वह छूट जाती है और जब उठाई गई कॉल समाप्त होती है। {sender} कॉल करने वाले का नंबर है; प्रेषक फ़िल्टर उस पर लागू होते हैं। जब तक यह चालू है, डिवाइस हर 3 सेकंड में कॉल जाँचता है।"
 
 msgid "Webhook"
 msgstr "वेबहुक"
@@ -1005,6 +1014,9 @@ msgstr "साफ़ करें"
 
 msgid "Test"
 msgstr "परीक्षण"
+
+msgid "Call"
+msgstr "कॉल"
 
 msgid "Delivery log"
 msgstr "डिलीवरी लॉग"

@@ -862,8 +862,8 @@ msgstr "フォーム（URL エンコード）"
 msgid "Plain text"
 msgstr "プレーンテキスト"
 
-msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test or power)."
-msgstr "ほかに {sim} (SIM 1 または SIM 2) と {kind} (sms、test、power)。"
+msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test, power or call)."
+msgstr "ほかに {sim} (SIM 1 または SIM 2) と {kind} (sms、test、power、call)。"
 
 msgid "Received messages are sent on as they reach the SMS pool. A failed delivery is retried after 30 s, then after twice as long each time (an hour at most), ten times in all."
 msgstr "受信したメッセージは SMS プールに届きしだい転送されます。送信に失敗すると 30 秒後に再試行し、その後は毎回 2 倍の間隔（最大 1 時間）で、合計 10 回試みます。"
@@ -900,6 +900,15 @@ msgstr "バッテリーと充電器の通知"
 
 msgid "A message to every target when the battery passes 5, 20, 40, 60, 80 or 100 % and when the charger is plugged in or out."
 msgstr "バッテリーが 5、20、40、60、80、100 % を通過したときと、充電器の抜き差しのときに、すべての送信先へメッセージを送ります。"
+
+msgid "Calls"
+msgstr "通話"
+
+msgid "Call notices"
+msgstr "着信通知"
+
+msgid "A message to every target when a call comes in, when it is missed and when an answered call ends. {sender} is the caller's number; the sender filters apply to it. The device checks for calls every 3 seconds while this is on."
+msgstr "着信があったとき、不在着信になったとき、応答した通話が終了したときに、各送信先へメッセージを送ります。{sender} は発信者の番号で、送信者フィルターが適用されます。オンの間、デバイスは 3 秒ごとに通話を確認します。"
 
 msgid "Webhook"
 msgstr "Webhook"
@@ -1005,6 +1014,9 @@ msgstr "クリア"
 
 msgid "Test"
 msgstr "テスト"
+
+msgid "Call"
+msgstr "通話"
 
 msgid "Delivery log"
 msgstr "配信ログ"
