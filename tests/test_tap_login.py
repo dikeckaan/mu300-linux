@@ -422,6 +422,49 @@ class WebGate(TapBase):
             self.assertIn('web: off', self.run_tap(shell, 'status').stdout)
             (self.root / 'etc' / 'mu300' / 'tap-login.conf').unlink()
 
+    def test_enable_is_no_login_for_the_cooldown(self):
+        """a refused login leaves a cooldown; enabling from a session that is logged in already neither waits for it
+        nor adds to it (LuCI's enable failed as "no tap was seen" after one)"""
+        for shell in self.each_shell():
+            self.acl.write_text(self.STOCK_ACL)
+            self.disp.write_text('function mu300_tap_on() {}\n')
+            self.fresh(['active', 'inactive'])
+            cool = self.tmp / 'run' / 'tap-login.cooldown'
+            cool.parent.mkdir(parents=True, exist_ok=True)
+            cool.write_text('9999 3\n')
+            r = self.run_tap(shell, 'enable', 'web')
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(cool.read_text(), '9999 3\n')          # logins still wait as before
+            r = self.run_tap(shell, 'wait', '5', 'ssh x')
+            self.assertEqual(r.returncode, 3)
+            self.run_tap(shell, 'disable', 'web')
+            (self.root / 'etc' / 'mu300' / 'tap-login.conf').unlink()
+
+    def test_turning_off_answers_before_rpcd_reloads(self):
+        """off from LuCI runs under rpcd: reloading it at once lost the answer (the button turned for ever); on reloads
+        at once, so no session.login is open a second longer than the setting says"""
+        src = TAP.read_text()
+        apply = src[src.index('cmd_apply() {'):]
+        apply = apply[:apply.index('\n}\n')]
+        self.assertIn('acl_write nologin && rpcd_reload\n', apply)
+        self.assertIn('acl_write login && rpcd_reload_later\n', apply)
+        later = src[src.index('rpcd_reload_later() {'):]
+        self.assertIn("setsid sh -c 'sleep 1; /etc/init.d/rpcd reload'", later[:later.index('\n}\n')])
+
+    def test_a_job_that_died_is_no_running_job(self):
+        import json
+        for shell in self.each_shell():
+            job = self.tmp / 'run' / 'tap-login.job'
+            job.parent.mkdir(parents=True, exist_ok=True)
+            job.write_text('running\n999999\n')                      # no such process
+            st = json.loads(self.run_tap(shell, 'status-json').stdout)
+            self.assertEqual(st['job'], 'failed')
+            self.assertEqual(st['job_message'], 'the enable stopped before it ended')
+            job.write_text('failed\n4242\nmu300-tap-login: no tap seen: web logins are not gated\n')
+            st = json.loads(self.run_tap(shell, 'status-json').stdout)
+            self.assertEqual(st['job_message'], 'mu300-tap-login: no tap seen: web logins are not gated')
+            job.unlink()
+
     def test_status_says_when_the_gate_is_not_in_force(self):
         for shell in self.each_shell():
             (self.root / 'etc' / 'mu300' / 'tap-login.conf').write_text('WEB=1\n')

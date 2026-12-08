@@ -58,7 +58,7 @@ return view.extend({
 			return L.resolveDefault(M.callSecurityGet(), {}).then(function(st) {
 				if (st.job === 'running' && n++ < 45) { window.setTimeout(tick, 2000); return; }
 				if (st.job === 'ok') M.toast(_('Enabled.'), { type: 'success' });
-				else if (st.job === 'failed') M.toast(_('Not enabled: no tap was seen.'), { type: 'error', timeout: 8000 });
+				else if (st.job === 'failed') M.toast(st.job_message ? _('Failed: %s').format(st.job_message) : _('Not enabled: no tap was seen.'), { type: 'error', timeout: 10000 });
 				self.paint(st);
 			});
 		};

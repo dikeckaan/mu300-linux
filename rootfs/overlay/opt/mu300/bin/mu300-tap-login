@@ -216,19 +216,25 @@ cmd_wait() {
     [ $# = 2 ] || die "this device has no NFC field detect" 4
     chip=$1 pin=$2
     take_lock || { say "refused (another login is waiting): $why"; die "another login is waiting for its tap" 3; }
-    if cooling; then say "refused (too soon after a login without a tap): $why"; die "too soon after a login that was not approved; try again later" 3; fi
-    cool_more "$secs"   # counted as not approved from the start, whatever ends it (a dropped session, a signal); a tap clears it
+    # The cooldown is for logins: someone with the password keeping one waiting for the owner's tap. The test tap of
+    # an enable (ENABLE_TEST) comes from someone logged in already and approves no login, so it neither waits for the
+    # cooldown nor adds to it (before, an enable from LuCI after a refused login failed as "no tap was seen").
+    if [ "${ENABLE_TEST:-0}" != 1 ]; then
+        if cooling; then say "refused (too soon after a login without a tap): $why"; die "too soon after a login that was not approved; try again later" 3; fi
+        cool_more "$secs"   # counted as not approved from the start, whatever ends it (a dropped session, a signal); a tap clears it
+    fi
     tag_prepare
     say "waiting ${secs}s for a tap: $why"
     EDGE=none
     if [ "${MU300_TAP_GPIOMON:-1}" = 1 ] && edge "$chip" "$pin" "$secs"; then
-        say "approved by a tap: $why"; APPROVED=1; cool_reset; return 0
+        say "approved by a tap: $why"; APPROVED=1; [ "${ENABLE_TEST:-0}" = 1 ] || cool_reset; return 0
     elif [ "$EDGE" = none ]; then
         end=$(( $(now) + secs )); prev=$(level "$chip" "$pin")
         while [ "$(now)" -lt "$end" ]; do
             nap "$POLL"
             cur=$(level "$chip" "$pin")
-            if [ "$prev" = active ] && [ "$cur" = inactive ]; then say "approved by a tap: $why"; APPROVED=1; cool_reset; return 0; fi
+            if [ "$prev" = active ] && [ "$cur" = inactive ]; then
+                say "approved by a tap: $why"; APPROVED=1; [ "${ENABLE_TEST:-0}" = 1 ] || cool_reset; return 0; fi
             [ "$cur" = unknown ] || prev=$cur
         done
     fi
@@ -545,7 +551,7 @@ cmd_enable() {
             cmd_totp_check "$got" || die "not a current code: $1 logins are not gated"
         else
             echo "Hold a phone to the device now (60 s): a tap that is not seen leaves the logins as they are." >&2
-            cmd_wait 60 "enable $1" || die "no tap seen: $1 logins are not gated"
+            ENABLE_TEST=1 cmd_wait 60 "enable $1" || die "no tap seen: $1 logins are not gated"
         fi
     fi
     if [ "$1" = web ]; then
@@ -589,6 +595,17 @@ acl_write() {  # acl_write login|nologin
         mv "$ACL.new" "$ACL"
 }
 rpcd_reload() { [ -n "$R" ] || /etc/init.d/rpcd reload >/dev/null 2>&1 || :; }
+# rpcd_reload_later: the same a second later, in a session of its own. Turning the gate off from LuCI runs here under
+# rpcd (mu300dash): a reload now restarts the rpcd that waits for this answer, the answer never came, and the page's
+# button turned for ever. Opening session.login again a second late lets nobody in who could not log in before.
+rpcd_reload_later() {
+    [ -z "$R" ] || return 0
+    if command -v setsid >/dev/null 2>&1; then
+        setsid sh -c 'sleep 1; /etc/init.d/rpcd reload' </dev/null >/dev/null 2>&1 &
+    else
+        ( sleep 1; /etc/init.d/rpcd reload ) </dev/null >/dev/null 2>&1 &
+    fi
+}
 cmd_apply() {
     if [ "$(conf WEB 0)" = 1 ] && [ -f "$R/usr/share/ucode/luci/dispatcher.uc" ] &&
        ! grep -q mu300_tap_on "$R/usr/share/ucode/luci/dispatcher.uc"; then
@@ -610,7 +627,7 @@ cmd_apply() {
         acl_write nologin && rpcd_reload
     else
         [ -f "$ACL" ] && ! grep -q '"login"' "$ACL" || return 0
-        acl_write login && rpcd_reload
+        acl_write login && rpcd_reload_later
     fi
 }
 
@@ -633,13 +650,21 @@ cmd_set() {
     esac || die "cannot write $CONF"
 }
 JOB=$RUN/tap-login.job
+# job_alive: an enable job runs (its pid, the second line, is alive). One that died without its outcome (killed, a
+# lost process) is no reason to refuse every later enable as "running already"
+job_alive() {
+    [ "$(sed -n 1p "$JOB" 2>/dev/null)" = running ] || return 1
+    _jp=$(sed -n 2p "$JOB" 2>/dev/null)
+    [ -n "$_jp" ] || return 0   # just started: its shell has not written its pid yet
+    kill -0 "$_jp" 2>/dev/null
+}
 cmd_job() {
     [ "${1:-}" = enable ] || die "usage: mu300-tap-login job enable ssh|web" 2
     case ${2:-} in ssh|web) ;; *) die "usage: mu300-tap-login job enable ssh|web" 2 ;; esac
     mkdir -p "$RUN" 2>/dev/null
-    [ "$(sed -n 1p "$JOB" 2>/dev/null)" = running ] && die "an enable is running already" 3
+    job_alive && die "an enable is running already" 3
     echo running > "$JOB"
-    setsid sh -c '"$0" enable "$1" </dev/null > "$2.out" 2>&1; if [ $? = 0 ]; then echo ok; else echo failed; fi > "$2.st"; cat "$2.st" "$2.out" > "$2"; rm -f "$2.st" "$2.out"' \
+    setsid sh -c 'echo $$ >> "$2"; "$0" enable "$1" </dev/null > "$2.out" 2>&1; if [ $? = 0 ]; then echo ok; else echo failed; fi > "$2.st"; cat "$2.st" "$2.out" > "$2"; rm -f "$2.st" "$2.out"' \
         "$0" "$2" "$JOB" </dev/null >/dev/null 2>&1 &
 }
 jstr() { printf '"%s"' "$(printf '%s' "$1" | tr -d '\000-\037' | sed 's/\\/\\\\/g; s/"/\\"/g')"; }
@@ -653,7 +678,8 @@ cmd_status_json() {
         [ -f "$R/usr/share/ucode/luci/dispatcher.uc" ] && ! grep -q mu300_tap_on "$R/usr/share/ucode/luci/dispatcher.uc" && web=not-in-force
         [ "$web" = on ] && grep -q '"login"' "$ACL" 2>/dev/null && web=ubus-open
     fi
-    job=$(sed -n 1p "$JOB" 2>/dev/null); jobmsg=$(sed -n '2,$p' "$JOB" 2>/dev/null | tail -n1)
+    job=$(sed -n 1p "$JOB" 2>/dev/null); jobmsg=$(sed -n '2,$p' "$JOB" 2>/dev/null | grep -v '^[0-9]*$' | tail -n1)
+    if [ "$job" = running ] && ! job_alive; then job=failed jobmsg="the enable stopped before it ended"; fi
     printf '{"ok":1,"nfc":%s,"ssh":%s,"web":%s,"mode":%s,"window":%s,"code_site":%s,"totp":%s,"luci":%s,"job":%s,"job_message":%s}\n' \
         "$(jb $nfc)" "$(jb $sshon)" "$(jstr "$web")" "$(jstr "$(conf MODE tap)")" "$(conf WINDOW 30)" \
         "$(jstr "$(conf CODE_SITE external)")" "$(jb "$([ -n "$(totp_key)" ] && echo 1)")" \
