@@ -40,10 +40,11 @@ whats_new() {
     # titles without their links
     if [ -z "$new" ]; then
         new=$(printf '%s' "$rel" | jq -r '.body // ""' | tr -d '\r' |
-            awk '/^## What.s new/ { on=1; next } on && /^## / { exit } on && /^- / { print }' |
+            awk '/^## What.s new/ { on=1; next } on && /^##/ { exit } on && /^- / { print }' |
             sed -E 's/ \(\[#([0-9]+)\]\([^)]*\)\)$/ (#\1)/; s/\[([^]]*)\]\([^)]*\)/\1/g; s/`//g' |
             awk '{ if (length($0) > 170) { s = substr($0, 1, 170); sub(/ [^ ]*$/, "", s); print s "…" } else print }' |
-            esc | sed -E 's/^- /• /' | head -n 10) || new=
+            esc | sed -E 's/^- /• /' |
+            awk -v max=10 'NR <= max { print } END { if (NR > max) printf "…and %d more on the release page\n", NR - max }') || new=
     fi
     printf '%s' "$new"
 }

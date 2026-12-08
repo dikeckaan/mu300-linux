@@ -86,6 +86,14 @@ function modulation(mcs, rat, uplink) {
 	return '--';
 }
 
+/* The LTE Timing Advance (AT+CCED, slow tier) and the distance it stands for: each step is 78.125 m of the way to
+ * the cell's antenna (3GPP 36.213 4.2.3), so it is a rough range, not a position (DeeJayMX/mu300-linux@330b4f9d) */
+function ltaText(ta) {
+	if (typeof ta !== 'number' || ta < 0 || ta > 1282) return '';
+	var m = ta * 78.125;
+	return ' · TA ' + ta + ' (~' + (m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m) + ' m') + ')';
+}
+
 function radioMetricRows(label, rat, cell) {
 	var dlMcs = cell && cell.dl_mcs != null ? cell.dl_mcs : null;
 	var ulMcs = cell && cell.ul_mcs != null ? cell.ul_mcs : null;
@@ -854,7 +862,7 @@ return view.extend({
 			'<div class="mud-r"><span class="mud-k">' + (c.nr && c.nr.band ? _('LTE anchor') : _('LTE link')) + '</span><span class="mud-v">B' + M.esc(anchor.band) +
 			' · RSRP ' + (anchor.rsrp != null ? anchor.rsrp.toFixed(1) : '--') +
 			(anchor.sinr != null ? ' · SINR ' + anchor.sinr.toFixed(1) : '') +
-			(anchor.ca ? ' · ' + M.esc(anchor.ca) : '') + '</span></div>' : '';
+			(anchor.ca ? ' · ' + M.esc(anchor.ca) : '') + ltaText(c.lte_ta) + '</span></div>' : '';
 
 		/* -- slow-tier sections */
 		if (slowChanged) {

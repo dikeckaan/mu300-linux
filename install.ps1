@@ -320,9 +320,19 @@ function Ask($question, $default, $Id) {
     else { Progress 'question' 'id' $Id 'text' $question 'default' $default 'answer' $r }
     return $r
 }
+# Which su adb's shell can run: normally plain `su`. On Android 13 with Magisk it may live only at /debug_ramdisk/su,
+# which adb shell's PATH does not reach (Tangweirui2021's fork found this). The usual places are tried only when `su`
+# is not on that PATH: one that is there but refused stays refused under any path. (tools/linux-mode.sh's find_su.)
+$script:Su = 'su'
+$SuProbe = 'command -v su >/dev/null 2>&1 && echo su || for p in /debug_ramdisk/su /sbin/su /system/xbin/su /system/bin/su; do [ -x $p ] && { echo $p; break; }; done'
+function FindSu {
+    $o = (@(Quiet { adb shell $SuProbe }) | Select-Object -First 1)
+    $o = ([string]$o).Trim()
+    $script:Su = if ($o -match '^(su|/.*/su)$') { $o } else { 'su' }
+}
 # adb shell with root; stdin is never forwarded so prompts of this script are not eaten
 function SuDo($cmd) {
-    (Quiet { adb shell "su -c '$cmd'" }) -join "`n" -replace "`r", ''
+    (Quiet { adb shell "$($script:Su) -c '$cmd'" }) -join "`n" -replace "`r", ''
 }
 # a property of the device that needs no root (the first line of adb shell getprop)
 function AdbProp($name) {
@@ -335,9 +345,9 @@ function AdbProp($name) {
 # LF as CRLF, so the bytes are already corrupt before they reach the host (issue #2).
 function SuDoToFile($cmd, $path) {
     $dev = '/data/local/tmp/mu300-pull.bin'
-    & adb shell "su -c '$cmd > $dev'" | Out-Null
+    & adb shell "$($script:Su) -c '$cmd > $dev'" | Out-Null
     Quiet { adb pull $dev "$path" } | Out-Null
-    & adb shell "su -c 'rm -f $dev'" | Out-Null
+    & adb shell "$($script:Su) -c 'rm -f $dev'" | Out-Null
 }
 $script:PyExe = $null
 # A Python that really runs, 3.8 or newer. Being on PATH says little on Windows: without Python installed, python.exe
@@ -715,6 +725,7 @@ for ($i = 0; $i -lt 60 -and (AdbProp 'sys.boot_completed') -ne '1'; $i++) {
     if ($i -eq 0) { Write-Host ('  ' + (T 'waiting for Android to finish starting')) }
     Start-Sleep 2
 }
+FindSu              # su is not always on adb shell's PATH
 # The bootloader's lock is a warning and never a refusal (the owner's decision of 2026-10-13, FINDINGS 71): Linux
 # needs a device that boots a modified boot image, and that is an unlocked bootloader or a locked one with a patched
 # TrustOS - which no property tells. Without either the device goes back to Android by itself after the install.
@@ -739,10 +750,22 @@ if ($script:MuProgress) {
     Info 'bootloader.verified' (AdbProp 'ro.boot.verifiedbootstate')
     if ((SuDo 'id -u') -eq '0') {
         Info 'root' 'yes'
-        Info 'root.su' (@(([string]((Quiet { adb shell su -v }) -join "`n")) -split "`n")[0]).Trim()
+        Info 'root.su' (@(([string]((Quiet { adb shell "$($script:Su) -v" }) -join "`n")) -split "`n")[0]).Trim()
     } else { Info 'root' 'no' }
 }
-if ((SuDo 'id -u') -ne '0') { Die (T 'su does not work on the device') }
+# Everything the installer does to the device goes through su, and a device without root (never rooted, or Magisk
+# has not allowed adb's shell) used to end in the one line "su does not work on the device". Say what to do
+# (Snrat's fork). tools/linux-mode.sh's require_root is the same text: keep them together.
+function RequireRoot {
+    Write-Host ('  ' + (T 'checking root (su): if Magisk asks for Superuser rights on the device screen, tap Grant'))
+    if ((SuDo 'id -u') -eq '0') { return }
+    Die ((T 'no root access: su does not work over adb on this device') + "`n  " +
+        (T 'The installer writes to partitions of the device, which only root can do. Fix this on the device, then run the installer again:') + "`n  1. " +
+        (T 'Not rooted yet: in the Magisk app choose Install > Select and Patch a File, patch the boot image of this device, flash the result and reboot (rooting itself is not part of this project)') + "`n  2. " +
+        (T 'Already rooted: open Magisk > Superuser and allow Shell, and in Settings set Superuser access to Apps and ADB') + "`n  " +
+        (T 'Keep the screen on and unlocked: tap Grant when Magisk asks for Superuser rights (a request nobody answers is refused after about 10 seconds)'))
+}
+RequireRoot
 UsbAdbOnly          # adb alone on USB for this run, no MTP (tools\usb-adb.ps1); UsbRestore where the run ends in Android
 $model = "$(SuDo 'getprop ro.product.model') / $(SuDo 'getprop ro.product.device')"
 Write-Host (T 'device: {1}' $model)

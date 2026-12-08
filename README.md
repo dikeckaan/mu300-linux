@@ -203,6 +203,12 @@ the Linux boot image and the device goes back to Android by itself after the ins
 
 **You need:**
 * A ZTE F50 / MU300, U30 Air or V50, rooted, connected by USB, with USB debugging enabled.
+  * **Root must reach `adb shell`.** The installer checks `su -c id -u` over adb first and stops with what to do if
+    it does not answer `0`. Not rooted yet: in the Magisk app choose *Install → Select and Patch a File*, patch the
+    device's boot image, flash it and reboot (rooting itself is not part of this project). Already rooted: in Magisk
+    open *Superuser* and allow **Shell**, and set *Settings → Superuser access* to *Apps and ADB*. Keep the screen on
+    and unlocked and tap **Grant** when Magisk asks; an unanswered request is refused after about 10 seconds. When
+    `su` is not on adb shell's PATH (Android 13 Magisk keeps it at `/debug_ramdisk/su`), the installer finds it there.
 * For the **M3 (MU5352)**, follow the same U30 Air installation path and Root/TrustOS prerequisites. The tested
   M3 used an already enabled rooted TCP adb connection in place of USB (`adb connect <Android-IP>:5555`).
   The project does not enable debugging or root it for you. Use the same desktop `--check` and installation

@@ -22,12 +22,34 @@ nums=$(gh api "repos/$REPO/compare/$prev...$COMMIT" --paginate --jq '.commits[].
     sed -n -E 's/^Merge pull request #([0-9]+) .*/\1/p; s/.*\(#([0-9]+)\)$/\1/p' | awk '!seen[$0]++')
 [ -n "$nums" ] || exit 0
 
-echo "## What's new since $prev"
-echo
+# A pull request that only touches the build, the release machinery, CI or tests changes nothing on a device: it is
+# listed apart, under "Behind the scenes" (the Telegram messages leave that part out)
+internal() {  # internal FILES (one per line): true when every file is of that kind
+    printf '%s\n' "$1" | grep -v -E '^(\.github/|tests/|tools/(make-release|release-changes|telegram-announce|sign-release)\.sh$)' |
+        grep -q . && return 1
+    [ -n "$1" ]
+}
+user= inside=
 # newest first: the compare API lists the oldest first
 for n in $(printf '%s\n' "$nums" | sed '1!G;h;$!d'); do
-    t=$(gh pr view "$n" -R "$REPO" --json title --jq .title 2>/dev/null) || continue
+    j=$(gh pr view "$n" -R "$REPO" --json title,files 2>/dev/null) || continue
+    t=$(printf '%s' "$j" | jq -r '.title // ""')
     [ -n "$t" ] || continue
-    printf -- '- %s ([#%s](https://github.com/%s/pull/%s))\n' "$t" "$n" "$REPO" "$n"
+    line=$(printf -- '- %s ([#%s](https://github.com/%s/pull/%s))' "$t" "$n" "$REPO" "$n")
+    if internal "$(printf '%s' "$j" | jq -r '.files[]?.path')"; then inside="$inside$line
+"
+    else user="$user$line
+"
+    fi
 done
+[ -n "$user$inside" ] || exit 0
+echo "## What's new since $prev"
 echo
+if [ -n "$user" ]; then printf '%s' "$user"; else echo "- No change on the device: only the build and the release machinery."; fi
+echo
+if [ -n "$inside" ]; then
+    echo "### Behind the scenes (build, CI, tests)"
+    echo
+    printf '%s' "$inside"
+    echo
+fi

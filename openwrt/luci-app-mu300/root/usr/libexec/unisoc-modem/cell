@@ -23,6 +23,7 @@
 #   AT+SPENGMD=0,6,6    LTE neighbours (up to 8 comma blocks, first 4 values per block are the reading)
 #   AT+SPENGMD=0,14,2   NR neighbour arrays with each cell's band and SINR
 #   AT+SPQ5GNCELLEX     fallback NR neighbour table with real per-cell SINR (no band)
+#   AT+CCED=0,1         LTE Timing Advance (full rounds only, and only while an LTE serving cell is read)
 #   AT+CGEQOSRDP=<cid>  QCI + up/down AMBR of the bearer the WAN uses now (its CID from netifd's live device)
 #   AT+CNUM             the SIM's own number (full rounds only, until one is found; see "own number" below)
 #   AT+SPPAURI?         the IMS public identity, when the SIM has no number
@@ -600,6 +601,15 @@ bearer_qos() {
     printf '%s\n' "$reply"
 }
 
+# cced_ta: the LTE Timing Advance of an AT+CCED=0,1 answer, or nothing. The answer is one line of eight fields,
+# "+CCED: <mcc>,<mnc>,<tac>,<cell id>,<?>,<earfcn>,<rsrp index>,<TA>" (F50 on LTE: "+CCED: 286,03,43417,88103723,0,1279,37,18");
+# the TA is the eighth, 0..1282 in steps of 16 Ts (78.125 m of distance each; 3GPP 36.213 4.2.3). Any other shape,
+# or a value outside that range (65535 while the modem has none), is no reading. From DeeJayMX/mu300-linux@330b4f9d.
+cced_ta() {
+    sed -n 's/^+CCED: *//p' | head -n1 | tr -d ' \r' | awk -F',' '
+        NF == 8 && $8 ~ /^[0-9]+$/ && $8 + 0 <= 1282 { print $8 + 0 }'
+}
+
 qos_fragment() {  # "+CGEQOSRDP: 1,9,..OK" (this modem glues OK onto the line)
     [ -n "$1" ] || { echo null; return; }
     printf '%s\n' "$1" | sed 's/OK$//; s/^+CGEQOSRDP: *//' | awk -F',' '
@@ -765,9 +775,13 @@ elif [ -n "$NN" ]; then NEIGH="[$NN]"
 elif [ -n "$LN" ]; then NEIGH="[$LN]"
 else NEIGH=null; fi
 
+# the LTE Timing Advance: one command, full rounds only, and only with an LTE serving cell (on 5G SA there is none)
+TA=
+[ "$LTE" = null ] || TA=$(at 'AT+CCED=0,1' 2 | cced_ta)
+
 COPSJ=$(cops_fragment "$COPS" "$(printf '%s\n' "$OPN" | sed -n 1p)" "$(printf '%s\n' "$OPN" | sed -n 2p)")
 QOSJ=$(qos_fragment "$QOS")
 
-printf '{"ts":%d,"cfun":%s,"reg":%s,"reg5g":%s,"operator":%s,"sig_src":"%s","sig":%s,"lte":%s,"nr":%s,"qos":%s,"neigh":%s,"ident":%s,"msisdn":%s,"msisdn_src":%s}\n' \
+printf '{"ts":%d,"cfun":%s,"reg":%s,"reg5g":%s,"operator":%s,"sig_src":"%s","sig":%s,"lte":%s,"nr":%s,"qos":%s,"neigh":%s,"ident":%s,"msisdn":%s,"msisdn_src":%s,"lte_ta":%s}\n' \
     "$(now)" "$CFUNN" "$REG" "$REG5" "$COPSJ" "$SRC" "$SIG" "$LTE" "$NR" "$QOSJ" "$NEIGH" "$IDENT_JSON" \
-    "$(qs "$i_msisdn")" "$(qs "$i_msisdn_src")" > "$CELL.part" && mv "$CELL.part" "$CELL"
+    "$(qs "$i_msisdn")" "$(qs "$i_msisdn_src")" "$(n_or_null "$TA")" > "$CELL.part" && mv "$CELL.part" "$CELL"
