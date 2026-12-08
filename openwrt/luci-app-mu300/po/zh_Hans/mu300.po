@@ -861,8 +861,8 @@ msgstr "表单（URL 编码）"
 msgid "Plain text"
 msgstr "纯文本"
 
-msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test or power)."
-msgstr "另有 {sim}（SIM 1 或 SIM 2）和 {kind}（sms、test 或 power）。"
+msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test, power or call)."
+msgstr "另有 {sim}（SIM 1 或 SIM 2）和 {kind}（sms、test、power 或 call）。"
 
 msgid "Received messages are sent on as they reach the SMS pool. A failed delivery is retried after 30 s, then after twice as long each time (an hour at most), ten times in all."
 msgstr "收到的短信进入短信池后即被转发。发送失败时 30 秒后重试，之后每次间隔加倍（最长一小时），共十次。"
@@ -899,6 +899,15 @@ msgstr "电量与充电提醒"
 
 msgid "A message to every target when the battery passes 5, 20, 40, 60, 80 or 100 % and when the charger is plugged in or out."
 msgstr "电量经过 5、20、40、60、80 或 100 % 时，以及插上或拔下充电器时，向每个目标发送一条消息。"
+
+msgid "Calls"
+msgstr "来电"
+
+msgid "Call notices"
+msgstr "来电通知"
+
+msgid "A message to every target when a call comes in, when it is missed and when an answered call ends. {sender} is the caller's number; the sender filters apply to it. The device checks for calls every 3 seconds while this is on."
+msgstr "有来电、来电未接以及已接通的通话结束时，向每个已开启的目标发送一条消息。{sender} 为来电号码，发件人过滤规则同样适用。开启期间，设备每 3 秒检查一次来电。"
 
 msgid "Webhook"
 msgstr "Webhook"
@@ -1004,6 +1013,9 @@ msgstr "清空"
 
 msgid "Test"
 msgstr "测试"
+
+msgid "Call"
+msgstr "来电"
 
 msgid "Delivery log"
 msgstr "发送日志"

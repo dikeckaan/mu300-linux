@@ -862,8 +862,8 @@ msgstr "Формуляр (URL кодиран)"
 msgid "Plain text"
 msgstr "Обикновен текст"
 
-msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test or power)."
-msgstr "Също {sim} (SIM 1 или SIM 2) и {kind} (sms, test или power)."
+msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test, power or call)."
+msgstr "Също {sim} (SIM 1 или SIM 2) и {kind} (sms, test, power или call)."
 
 msgid "Received messages are sent on as they reach the SMS pool. A failed delivery is retried after 30 s, then after twice as long each time (an hour at most), ten times in all."
 msgstr "Получените съобщения се препращат веднага щом стигнат до SMS пула. Неуспешна доставка се повтаря след 30 s, после всеки път след двойно по-дълго време (най-много час), общо десет пъти."
@@ -900,6 +900,15 @@ msgstr "Известия за батерията и зарядното"
 
 msgid "A message to every target when the battery passes 5, 20, 40, 60, 80 or 100 % and when the charger is plugged in or out."
 msgstr "Съобщение до всяка цел, когато батерията премине 5, 20, 40, 60, 80 или 100 % и когато зарядното се включи или изключи."
+
+msgid "Calls"
+msgstr "Обаждания"
+
+msgid "Call notices"
+msgstr "Известия за обаждания"
+
+msgid "A message to every target when a call comes in, when it is missed and when an answered call ends. {sender} is the caller's number; the sender filters apply to it. The device checks for calls every 3 seconds while this is on."
+msgstr "Съобщение до всяка цел, когато има входящо обаждане, когато е пропуснато и когато приключи прието обаждане. {sender} е номерът на обаждащия се; филтрите за подател важат за него. Докато това е включено, устройството проверява за обаждания на всеки 3 секунди."
 
 msgid "Webhook"
 msgstr "Уебкука"
@@ -1005,6 +1014,9 @@ msgstr "Изчистване"
 
 msgid "Test"
 msgstr "Тест"
+
+msgid "Call"
+msgstr "Обаждане"
 
 msgid "Delivery log"
 msgstr "Дневник на доставките"

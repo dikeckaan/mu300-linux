@@ -862,8 +862,8 @@ msgstr "Forma (URL kodlu)"
 msgid "Plain text"
 msgstr "Sadə mətn"
 
-msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test or power)."
-msgstr "Həmçinin {sim} (SIM 1 və ya SIM 2) və {kind} (sms, test və ya power)."
+msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test, power or call)."
+msgstr "Həmçinin {sim} (SIM 1 və ya SIM 2) və {kind} (sms, test, power və ya call)."
 
 msgid "Received messages are sent on as they reach the SMS pool. A failed delivery is retried after 30 s, then after twice as long each time (an hour at most), ten times in all."
 msgstr "Alınan mesajlar SMS hovuzuna çatan kimi yönləndirilir. Uğursuz göndəriş 30 san sonra, sonra hər dəfə iki dəfə uzun müddətdən sonra (ən çox bir saat) təkrarlanır, cəmi on dəfə."
@@ -900,6 +900,15 @@ msgstr "Batareya və şarj cihazı bildirişləri"
 
 msgid "A message to every target when the battery passes 5, 20, 40, 60, 80 or 100 % and when the charger is plugged in or out."
 msgstr "Batareya 5, 20, 40, 60, 80 və ya 100 % həddini keçəndə və şarj cihazı taxılanda və ya çıxarılanda hər hədəfə bir mesaj."
+
+msgid "Calls"
+msgstr "Zənglər"
+
+msgid "Call notices"
+msgstr "Zəng bildirişləri"
+
+msgid "A message to every target when a call comes in, when it is missed and when an answered call ends. {sender} is the caller's number; the sender filters apply to it. The device checks for calls every 3 seconds while this is on."
+msgstr "Zəng gələndə, cavabsız qalanda və cavablanmış zəng bitəndə hər hədəfə bir mesaj. {sender} zəng edənin nömrəsidir; göndərən filtrləri ona tətbiq olunur. Bu açıq olduqca cihaz hər 3 saniyədən bir zəngləri yoxlayır."
 
 msgid "Webhook"
 msgstr "Webhook"
@@ -1005,6 +1014,9 @@ msgstr "Təmizlə"
 
 msgid "Test"
 msgstr "Test"
+
+msgid "Call"
+msgstr "Zəng"
 
 msgid "Delivery log"
 msgstr "Çatdırılma jurnalı"

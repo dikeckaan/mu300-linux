@@ -862,8 +862,8 @@ msgstr "Φόρμα (κωδικοποίηση URL)"
 msgid "Plain text"
 msgstr "Απλό κείμενο"
 
-msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test or power)."
-msgstr "Επίσης {sim} (SIM 1 ή SIM 2) και {kind} (sms, test ή power)."
+msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test, power or call)."
+msgstr "Επίσης {sim} (SIM 1 ή SIM 2) και {kind} (sms, test, power ή call)."
 
 msgid "Received messages are sent on as they reach the SMS pool. A failed delivery is retried after 30 s, then after twice as long each time (an hour at most), ten times in all."
 msgstr "Τα ληφθέντα μηνύματα προωθούνται μόλις φτάσουν στη δεξαμενή SMS. Μια αποτυχημένη αποστολή επαναλαμβάνεται μετά από 30 s και μετά κάθε φορά σε διπλάσιο χρόνο (έως μία ώρα), δέκα φορές συνολικά."
@@ -900,6 +900,15 @@ msgstr "Ειδοποιήσεις μπαταρίας και φορτιστή"
 
 msgid "A message to every target when the battery passes 5, 20, 40, 60, 80 or 100 % and when the charger is plugged in or out."
 msgstr "Ένα μήνυμα σε κάθε προορισμό όταν η μπαταρία περνά το 5, 20, 40, 60, 80 ή 100 % και όταν ο φορτιστής συνδέεται ή αποσυνδέεται."
+
+msgid "Calls"
+msgstr "Κλήσεις"
+
+msgid "Call notices"
+msgstr "Ειδοποιήσεις κλήσεων"
+
+msgid "A message to every target when a call comes in, when it is missed and when an answered call ends. {sender} is the caller's number; the sender filters apply to it. The device checks for calls every 3 seconds while this is on."
+msgstr "Ένα μήνυμα σε κάθε προορισμό όταν έρχεται κλήση, όταν χάνεται και όταν τελειώνει μια κλήση που απαντήθηκε. Το {sender} είναι ο αριθμός του καλούντος· τα φίλτρα αποστολέα ισχύουν γι’ αυτόν. Όσο αυτό είναι ενεργό, η συσκευή ελέγχει για κλήσεις κάθε 3 δευτερόλεπτα."
 
 msgid "Webhook"
 msgstr "Webhook"
@@ -1005,6 +1014,9 @@ msgstr "Εκκαθάριση"
 
 msgid "Test"
 msgstr "Δοκιμή"
+
+msgid "Call"
+msgstr "Κλήση"
 
 msgid "Delivery log"
 msgstr "Αρχείο παράδοσης"

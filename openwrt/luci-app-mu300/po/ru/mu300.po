@@ -862,8 +862,8 @@ msgstr "Форма (URL-кодирование)"
 msgid "Plain text"
 msgstr "Простой текст"
 
-msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test or power)."
-msgstr "Также {sim} (SIM 1 или SIM 2) и {kind} (sms, test или power)."
+msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test, power or call)."
+msgstr "Также {sim} (SIM 1 или SIM 2) и {kind} (sms, test, power или call)."
 
 msgid "Received messages are sent on as they reach the SMS pool. A failed delivery is retried after 30 s, then after twice as long each time (an hour at most), ten times in all."
 msgstr "Полученные сообщения пересылаются, как только попадают в пул SMS. Неудачная отправка повторяется через 30 с, затем каждый раз через вдвое больший интервал (не более часа), всего десять раз."
@@ -900,6 +900,15 @@ msgstr "Уведомления о батарее и зарядке"
 
 msgid "A message to every target when the battery passes 5, 20, 40, 60, 80 or 100 % and when the charger is plugged in or out."
 msgstr "Сообщение каждому получателю, когда заряд проходит 5, 20, 40, 60, 80 или 100 % и когда зарядка подключается или отключается."
+
+msgid "Calls"
+msgstr "Звонки"
+
+msgid "Call notices"
+msgstr "Уведомления о звонках"
+
+msgid "A message to every target when a call comes in, when it is missed and when an answered call ends. {sender} is the caller's number; the sender filters apply to it. The device checks for calls every 3 seconds while this is on."
+msgstr "Сообщение каждому получателю, когда поступает звонок, когда он пропущен и когда завершается принятый звонок. {sender} — номер звонящего; к нему применяются фильтры отправителей. Пока это включено, устройство проверяет звонки каждые 3 секунды."
 
 msgid "Webhook"
 msgstr "Вебхук"
@@ -1005,6 +1014,9 @@ msgstr "Очистить"
 
 msgid "Test"
 msgstr "Тест"
+
+msgid "Call"
+msgstr "Звонок"
 
 msgid "Delivery log"
 msgstr "Журнал доставки"

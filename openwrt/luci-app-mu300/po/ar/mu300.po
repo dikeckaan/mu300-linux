@@ -862,8 +862,8 @@ msgstr "نموذج (ترميز URL)"
 msgid "Plain text"
 msgstr "نص عادي"
 
-msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test or power)."
-msgstr "وأيضًا {sim} (SIM 1 أو SIM 2) و{kind} (sms أو test أو power)."
+msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test, power or call)."
+msgstr "وأيضًا {sim} (SIM 1 أو SIM 2) و{kind} (sms أو test أو power أو call)."
 
 msgid "Received messages are sent on as they reach the SMS pool. A failed delivery is retried after 30 s, then after twice as long each time (an hour at most), ten times in all."
 msgstr "تُعاد توجيه الرسائل المستلمة فور وصولها إلى مجمّع الرسائل القصيرة. يُعاد إرسال التسليم الفاشل بعد 30 ثانية، ثم في كل مرة بعد ضعف المدة (ساعة على الأكثر)، عشر مرات إجمالًا."
@@ -900,6 +900,15 @@ msgstr "إشعارات البطارية والشاحن"
 
 msgid "A message to every target when the battery passes 5, 20, 40, 60, 80 or 100 % and when the charger is plugged in or out."
 msgstr "رسالة إلى كل وجهة عندما تتجاوز البطارية 5 أو 20 أو 40 أو 60 أو 80 أو 100 % وعند توصيل الشاحن أو فصله."
+
+msgid "Calls"
+msgstr "المكالمات"
+
+msgid "Call notices"
+msgstr "إشعارات المكالمات"
+
+msgid "A message to every target when a call comes in, when it is missed and when an answered call ends. {sender} is the caller's number; the sender filters apply to it. The device checks for calls every 3 seconds while this is on."
+msgstr "رسالة إلى كل هدف عند ورود مكالمة، وعند فواتها، وعند انتهاء مكالمة تم الرد عليها. {sender} هو رقم المتصل، وتنطبق عليه مرشحات المرسل. يتحقق الجهاز من المكالمات كل 3 ثوانٍ ما دام هذا مفعّلًا."
 
 msgid "Webhook"
 msgstr "Webhook"
@@ -1005,6 +1014,9 @@ msgstr "مسح"
 
 msgid "Test"
 msgstr "تجربة"
+
+msgid "Call"
+msgstr "مكالمة"
 
 msgid "Delivery log"
 msgstr "سجل التسليم"

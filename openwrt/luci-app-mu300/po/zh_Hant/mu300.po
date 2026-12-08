@@ -862,8 +862,8 @@ msgstr "表單（URL 編碼）"
 msgid "Plain text"
 msgstr "純文字"
 
-msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test or power)."
-msgstr "另有 {sim}（SIM 1 或 SIM 2）和 {kind}（sms、test 或 power）。"
+msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test, power or call)."
+msgstr "另有 {sim}（SIM 1 或 SIM 2）和 {kind}（sms、test、power 或 call）。"
 
 msgid "Received messages are sent on as they reach the SMS pool. A failed delivery is retried after 30 s, then after twice as long each time (an hour at most), ten times in all."
 msgstr "收到的簡訊進入簡訊池後即被轉寄。傳送失敗時 30 秒後重試，之後每次間隔加倍（最長一小時），共十次。"
@@ -900,6 +900,15 @@ msgstr "電量與充電提醒"
 
 msgid "A message to every target when the battery passes 5, 20, 40, 60, 80 or 100 % and when the charger is plugged in or out."
 msgstr "電量經過 5、20、40、60、80 或 100 % 時，以及插上或拔下充電器時，向每個目標傳送一則訊息。"
+
+msgid "Calls"
+msgstr "來電"
+
+msgid "Call notices"
+msgstr "來電通知"
+
+msgid "A message to every target when a call comes in, when it is missed and when an answered call ends. {sender} is the caller's number; the sender filters apply to it. The device checks for calls every 3 seconds while this is on."
+msgstr "有來電、來電未接以及已接通的通話結束時，向每個已開啟的目標傳送一則訊息。{sender} 為來電號碼，寄件人篩選規則同樣適用。開啟期間，裝置每 3 秒檢查一次來電。"
 
 msgid "Webhook"
 msgstr "Webhook"
@@ -1005,6 +1014,9 @@ msgstr "清空"
 
 msgid "Test"
 msgstr "測試"
+
+msgid "Call"
+msgstr "來電"
 
 msgid "Delivery log"
 msgstr "傳送記錄"

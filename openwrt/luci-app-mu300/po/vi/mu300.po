@@ -862,8 +862,8 @@ msgstr "Biểu mẫu (mã hóa URL)"
 msgid "Plain text"
 msgstr "Văn bản thuần"
 
-msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test or power)."
-msgstr "Ngoài ra {sim} (SIM 1 hoặc SIM 2) và {kind} (sms, test hoặc power)."
+msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test, power or call)."
+msgstr "Ngoài ra {sim} (SIM 1 hoặc SIM 2) và {kind} (sms, test, power hoặc call)."
 
 msgid "Received messages are sent on as they reach the SMS pool. A failed delivery is retried after 30 s, then after twice as long each time (an hour at most), ten times in all."
 msgstr "Tin nhắn nhận được sẽ được chuyển tiếp ngay khi vào kho SMS. Lần gửi thất bại được thử lại sau 30 giây, sau đó mỗi lần cách gấp đôi (tối đa một giờ), tổng cộng mười lần."
@@ -900,6 +900,15 @@ msgstr "Thông báo pin và bộ sạc"
 
 msgid "A message to every target when the battery passes 5, 20, 40, 60, 80 or 100 % and when the charger is plugged in or out."
 msgstr "Một tin nhắn tới mọi đích khi pin vượt qua 5, 20, 40, 60, 80 hoặc 100 % và khi cắm hoặc rút bộ sạc."
+
+msgid "Calls"
+msgstr "Cuộc gọi"
+
+msgid "Call notices"
+msgstr "Thông báo cuộc gọi"
+
+msgid "A message to every target when a call comes in, when it is missed and when an answered call ends. {sender} is the caller's number; the sender filters apply to it. The device checks for calls every 3 seconds while this is on."
+msgstr "Gửi một tin nhắn tới mọi đích khi có cuộc gọi đến, khi cuộc gọi bị nhỡ và khi một cuộc gọi đã nghe kết thúc. {sender} là số người gọi; bộ lọc người gửi áp dụng cho số này. Khi bật, thiết bị kiểm tra cuộc gọi mỗi 3 giây."
 
 msgid "Webhook"
 msgstr "Webhook"
@@ -1005,6 +1014,9 @@ msgstr "Xóa sạch"
 
 msgid "Test"
 msgstr "Thử nghiệm"
+
+msgid "Call"
+msgstr "Cuộc gọi"
 
 msgid "Delivery log"
 msgstr "Nhật ký gửi"

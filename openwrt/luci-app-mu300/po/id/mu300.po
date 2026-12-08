@@ -862,8 +862,8 @@ msgstr "Formulir (dienkode URL)"
 msgid "Plain text"
 msgstr "Teks biasa"
 
-msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test or power)."
-msgstr "Juga {sim} (SIM 1 atau SIM 2) dan {kind} (sms, test, atau power)."
+msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test, power or call)."
+msgstr "Juga {sim} (SIM 1 atau SIM 2) dan {kind} (sms, test, power, atau call)."
 
 msgid "Received messages are sent on as they reach the SMS pool. A failed delivery is retried after 30 s, then after twice as long each time (an hour at most), ten times in all."
 msgstr "Pesan yang diterima diteruskan begitu sampai di pool SMS. Pengiriman yang gagal dicoba lagi setelah 30 dtk, lalu setiap kali setelah waktu dua kali lebih lama (paling lama satu jam), sepuluh kali seluruhnya."
@@ -900,6 +900,15 @@ msgstr "Pemberitahuan baterai dan pengisi daya"
 
 msgid "A message to every target when the battery passes 5, 20, 40, 60, 80 or 100 % and when the charger is plugged in or out."
 msgstr "Pesan ke setiap tujuan saat baterai melewati 5, 20, 40, 60, 80, atau 100 % dan saat pengisi daya dicolok atau dicabut."
+
+msgid "Calls"
+msgstr "Panggilan"
+
+msgid "Call notices"
+msgstr "Pemberitahuan panggilan"
+
+msgid "A message to every target when a call comes in, when it is missed and when an answered call ends. {sender} is the caller's number; the sender filters apply to it. The device checks for calls every 3 seconds while this is on."
+msgstr "Pesan ke setiap tujuan saat panggilan masuk, saat panggilan tidak terjawab, dan saat panggilan yang dijawab berakhir. {sender} adalah nomor penelepon; filter pengirim berlaku untuknya. Selama ini aktif, perangkat memeriksa panggilan setiap 3 detik."
 
 msgid "Webhook"
 msgstr "Webhook"
@@ -1005,6 +1014,9 @@ msgstr "Kosongkan"
 
 msgid "Test"
 msgstr "Uji"
+
+msgid "Call"
+msgstr "Panggilan"
 
 msgid "Delivery log"
 msgstr "Log pengiriman"

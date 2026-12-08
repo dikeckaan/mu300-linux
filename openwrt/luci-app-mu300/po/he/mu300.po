@@ -862,8 +862,8 @@ msgstr "טופס (קידוד URL)"
 msgid "Plain text"
 msgstr "טקסט פשוט"
 
-msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test or power)."
-msgstr "וגם {sim} (SIM 1 או SIM 2) ו-{kind} (sms,‏ test או power)."
+msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test, power or call)."
+msgstr "וגם {sim} (SIM 1 או SIM 2) ו-{kind} (sms,‏ test או power או call)."
 
 msgid "Received messages are sent on as they reach the SMS pool. A failed delivery is retried after 30 s, then after twice as long each time (an hour at most), ten times in all."
 msgstr "הודעות שהתקבלו מועברות ברגע שהן מגיעות למאגר ה-SMS. מסירה שנכשלה מנוסה שוב אחרי 30 שניות, ואז בכל פעם אחרי זמן כפול (שעה לכל היותר), עשר פעמים בסך הכול."
@@ -900,6 +900,15 @@ msgstr "התראות סוללה ומטען"
 
 msgid "A message to every target when the battery passes 5, 20, 40, 60, 80 or 100 % and when the charger is plugged in or out."
 msgstr "הודעה לכל יעד כשהסוללה עוברת 5, 20, 40, 60, 80 או 100 % וכשהמטען מחובר או מנותק."
+
+msgid "Calls"
+msgstr "שיחות"
+
+msgid "Call notices"
+msgstr "התראות שיחה"
+
+msgid "A message to every target when a call comes in, when it is missed and when an answered call ends. {sender} is the caller's number; the sender filters apply to it. The device checks for calls every 3 seconds while this is on."
+msgstr "הודעה לכל יעד כשמגיעה שיחה, כשהיא לא נענית וכששיחה שנענתה מסתיימת. {sender} הוא מספר המתקשר; מסנני השולח חלים עליו. כל עוד זה פעיל, המכשיר בודק שיחות כל 3 שניות."
 
 msgid "Webhook"
 msgstr "Webhook"
@@ -1005,6 +1014,9 @@ msgstr "ניקוי"
 
 msgid "Test"
 msgstr "בדיקה"
+
+msgid "Call"
+msgstr "שיחה"
 
 msgid "Delivery log"
 msgstr "יומן מסירה"

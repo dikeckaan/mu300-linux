@@ -862,8 +862,8 @@ msgstr "Űrlap (URL-kódolt)"
 msgid "Plain text"
 msgstr "Egyszerű szöveg"
 
-msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test or power)."
-msgstr "Továbbá {sim} (SIM 1 vagy SIM 2) és {kind} (sms, test vagy power)."
+msgid "Also {sim} (SIM 1 or SIM 2) and {kind} (sms, test, power or call)."
+msgstr "Továbbá {sim} (SIM 1 vagy SIM 2) és {kind} (sms, test, power vagy call)."
 
 msgid "Received messages are sent on as they reach the SMS pool. A failed delivery is retried after 30 s, then after twice as long each time (an hour at most), ten times in all."
 msgstr "A fogadott üzenetek továbbítása azonnal megtörténik, amint az SMS-tárba érnek. A sikertelen kézbesítést 30 mp után, majd minden alkalommal kétszer annyi idő után (legfeljebb egy óra) újra megpróbálja, összesen tízszer."
@@ -900,6 +900,15 @@ msgstr "Akkumulátor- és töltőértesítések"
 
 msgid "A message to every target when the battery passes 5, 20, 40, 60, 80 or 100 % and when the charger is plugged in or out."
 msgstr "Üzenet minden célnak, amikor az akkumulátor átlépi az 5, 20, 40, 60, 80 vagy 100 % szintet, és amikor a töltőt csatlakoztatják vagy kihúzzák."
+
+msgid "Calls"
+msgstr "Hívások"
+
+msgid "Call notices"
+msgstr "Hívásértesítések"
+
+msgid "A message to every target when a call comes in, when it is missed and when an answered call ends. {sender} is the caller's number; the sender filters apply to it. The device checks for calls every 3 seconds while this is on."
+msgstr "Üzenet minden célnak, amikor hívás érkezik, amikor nem fogadják, és amikor egy fogadott hívás véget ér. A {sender} a hívó száma; a feladószűrők rá is érvényesek. Amíg ez be van kapcsolva, az eszköz 3 másodpercenként ellenőrzi a hívásokat."
 
 msgid "Webhook"
 msgstr "Webhook"
@@ -1005,6 +1014,9 @@ msgstr "Törlés"
 
 msgid "Test"
 msgstr "Teszt"
+
+msgid "Call"
+msgstr "Hívás"
 
 msgid "Delivery log"
 msgstr "Kézbesítési napló"
