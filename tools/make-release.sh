@@ -354,7 +354,11 @@ commit=$(git -C "$TOP" rev-parse HEAD)
 kernel_rev=$(sed -n 's/^KERNEL_REV=//p' "$TOP/kernel/build-all.sh")
 modules_rev=$(sed -n 's/^MODULES_REV=//p' "$TOP/kernel/build-all.sh")
 notes=$(mktemp "${TMPDIR:-/tmp}/mu300-notes.XXXXXX")
-cat > "$notes" <<EOF
+# what changed since the release before (the pull requests merged since; empty when GitHub cannot tell): at the top of
+# the notes, and in the Telegram message (tools/telegram-announce.sh)
+changes=$(sh "$TOP/tools/release-changes.sh" "$TAG" "$commit" 2>/dev/null) || changes=
+[ -z "$changes" ] || printf '%s\n\n' "$changes" > "$notes"
+cat >> "$notes" <<EOF
 Prebuilt images for \`./install.sh\` (ZTE F50 / MU300 and ZTE U30 Air; the installer recognises which). Check your device
 first with \`./install.sh --check\`.
 
