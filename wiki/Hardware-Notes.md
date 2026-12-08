@@ -122,6 +122,10 @@ the device lands in Android about 20 minutes later. The cause is still open.
   `sudo mu300-usb host` asks the dock for the host role (USB ports and Ethernet on the dock). Only 5 V, at most 2 A in
   and 400 mA out; the charger refuses 5 V out while anything else supplies VBUS. `sudo mu300-usb pd off` goes back
   to the manual host mode; `mu300-usb pd status` shows the roles. Not tested on a device yet.
+* **USB Wi-Fi (§248):** an AX1800 adapter with MediaTek's MT7921AU (`0e8d:7961`) comes up through a PD hub with
+  the `mt7921u` driver: 2.4 and 5 GHz, Wi-Fi 6, client and access point modes (neither tried yet, a scan only).
+  The images do not carry its firmware (`mediatek/WIFI_MT7961_*.bin`, in OpenWrt's `kmod-mt7921-firmware`), and
+  kano's 7.2 kernel has no `mac80211`. Seen on one unit; the adapter ran at USB 2 speed there.
 * **Address:** `192.168.78.1`, so an F50 (`192.168.77.1`) and a U30 Air can be plugged into one computer (§33b).
 
 ## F50 specifics
