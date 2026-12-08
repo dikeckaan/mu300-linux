@@ -137,6 +137,16 @@ jobs:
         with:
           path: upstream/out-7.3
           key: kernel-${{ steps.kv.outputs.kv73 }}-${{ steps.kv.outputs.treeup }}
+      # make-bundle.sh refuses a vendor module whose source is newer than its build log (a stale build). Outputs from
+      # the cache keep their build time while this checkout's files are new, so every module would look stale; the
+      # cache key is the upstream/ tree they were built from, so their sources are these: the logs take this time
+      - name: Cached mainline outputs are of this tree
+        if: steps.c618.outputs.cache-hit == 'true' || steps.c73.outputs.cache-hit == 'true'
+        run: |
+          for o in upstream/out upstream/out-7.3; do
+            [ -d "$o/modules" ] && find "$o/modules" -maxdepth 1 -name '*.log' -exec touch {} +
+          done
+          true
       - name: Mainline build environment
         if: steps.c618.outputs.cache-hit != 'true' || steps.c73.outputs.cache-hit != 'true'
         run: |
