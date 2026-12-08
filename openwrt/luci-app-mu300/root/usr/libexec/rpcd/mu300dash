@@ -169,10 +169,15 @@ now() { date +%s; }
 # at_client_busy TEXT: a line of TEXT is the AT client's own "gave up on the lock" (mu300-at, or the plugin's at
 # adapter), not a modem reply that happens to say busy ("+CME ERROR: SIM busy")
 at_client_busy() { printf '%s\n' "$1" | grep -qxE '(mu300|unisoc)-at: busy'; }
+# A collect lock older than LOCK_STALE seconds is no running round even while its holder lives: a round has a 25 s
+# deadline, and a holder past it is stuck in the kernel (issue #500: a diag read in D state, deaf to SIGKILL), which
+# used to keep "refreshing" at 1 and the page at "Modem busy" until a reboot. cell takes such a lock over.
+LOCK_STALE=${MU300_DASH_LOCK_STALE:-90}
 collecting() {
     _p=$(cat "$COLLECT_LCK/pid" 2>/dev/null)
     [ -n "$_p" ] && [ -d "/proc/$_p" ] &&
-        { tr '\0' ' ' < "/proc/$_p/cmdline"; } 2>/dev/null | grep -q '/unisoc-modem/cell'
+        { tr '\0' ' ' < "/proc/$_p/cmdline"; } 2>/dev/null | grep -q '/unisoc-modem/cell' &&
+        [ $(( $(now) - $(date -r "$COLLECT_LCK" +%s 2>/dev/null || echo 0) )) -le "$LOCK_STALE" ]
 }
 fast_busy() {
     _p=$(cat "$FAST_LCK/pid" 2>/dev/null)

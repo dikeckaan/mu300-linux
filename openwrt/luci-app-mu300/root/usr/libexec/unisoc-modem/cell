@@ -63,6 +63,12 @@ AT=${MU300_AT:-/usr/libexec/unisoc-modem/at}
 IMEI_DIAG=${MU300_IMEI_DIAG:-/usr/libexec/unisoc-modem/imei-diag}
 IDENT_MAXAGE=21600   # seconds; a SIM change goes through a reboot, 6 h is plenty
 IDENT_RETRY=60       # seconds a partial identity (modem or SIM not ready) is shown before it is asked again
+# A collect lock older than this is stale even when its holder still runs: a round has a 25 s deadline, and a holder
+# past it is stuck in the kernel (issue #500: a read of /dev/sdiag_nr that never returns, in D state, deaf to
+# SIGKILL). mu300dash's collecting() uses the same age.
+LOCK_STALE=${MU300_DASH_LOCK_STALE:-90}
+# the diag reads' own runtime directory: one reader at a time, across every collector (issue #500)
+DIAG_RUN=${MU300_DIAG_RUN:-/run/unisoc-modem-diag}
 
 # a runtime directory someone else made is refused (lib.sh): write nothing
 private_dir "$DIR" || exit 1
@@ -156,6 +162,35 @@ ident_complete() {
         grep -q '"imsi":"[0-9]' "$1" && grep -q '"iccid":"[0-9A-F]' "$1"
 }
 file_age() { echo $(( $(now) - $(date -r "$1" +%s 2>/dev/null || echo 0) )); }
+# ident_field NAME FILE: a 15-digit IMEI field of a cached identity, else nothing
+ident_field() { [ -s "$2" ] && sed -n 's/.*"'"$1"'":"\([0-9]\{15\}\)".*/\1/p' "$2" 2>/dev/null | grep -vx '000000000000000'; }
+# diag_imeis: "IMEI1 IMEI2" from the diag port (imei-diag 0 and 1), or nothing. The port's read can hang for good in
+# the spipe driver (issue #500: sbuf_read never returns, the reader sits in D state and SIGKILL does not end it), and
+# `timeout` cannot end it either. So the reads run in the background, under one lock for every collector, and this
+# waits for them at most 3 s and at most what is left of the round. A reader still stuck from an earlier round keeps
+# the lock, and no second one is started while it lives.
+diag_imeis() {
+    local lck=$DIAG_RUN/lck out=$DIAG_RUN/imeis owner p end
+    [ -x "$IMEI_DIAG" ] || return 0
+    mkdir -p "$DIAG_RUN" 2>/dev/null
+    if ! mkdir "$lck" 2>/dev/null; then
+        owner=$(cat "$lck/pid" 2>/dev/null)
+        [ -n "$owner" ] || return 0                                   # its taking moment (mkdir, then the pid)
+        kill -0 "$owner" 2>/dev/null && return 0                      # a reader runs, or is stuck: not another one
+        rm -rf "$lck"; mkdir "$lck" 2>/dev/null || return 0
+    fi
+    rm -f "$out"
+    ( a=$("$IMEI_DIAG" 0 2>/dev/null); b=$("$IMEI_DIAG" 1 2>/dev/null)
+      printf '%s %s\n' "$a" "$b" > "$out.tmp" && mv "$out.tmp" "$out"; rm -rf "$lck" ) </dev/null >/dev/null 2>&1 &
+    p=$!
+    echo "$p" > "$lck/pid"
+    end=$(( $(now) + 3 )); [ "$end" -le "$DEADLINE" ] || end=$DEADLINE
+    while kill -0 "$p" 2>/dev/null && [ "$(now)" -lt "$end" ]; do
+        sleep 0.2 2>/dev/null || sleep 1
+    done
+    kill -0 "$p" 2>/dev/null && return 0                              # stuck: leave it, and its lock
+    cat "$out" 2>/dev/null
+}
 
 # ------------------------------------------------------------- own number
 # cnum_number: the first number of an AT+CNUM answer, +CNUM: "alpha","number",type[,...]: digits (spaces, dashes and
@@ -199,7 +234,7 @@ take_lock() {  # take_lock DIRVAR - drop overlap, take over a dead holder
     local lock=$1 owner
     while ! mkdir "$lock" 2>/dev/null; do
         owner=$(cat "$lock/pid" 2>/dev/null || true)
-        if alive "$owner"; then
+        if alive "$owner" && [ "$(file_age "$lock")" -le "$LOCK_STALE" ]; then
             exit 0
         fi
         # mkdir and writing pid are two operations. An empty pid here is the
@@ -237,7 +272,13 @@ done
 # the reading it has; kanoqwq's b9f71e72). The background refreshes do not look at the status.
 [ -n "$SLOT" ] || exit 75
 echo $$ > "$SLOT/pid"
-trap 'rm -rf "$LOCK" "$SLOT" 2>/dev/null' EXIT INT TERM
+# only what is still ours: a round taken over as stale (LOCK_STALE) that returns after all must not remove the lock
+# and the slot of the round that took over
+release() {
+    [ "$(cat "$LOCK/pid" 2>/dev/null)" != $$ ] || rm -rf "$LOCK" 2>/dev/null
+    [ "$(cat "$SLOT/pid" 2>/dev/null)" != $$ ] || rm -rf "$SLOT" 2>/dev/null
+}
+trap release EXIT INT TERM
 
 # ------------------------------------------------------------------- identity
 IDENT_JSON=null
@@ -585,10 +626,14 @@ if [ "$MODE" = full ]; then
         # Some U30 Air firmware answers AT+CGSN with fifteen zeros -- on both SIM slots, and through the vendor's
         # own miscserver path -- while the NV holds both IMEIs and the diag port reads them (FINDINGS 220). The
         # panel shows the module's two IMEIs, so read both; the active slot's one still has AT+CGSN as fallback.
-        i_imei1=; i_imei2=
-        if [ -x "$IMEI_DIAG" ]; then
-            i_imei1=$("$IMEI_DIAG" 0 2>/dev/null)
-            i_imei2=$("$IMEI_DIAG" 1 2>/dev/null)
+        # The NV's IMEIs never change: an earlier complete identity (even an expired one) already has them, and the
+        # diag port is read only when it does not. That read can hang in the kernel (issue #500), so it never holds
+        # this round: diag_imeis waits for it a few seconds at most and leaves a stuck reader behind.
+        i_imei1=$(ident_field imei1 "$IDENT"); i_imei2=$(ident_field imei2 "$IDENT")
+        if [ -z "$i_imei1" ] || [ -z "$i_imei2" ]; then
+            read -r i_imei1 i_imei2 <<EOF_DIAG
+$(diag_imeis)
+EOF_DIAG
         fi
         case $i_imei in ''|000000000000000)
             if [ "$SIM_SLOT" = 0 ]; then i_imei=$i_imei1; else i_imei=$i_imei2; fi ;;
