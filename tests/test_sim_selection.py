@@ -327,6 +327,41 @@ for (const neigh of [null, [null], {}, [null, {rat:'nr', band:41, pci:315, arfcn
             value = json.loads(r.stdout)
             self.assertIn(value, [None, []])
 
+    def _cell_functions(self):
+        # sp_fragment and nr_neighbours as the collector defines them, with lib.sh's JSON_ESC
+        s = (TOP / 'openwrt/luci-app-mu300/root/usr/libexec/unisoc-modem/cell').read_text()
+        out = []
+        for name in ('sp_fragment', 'nr_neighbours'):
+            start = s.index('\n' + name + '() {') + 1
+            out.append(s[start:s.index('\n}\n', start) + 3])
+        return '. "$LIB"\n' + ''.join(out)
+
+    def test_lte_neighbours_in_comma_blocks_and_in_slots(self):
+        # the modem writes each neighbour as one comma block between dashes (kanoqwq/mu300-linux@373e191);
+        # the eight 12-field slots read before are still understood
+        lib = TOP / 'openwrt/luci-app-mu300/root/usr/share/unisoc-modem/lib.sh'
+        csv = '1650,211,-9500,-800,0,0-1300,57,-10250,-1150,0,0'
+        slots = '-'.join(['1650', '211', '-9500', '-800'] + ['0'] * 8 + ['0'] * 12 * 7)
+        for shell in self.each_shell():
+            for line, want in [(csv, [(1650, 211, -95.0, -8.0), (1300, 57, -102.5, -11.5)]),
+                               (slots, [(1650, 211, -95.0, -8.0)])]:
+                r = self.sh(shell, self._cell_functions() + 'sp_fragment ltenb "$L"', LIB=lib, L=line)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                got = json.loads('[' + r.stdout.strip() + ']')
+                self.assertEqual([(c['arfcn'], c['pci'], c['rsrp'], c['rsrq']) for c in got], want, line)
+            r = self.sh(shell, self._cell_functions() + 'sp_fragment ltenb ""', LIB=lib)
+            self.assertEqual(r.stdout.strip(), '')
+
+    def test_nr_neighbours_from_spengmd_carry_the_band(self):
+        lib = TOP / 'openwrt/luci-app-mu300/root/usr/share/unisoc-modem/lib.sh'
+        line = '78,41-627264,504990-100,315--9500,-8800--1100,-1200-1500,-300'
+        for shell in self.each_shell():
+            r = self.sh(shell, self._cell_functions() + 'nr_neighbours "$L" spengmd', LIB=lib, L=line)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            got = json.loads('[' + r.stdout.strip() + ']')
+            self.assertEqual([(c['band'], c['arfcn'], c['pci'], c['rsrp'], c['rsrq'], c['sinr']) for c in got],
+                             [(78, 627264, 100, -95.0, -11.0, 15.0), (41, 504990, 315, -88.0, -12.0, -3.0)])
+
     def test_profile_fields_survive_changing_selector(self):
         # LuCI removes hidden options unless retain is set: changing slots must not erase an APN.
         s = (TOP / 'openwrt/overlay/www/luci-static/resources/protocol/mu300cell.js').read_text()
