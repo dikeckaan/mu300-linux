@@ -1071,7 +1071,11 @@ m_security_act() {
                 *) out=$("$TAPL" totp-show 2>&1) ;;
             esac
             case $out in
-                otpauth://totp/*) printf '{"ok":1,"uri":%s}\n' "$(json_str "$out")" ;;
+                otpauth://totp/*)
+                    # the link as a QR (qrencode reads it on stdin: the key is no argument), when qrencode is there
+                    svg=$(printf '%s' "$out" | qrencode -t SVG -m 2 -s 6 -o - 2>/dev/null | tr -d '\n')
+                    case $svg in *'<svg'*) ;; *) svg= ;; esac
+                    printf '{"ok":1,"uri":%s,"svg":%s}\n' "$(json_str "$out")" "$(json_str "$svg")" ;;
                 *) refuse 'The 2FA secret could not be made or read' "$out" ;;
             esac ;;
     esac

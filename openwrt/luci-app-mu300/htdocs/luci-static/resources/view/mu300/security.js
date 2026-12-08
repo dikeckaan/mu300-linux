@@ -74,6 +74,9 @@ return view.extend({
 			var box = document.getElementById('mud-sec-totp-out');
 			dom.content(box, [
 				E('div', { 'class': 'mud-note' }, [ _('Add this to your authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, ...): open the link on the phone, or type the key by hand. Keep it secret: anyone who has it can make the codes.') ]),
+				/* the QR from qrencode on the device: an SVG made of rects, put in as an image (never as markup) */
+				r.svg ? E('img', { 'id': 'mud-sec-qr', 'alt': 'QR', 'style': 'width:220px;height:220px;background:#fff;padding:6px;border-radius:6px;margin:8px 0',
+					'src': 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(String(r.svg)))) }) : '',
 				E('div', { 'style': 'font:600 18px ui-monospace,monospace;letter-spacing:.08em;margin:8px 0;word-break:break-all' }, [ secret.replace(/(.{4})/g, '$1 ').trim() ]),
 				E('a', { 'href': uri }, [ _('Open in the authenticator app') ])
 			]);
