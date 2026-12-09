@@ -387,12 +387,15 @@ first with \`./install.sh --check\`.
 
 > [!WARNING]
 > **Installed v2026.12.07.1, v2026.12.08.1, .2 or .3? Run one command before updating.** Those images shipped their
-> files as uid 1001, the build machine's user, so \`mu300-update\` does not trust the release key and refuses every
-> update. Over SSH, as root: \`chown root:root /opt/mu300/lib/release.pub\`, then
-> \`MU300_RELEASE=$TAG mu300-update apply\` (or pick $TAG in the panel): while this release is a pre-release, a plain
-> \`mu300-update apply\` takes the latest one, which may still be an affected release. The update puts every other
-> file back to root. On Ubuntu, add no new user before that: the first
-> one gets uid 1001 and would own system files. (#558)
+> files as uid 1001, the build machine's user: \`mu300-update\` does not trust the release key and refuses every
+> update, and \`mu300-usb adb auth open\` refuses to open adb. Over SSH, as root (on Ubuntu with \`sudo\`), give the
+> system's files back to root (users' files in \`/home\` are not touched):
+> \`\`\`
+> find /etc /opt /usr /lib /bin /sbin /www /root \( -user 1001 -o -group 1001 \) -exec chown -h 0:0 {} +
+> \`\`\`
+> then \`MU300_RELEASE=$TAG mu300-update apply\` (or pick $TAG in the panel): while this release is a pre-release, a
+> plain \`mu300-update apply\` takes the latest one, which may still be an affected release. On Ubuntu, add no new
+> user before that: the first one gets uid 1001 and would own system files. (#558)
 
 | file | contents |
 |---|---|
