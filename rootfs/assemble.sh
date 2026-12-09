@@ -103,10 +103,13 @@ sh $R/opt/mu300/bin/mu300-reset pack $R ubuntu || exit 1
 if [ -x $R/opt/mu300/bin/mu300-carry ]; then
     $R/opt/mu300/bin/mu300-carry manifest $R "ubuntu-$UBUNTU" "${MU300_VERSION:-dev}" | gzip -9n > /tmp/image-manifest.gz
     [ "$(gzip -dc /tmp/image-manifest.gz | wc -l)" -gt 1000 ] || { echo "assemble.sh: the image manifest is not right" >&2; exit 1; }
-    # (everything of /opt/mu300 in the image is root's, whoever built it: the base image's own owners stay as they
-    # are, but a file the build took from the host without the ownership above fails the build here)
-    bad=$(gzip -dc /tmp/image-manifest.gz | awk 'NR > 1 && $7 ~ /^opt\/mu300\// && ($3 != 0 || $4 != 0) { print $7 }' | head -3)
-    [ -z "$bad" ] || { echo "assemble.sh: these files of /opt/mu300 are not root: $bad" >&2; exit 1; }
+    # (a file the build took from the host keeps the builder's uid without the ownership above: fail here, not on
+    # every device that installs the image. The base image's own owners are system accounts (below 1000), ubuntu
+    # (1000) and nobody (65534); 1001 and up is a build host's user - on Ubuntu also the next user an owner adds,
+    # who would then own root's programs and services. Everything of /opt/mu300 is root's.)
+    bad=$(gzip -dc /tmp/image-manifest.gz | awk 'NR > 1 && (($3 > 1000 && $3 != 65534) || ($4 > 1000 && $4 != 65534) ||
+        ($7 ~ /^opt\/mu300\// && ($3 != 0 || $4 != 0))) { print $7 }' | head -3)
+    [ -z "$bad" ] || { echo "assemble.sh: these files are not the system's own: $bad" >&2; exit 1; }
     install -m644 /tmp/image-manifest.gz $R/etc/mu300/image-manifest.gz
 fi
 cd $R && tar --numeric-owner -czf /w/mu300-ubuntu-$UBUNTU-rootfs.tar.gz .
