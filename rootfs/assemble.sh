@@ -29,7 +29,12 @@ done
 
 rm -rf $R && mkdir -p $R
 tar -xf /w/base.tar -C $R
-cp -a /w/overlay/. $R/
+# the overlay is the build host's checkout, owned by whoever built it - the runner uid (1001) on GitHub Actions, root
+# through a Mac's Docker Desktop bind mount. The image's files are root's, as the base image's are: mu300-update
+# trusts the release key only as a file owned by root (key_state) and links an installed file only when the image has
+# it with the same owner (delta_plan). v2026.12.07.1 and v2026.12.08.x shipped /opt/mu300/lib/release.pub as
+# 1001:1001, and every update on a device that installed one refused every download after it.
+cp -a --no-preserve=ownership /w/overlay/. $R/
 # the Android vendor daemons' own system account (android-run, ueventd-perms.sh): Android's system user is uid 1000,
 # which here is ubuntu's. mu300-update carries the image's system accounts into an updated system, so updated
 # systems have it too (android-vendor-start makes it on one that does not).
@@ -56,12 +61,12 @@ ln -sfn ../run/systemd/resolve/stub-resolv.conf $R/etc/resolv.conf
 # vendor firmware for Wi-Fi (wcnmodem.bin, wifi_board_config*.ini) is copied from the device's /odm/firmware
 if [ -d /firmware ]; then mkdir -p $R/usr/lib/firmware && cp /firmware/* $R/usr/lib/firmware/; fi
 # the Android vendor subset (modem_control + libs + properties) comes from android-vendor/extract-subset.sh
-if [ -d /android-subset ]; then mkdir -p $R/opt/mu300/android && cp -a /android-subset/. $R/opt/mu300/android/ && mv $R/opt/mu300/android/dev/__properties__ $R/opt/mu300/android/dev-properties && rmdir $R/opt/mu300/android/dev; fi
+if [ -d /android-subset ]; then mkdir -p $R/opt/mu300/android && cp -a --no-preserve=ownership /android-subset/. $R/opt/mu300/android/ && mv $R/opt/mu300/android/dev/__properties__ $R/opt/mu300/android/dev-properties && rmdir $R/opt/mu300/android/dev; fi
 cp /logdw $R/opt/mu300/bin/logdw
 # tools/bt-init build (static arm64); Bluetooth also needs bt_configure_pskey.ini/bt_configure_rf.ini from Android /vendor/etc in /firmware
 # optional Mali GPU userspace (android-vendor/extract-gpu-subset.sh) and OpenCL test (tools/gpu)
 # cp -an FROM/. TO/ needs GNU cp (busybox cp -n skips an existing directory without looking into it); this runs in the build containers only
-if [ -d /android-gpu-subset ]; then cp -an /android-gpu-subset/. $R/opt/mu300/android/; fi
+if [ -d /android-gpu-subset ]; then cp -an --no-preserve=ownership /android-gpu-subset/. $R/opt/mu300/android/; fi
 if [ -e /cltest ]; then install -D -m755 /cltest $R/opt/mu300/android/system/bin/cltest; fi
 if [ -e /bt-init ]; then cp /bt-init $R/opt/mu300/bin/mu300-bt-init; fi
 # tools/keys build (static arm64): the buttons (mu300-buttons)
@@ -98,6 +103,10 @@ sh $R/opt/mu300/bin/mu300-reset pack $R ubuntu || exit 1
 if [ -x $R/opt/mu300/bin/mu300-carry ]; then
     $R/opt/mu300/bin/mu300-carry manifest $R "ubuntu-$UBUNTU" "${MU300_VERSION:-dev}" | gzip -9n > /tmp/image-manifest.gz
     [ "$(gzip -dc /tmp/image-manifest.gz | wc -l)" -gt 1000 ] || { echo "assemble.sh: the image manifest is not right" >&2; exit 1; }
+    # (everything of /opt/mu300 in the image is root's, whoever built it: the base image's own owners stay as they
+    # are, but a file the build took from the host without the ownership above fails the build here)
+    bad=$(gzip -dc /tmp/image-manifest.gz | awk 'NR > 1 && $7 ~ /^opt\/mu300\// && ($3 != 0 || $4 != 0) { print $7 }' | head -3)
+    [ -z "$bad" ] || { echo "assemble.sh: these files of /opt/mu300 are not root: $bad" >&2; exit 1; }
     install -m644 /tmp/image-manifest.gz $R/etc/mu300/image-manifest.gz
 fi
 cd $R && tar --numeric-owner -czf /w/mu300-ubuntu-$UBUNTU-rootfs.tar.gz .
