@@ -150,6 +150,15 @@ ABCDEF                 no permissions (user in plugdev group; are your udev rule
 
 
 class Devices(unittest.TestCase):
+    def test_m3_alias(self):
+        devices = adb.parse_devices('m3-test device product:MU5352 model:MU5352 device:MU5352\n')
+        self.assertEqual(len(devices), 1)
+        self.assertTrue(devices[0].target)
+        self.assertEqual(devices[0].kind, 'u30air')
+        other = adb.parse_devices('other device product:MU5353D model:M3_Pro device:MU5353D\n')[0]
+        self.assertFalse(other.target)
+        self.assertEqual(other.kind, '')
+
     def test_parse(self):
         ds = adb.parse_devices(LIST)
         self.assertEqual([d.serial for d in ds], ['324950664950', '323960377386', 'd16d93c5', '192.168.31.1:55555', '0123456789ABCDEF',
@@ -493,7 +502,7 @@ class Model(unittest.TestCase):
                                             'MU300_VPN_URL', 'MU300_VPN_MODULE'}
         every = model.Choices()
         every.__dict__.update(password='hunter2secret', password2='hunter2secret', openwrt_flavor='luci', boot_os='openwrt', ubuntu_version='26.04',
-                              kernel='7.2', release='v2026.10.25', release_url='http://127.0.0.1:8000', vpn=True, vpn_url='http://x/vpn',
+                              kernel='7.3', release='v2026.10.25', release_url='http://127.0.0.1:8000', vpn=True, vpn_url='http://x/vpn',
                               vpn_module='/tmp/m.tar.gz', adb=True, panel=True, storage='sd', existing='wipe', erase_sd_word='ERASE',
                               internal_word='internal', overwrite_word='overwrite', unknown_model=True, sync_bootchain=False, fetch_jobs=2)
         f = facts(device__kind='unknown', sd__device='/dev/block/mmcblk1p1', sd__bytes='63864569856', sd__state='yes', region__dirty='3')
@@ -501,7 +510,7 @@ class Model(unittest.TestCase):
         for name in a:
             self.assertIn(name, known, f'{name} is no variable of install.sh')
         self.assertEqual((a['MU300_ANS_SYSTEMS'], a['MU300_OPENWRT'], a['MU300_ANS_BOOT_OS'], a['MU300_ANS_UBUNTU'], a['MU300_ANS_KERNEL']),
-                         ('3', 'luci', 'openwrt-luci', '26.04', '7.2'))
+                         ('3', 'luci', 'openwrt-luci', '26.04', '7.3'))
         self.assertEqual((a['MU300_RELEASE'], a['MU300_STORAGE'], a['MU300_ANS_EXISTING'], a['MU300_ANS_ERASE_SD'], a['MU300_ANS_UNKNOWN_MODEL']),
                          ('v2026.10.25', 'sd', 'wipe', 'ERASE', 'yes'))
         self.assertNotIn('MU300_ANS_BETA', a)                 # a release was named: that question is not asked
@@ -908,7 +917,8 @@ class Control(unittest.TestCase):
 
     def test_no_root(self):
         c = self.checked(root=False)
-        self.assertEqual((c.check_state, c.facts.root, c.check_error), ('failed', False, 'su does not work on the device'))
+        self.assertEqual((c.check_state, c.facts.root), ('failed', False))
+        self.assertTrue(c.check_error.startswith('no root access: su does not work over adb on this device'), c.check_error)
         self.assertEqual(c.facts.get('device.model'), 'F50 / MU300')           # what needs no root is still known
         self.assertEqual([p[0] for p in c.problems()][:1], ['device'])
         self.assertFalse(c.install())
@@ -1261,7 +1271,7 @@ class Window(unittest.TestCase):
         ctl.choices, ctl.package = saved, None
         a._sync()
         # other devices: no root, a locked bootloader, data in the free space, a card, no room
-        ctl.facts = facts(root='no'); ctl.check_state = 'failed'; ctl.check_error = 'su does not work on the device'
+        ctl.facts = facts(root='no'); ctl.check_state = 'failed'; ctl.check_error = 'no root access: su does not work over adb on this device'
         self.assertIn('Without root nothing can be installed', show('install', 0))
         # a locked bootloader: the question about TrustOS, in the warning colour, and nothing is blocked
         ctl.facts = facts(bootloader__locked='1')

@@ -1,18 +1,21 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /*
  * Unisoc UMS9620 (qogirn6pro) USB 3.1 / USB 2.0 combo PHY for DWC3, device mode.
- * Ported from the Unisoc 5.4 kernel (drivers/usb/phy/phy-sprd-usb31-qogirn6pro.c). Charger detection (BC1.2),
- * the Type-C redriver (ptn38003a) and the usbm cross-PHY bookkeeping are left out: the PHY is brought up for
- * peripheral mode and D+/D- are switched from the PMIC charger detector to the PHY at probe.
+ * Ported from the Unisoc 5.4 kernel (drivers/usb/phy/phy-sprd-usb31-qogirn6pro.c). The Type-C redriver (ptn38003a)
+ * and the usbm cross-PHY bookkeeping are left out. On the board with a battery (the U30 Air) D+/D- go to the PMIC's
+ * BC1.2 detector first and to the PHY once it found a USB port (SDP, CDP), as 5.4's PHY and dwc3 hand them over
+ * (ums9620-bc12.h, kanoqwq b4748534); the boards without one (F50, V50) switch them to the PHY at probe, as before.
  *
  * Copyright (C) 2020 Spreadtrum Communications Inc.
  */
 #include <linux/delay.h>
 #include <linux/err.h>
+#include <linux/extcon.h>
 #include <linux/io.h>
 #include <linux/kernel.h>
 #include <linux/mfd/syscon.h>
 #include <linux/module.h>
+#include <linux/mutex.h>
 #include <linux/of.h>
 #include <linux/of_platform.h>
 #include <linux/platform_device.h>
@@ -21,6 +24,7 @@
 #include <linux/slab.h>
 #include <linux/usb/otg.h>
 #include <linux/usb/phy.h>
+#include <linux/workqueue.h>
 #include <dt-bindings/soc/sprd,qogirn6pro-mask.h>
 #include <dt-bindings/soc/sprd,qogirn6pro-regs.h>
 
@@ -44,7 +48,43 @@ struct sprd_ssphy {
 	atomic_t		reset;
 	atomic_t		inited;
 	bool			is_host;
+	bool			bc12_enabled, bc12_ready, bc12_stopping;
+	bool			vbus_present;
+	atomic_t		bc12_generation;
+	u32			bc12_seen;
+	unsigned int		bc12_samples;
+	bool			bc12_retry;
+	struct mutex		dpdm_lock;
+	spinlock_t		bc12_event_lock;
+	struct delayed_work	bc12_work;
+	/* the USB 3 lanes in host mode (cc_orient); dpdm_lock guards them, as it does the role */
+	u32			typec_base;	/* the PMIC's Type-C block, 0 when the device tree has none */
+	bool			lanes_f50;	/* the board is an F50: cc_orient's default turns on */
+	bool			lanes_init_normal; /* what sprd_ssphy_init() set from USB_SW */
+	bool			lanes_moved;	/* host mode moved them away from that */
+	bool			lanes_cc;	/* host mode has set them from the CC pin */
+	struct delayed_work	lanes_work;
 };
+
+/*
+ * The USB 3 lanes' orientation in host mode (#54). sprd_ssphy_init() sets the TCA's lanes once, from the AON's USB_SW,
+ * which on the F50 the bootloader latches at power-on: a dock plugged the other way round then enumerated on neither
+ * xHCI bus. The PMIC's Type-C block knows which CC the partner is on. With cc_orient, a switch to host sets the lanes
+ * from it (again 6 s later if the block had not attached yet), and the switch back to device puts back what init set.
+ * Device mode and init are never changed: on the U30 Air, a lane flip with no redriver behind it lost a device-mode
+ * link that otherwise falls back to USB 2 (FINDINGS 205, #341, #355). By ZhuChen-22120201, measured on an F50.
+ *   cc_orient  -1 (default): on for the F50 only; 0: off everywhere (as before); 1: on, whatever the board
+ *   cc_invert  CC2 is the normal side (USB_SW 0) on the F50 and the U30 Air, so on by default
+ */
+static int cc_orient = -1;
+module_param(cc_orient, int, 0644);
+MODULE_PARM_DESC(cc_orient, "USB 3 lanes in host mode from the Type-C CC pin: -1 F50 only (default), 0 off, 1 on");
+
+static bool cc_invert = true;
+module_param(cc_invert, bool, 0644);
+MODULE_PARM_DESC(cc_invert, "CC2, not CC1, is the normal (unflipped) side of the plug (default on)");
+
+#define CC_LATE_MS 6000
 
 #define PHY_INIT_TIMEOUT 500
 
@@ -54,6 +94,16 @@ struct sprd_ssphy {
 #define PHY0_SRAM_BYPASS		(0X48)
 #define PHY_SRAM_INIT_CHECK_DONE	(0x74)
 #define TYPEC_DISABLE_ACK		(0xc08)
+
+/* the PMIC's Type-C block (typec@380): sc27xx_typec.c reads the same two registers */
+#define SC27XX_TYPEC_STATUS		0x1c
+#define SC27XX_TYPEC_STATE_MASK		GENMASK(4, 0)
+#define SC27XX_TYPEC_ATTACHED_SNK	2
+#define SC27XX_TYPEC_ATTACHED_SRC	5
+#define SC2730_TYPEC_DBG1		0x60
+#define TYPEC_CC1_DFP_CHECK		BIT(7)
+#define TYPEC_CC2_DFP_CHECK		BIT(3)
+#define TYPEC_CC1_UFP_CON		BIT(0)
 
 #define BIT_ANLG_PHY_G0L_ANALOG_USB20_USB20_VBUSVALID       0x02000000
 #define BIT_ANLG_PHY_G0L_ANALOG_USB20_USB20_TESTCLK         0x01000000
@@ -133,33 +183,15 @@ struct sprd_ssphy {
 #define DEFAULT_SSPHY_CTL5_EYE_PATTERN			0x1e40a000
 #define DEFAULT_SSPHY_CTL6_EYE_PATTERN			0x5d000083
 
-static void sc27xx_dpdm_switch_to_phy(struct regmap *regmap, bool enable)
+static int sc27xx_dpdm_switch_to_phy(struct regmap *regmap, bool enable)
 {
-	int ret;
-	u32 val;
-
-	pr_info("switch dp/dm to %s\n", enable ? "usb" : "other");
-	ret = regmap_read(regmap, CHGR_DET_FGU_CTRL, &val);
-	if (ret) {
-		pr_err("%s, dp/dm switch reg read failed:%d\n",
-				__func__, ret);
-		return;
-	}
-
-	/*
-	 * bit14: 1 switch to USB phy, 0 switch to fast charger
-	 * bit0 : 1 switch to USB phy, 0 switch to BC1P2
-	 */
-	if (enable)
-		val = val | DP_DM_FS_ENB | DP_DM_BC_ENB;
-	else
-		val = val & ~(DP_DM_FS_ENB | DP_DM_BC_ENB);
-
-	ret = regmap_write(regmap, CHGR_DET_FGU_CTRL, val);
-	if (ret)
-		pr_err("%s, dp/dm switch reg write failed:%d\n",
-				__func__, ret);
+	/* Do not overwrite the detector delay fields in this shared register. */
+	return regmap_update_bits(regmap, CHGR_DET_FGU_CTRL,
+		DP_DM_FS_ENB | DP_DM_BC_ENB,
+		enable ? DP_DM_FS_ENB | DP_DM_BC_ENB : 0);
 }
+
+static void sprd_ssphy_bc12_role(struct sprd_ssphy *phy);
 
 
 static inline void sprd_ssphy_reset_core(struct sprd_ssphy *phy)
@@ -204,13 +236,92 @@ static inline void sprd_ssphy_reset_core(struct sprd_ssphy *phy)
 	ret |= regmap_write(phy->ipa_dispc1_glb_apb, DISPC1_GLB_APB_RST, reg);
 }
 
+/* TCA TCPC (0x14) and SYSMODE_CFG (0x18): mux on, valid, bit 2 = the lanes' normal orientation (ZTE's values) */
+static void sprd_ssphy_tca_lanes(struct sprd_ssphy *phy, bool normal)
+{
+	u32 v;
+
+	v = readl_relaxed(phy->base + 0x14);
+	v &= ~(BIT(2) | BIT(3));
+	v |= BIT(0) | BIT(1) | BIT(4);
+	if (normal)
+		v |= BIT(2);
+	writel_relaxed(v, phy->base + 0x14);
+
+	v = readl_relaxed(phy->base + 0x18);
+	if (normal)
+		v |= BIT(2);
+	else
+		v &= ~BIT(2);
+	writel_relaxed(v, phy->base + 0x18);
+}
+
+static bool sprd_ssphy_cc_orient(struct sprd_ssphy *phy)
+{
+	int mode = READ_ONCE(cc_orient);
+
+	return mode < 0 ? phy->lanes_f50 : mode > 0;
+}
+
+/* Which CC the partner is on: true for CC1. *known: the block has a partner attached and answered. */
+static bool sprd_ssphy_cc1(struct sprd_ssphy *phy, bool *known)
+{
+	u32 st, cc;
+
+	*known = false;
+	if (!phy->typec_base || !phy->pmic)
+		return false;
+	if (regmap_read(phy->pmic, phy->typec_base + SC27XX_TYPEC_STATUS, &st))
+		return false;
+	st &= SC27XX_TYPEC_STATE_MASK;
+	if (st != SC27XX_TYPEC_ATTACHED_SNK && st != SC27XX_TYPEC_ATTACHED_SRC)
+		return false;
+	if (regmap_read(phy->pmic, phy->typec_base + SC2730_TYPEC_DBG1, &cc))
+		return false;
+	*known = true;
+	/* we are the source: the CC with its check bit; the sink: CC1 has its own bit, CC2 is its absence */
+	if (cc & (TYPEC_CC1_DFP_CHECK | TYPEC_CC2_DFP_CHECK))
+		return !!(cc & TYPEC_CC1_DFP_CHECK);
+	return !!(cc & TYPEC_CC1_UFP_CON);
+}
+
+/* Host mode, dpdm_lock held: the lanes from the CC pin. Nothing changes while the block has no partner. */
+static void sprd_ssphy_host_lanes(struct sprd_ssphy *phy, const char *why)
+{
+	bool known, normal, cc1 = sprd_ssphy_cc1(phy, &known);
+
+	if (!known)
+		return;
+	normal = cc1 ^ READ_ONCE(cc_invert);
+	phy->lanes_cc = true;
+	if (!!(readl_relaxed(phy->base + 0x14) & BIT(2)) != normal)
+		sprd_ssphy_tca_lanes(phy, normal);
+	phy->lanes_moved = normal != phy->lanes_init_normal;
+	dev_info(phy->dev, "USB 3 lanes: %s (CC%d%s%s)\n", normal ? "normal" : "flipped", cc1 ? 1 : 2,
+		 READ_ONCE(cc_invert) ? ", inverted" : "", why);
+}
+
+/* The Type-C block attaches a few seconds after the PHY probes, and the switch to host can come first. */
+static void sprd_ssphy_lanes_work(struct work_struct *work)
+{
+	struct sprd_ssphy *phy = container_of(to_delayed_work(work), struct sprd_ssphy, lanes_work);
+
+	mutex_lock(&phy->dpdm_lock);
+	if (phy->is_host && !phy->lanes_cc && atomic_read(&phy->inited) && sprd_ssphy_cc_orient(phy))
+		sprd_ssphy_host_lanes(phy, ", late");
+	mutex_unlock(&phy->dpdm_lock);
+}
 
 static int sprd_ssphy_set_vbus(struct usb_phy *x, int on)
 {
 	struct sprd_ssphy *phy = container_of(x, struct sprd_ssphy, phy);
 	u32 reg, msk;
 	int ret = 0;
+	bool was_host;
 
+	/* (always: bc12_enabled may still go false at the end of the probe, after dwc3 got the PHY) */
+	mutex_lock(&phy->dpdm_lock);
+	was_host = phy->is_host;
 	if (on) {
 		regmap_write(phy->ana_g0l, REG_ANLG_PHY_G0L_ANALOG_USB20_USB20_TRIMMING,
 					phy->host_eye_pattern);
@@ -238,6 +349,15 @@ static int sprd_ssphy_set_vbus(struct usb_phy *x, int on)
 			REG_ANLG_PHY_G0L_ANALOG_USB20_USB20_UTMI_CTL1,
 			msk, reg);
 		phy->is_host = true;
+
+		/* the lanes follow the plug, not the bootloader's latch (cc_orient: the F50 by default) */
+		phy->lanes_cc = false;
+		if (sprd_ssphy_cc_orient(phy)) {
+			if (atomic_read(&phy->inited))
+				sprd_ssphy_host_lanes(phy, "");
+			if (!phy->lanes_cc)
+				schedule_delayed_work(&phy->lanes_work, msecs_to_jiffies(CC_LATE_MS));
+		}
 	} else {
 		regmap_write(phy->ana_g0l, REG_ANLG_PHY_G0L_ANALOG_USB20_USB20_TRIMMING,
 					phy->device_eye_pattern);
@@ -266,8 +386,21 @@ static int sprd_ssphy_set_vbus(struct usb_phy *x, int on)
 				msk, 0);
 		}
 		phy->is_host = false;
+
+		/* device mode: the lanes as init set them, whatever host mode did (a flip loses a device link, #355) */
+		cancel_delayed_work(&phy->lanes_work);
+		phy->lanes_cc = false;
+		if (phy->lanes_moved) {
+			sprd_ssphy_tca_lanes(phy, phy->lanes_init_normal);
+			phy->lanes_moved = false;
+			dev_info(phy->dev, "USB 3 lanes: back to %s (USB_SW)\n",
+				 phy->lanes_init_normal ? "normal" : "flipped");
+		}
 	}
 
+	if (READ_ONCE(phy->bc12_enabled) && was_host != phy->is_host)
+		sprd_ssphy_bc12_role(phy);
+	mutex_unlock(&phy->dpdm_lock);
 	return ret;
 }
 
@@ -471,23 +604,17 @@ static int sprd_ssphy_init(struct usb_phy *x)
 
 	/* usb3 switch port */
 	/* remove usbonly,add combophy for dp/usb */
+	/* the lanes from the AON's USB_SW (bit 10 set: flipped), as always; host mode may move them (cc_orient) */
+	reg = 0;
 	ret |= regmap_read(phy->aon_apb, REG_AON_APB_BOOT_MODE, &reg);
-	msk = readl_relaxed(phy->base + 0x14);
-	if ((reg & BIT(10))) {
-		msk &= ~(BIT(2) | BIT(3));
-		msk |= BIT(0) | BIT(1) | BIT(4);
-	} else {
-		msk &= ~BIT(3);
-		msk |= BIT(0) | BIT(1) | BIT(2) | BIT(4);
-	}
-	writel_relaxed(msk, phy->base + 0x14);
-
-	msk = readl_relaxed(phy->base + 0x18);
-	if (reg & BIT(10))
-		msk &= ~BIT(2);
-	else
-		msk |= BIT(2);
-	writel_relaxed(msk, phy->base + 0x18);
+	mutex_lock(&phy->dpdm_lock);
+	phy->lanes_init_normal = !(reg & BIT(10));
+	phy->lanes_moved = false;
+	phy->lanes_cc = false;
+	sprd_ssphy_tca_lanes(phy, phy->lanes_init_normal);
+	if (phy->is_host && sprd_ssphy_cc_orient(phy))
+		schedule_delayed_work(&phy->lanes_work, msecs_to_jiffies(CC_LATE_MS));
+	mutex_unlock(&phy->dpdm_lock);
 
 	msleep(10);
 	/* wait tca interrupt */
@@ -652,10 +779,26 @@ static int sprd_ssphy_notify_disconnect(struct usb_phy *x,
 }
 
 
-/* VBUS from extcon-usb-gpio: report VBUS valid to the PHY (EXTCON_USB only, no charger-type cables needed) */
+#include "ums9620-bc12.h"
+
+/* Battery boards detect before data-line handoff, without sleeping in extcon. */
 static int sprd_ssphy_vbus_notify(struct notifier_block *nb, unsigned long event, void *data)
 {
 	struct usb_phy *x = container_of(nb, struct usb_phy, vbus_nb);
+	struct sprd_ssphy *phy = container_of(x, struct sprd_ssphy, phy);
+
+	if (phy->bc12_enabled) {
+		unsigned long flags;
+
+		spin_lock_irqsave(&phy->bc12_event_lock, flags);
+		WRITE_ONCE(phy->vbus_present, !!event);
+		WRITE_ONCE(x->chg_type, UNKNOWN_TYPE);
+		atomic_inc(&phy->bc12_generation);
+		if (READ_ONCE(phy->bc12_ready) && !READ_ONCE(phy->bc12_stopping))
+			mod_delayed_work(system_power_efficient_wq, &phy->bc12_work, 0);
+		spin_unlock_irqrestore(&phy->bc12_event_lock, flags);
+		return NOTIFY_OK;
+	}
 
 	dev_info(x->dev, "vbus %s\n", event ? "on" : "off");
 	if (event)
@@ -732,6 +875,35 @@ static int sprd_ssphy_otg_set_vbus(struct usb_otg *otg, bool on)
 	return sprd_ssphy_set_vbus(otg->usb_phy, on);
 }
 
+/* the PMIC's Type-C block's offset (typec@380), 0 when there is none */
+static u32 sprd_ssphy_typec_base(void)
+{
+	static const char *const compat[] = { "sprd,ump96xx-typec", "sprd,sc27xx-typec" };
+	struct device_node *np;
+	u32 base = 0;
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(compat) && !base; i++) {
+		np = of_find_compatible_node(NULL, NULL, compat[i]);
+		if (np && of_device_is_available(np) && of_property_read_u32(np, "reg", &base))
+			base = 0;
+		of_node_put(np);
+	}
+	return base;
+}
+
+/*
+ * The F50, told as mu300-device tells it: no charger policy node (the U30 Air has one) and no AW9523B LED controller
+ * (the V50 has one). cc_orient's default is on only here.
+ */
+static bool sprd_ssphy_is_f50(void)
+{
+	struct device_node *np = of_find_compatible_node(NULL, NULL, "awinic,aw9523b");
+
+	of_node_put(np);
+	return !np && !sprd_ssphy_has_battery();
+}
+
 static int sprd_ssphy_probe(struct platform_device *pdev)
 {
 	struct device *dev = &pdev->dev;
@@ -746,6 +918,14 @@ static int sprd_ssphy_probe(struct platform_device *pdev)
 	phy->pmic = sprd_ssphy_pmic_regmap(dev);
 	if (!phy->pmic)
 		return dev_err_probe(dev, -EPROBE_DEFER, "PMIC regmap not ready\n");
+	phy->bc12_enabled = sprd_ssphy_has_battery();
+	mutex_init(&phy->dpdm_lock);
+	spin_lock_init(&phy->bc12_event_lock);
+	INIT_DELAYED_WORK(&phy->bc12_work, sprd_ssphy_bc12_work);
+	INIT_DELAYED_WORK(&phy->lanes_work, sprd_ssphy_lanes_work);
+	phy->typec_base = sprd_ssphy_typec_base();
+	phy->lanes_f50 = sprd_ssphy_is_f50();
+	atomic_set(&phy->bc12_generation, 1);
 
 	phy->base = devm_platform_ioremap_resource_byname(pdev, "phy_glb_regs");
 	if (IS_ERR(phy->base))
@@ -808,20 +988,73 @@ static int sprd_ssphy_probe(struct platform_device *pdev)
 	phy->phy.otg->set_vbus = sprd_ssphy_otg_set_vbus;
 
 	sprd_ssphy_vbus_source(dev);
+	if (phy->bc12_enabled) {
+		phy->phy.charger_detect = sprd_ssphy_charger_detect;
+		ret = sc27xx_dpdm_switch_to_phy(phy->pmic, false);
+		if (!ret)
+			ret = regmap_update_bits(phy->pmic, CHGR_DET_FGU_CTRL,
+						 GENMASK(11, 8), 2 << 8);
+		/*
+		 * MU300: kanoqwq's version failed the probe here and below, which leaves the board without USB (no
+		 * network, no serial console). USB comes first: D+/D- go to the PHY as on the other boards, and the
+		 * charger keeps a USB port's 500 mA (or the Type-C Rp current).
+		 */
+		if (ret) {
+			dev_err(dev, "BC1.2 detector setup failed (%d): D+/D- to USB without charger detection\n", ret);
+			phy->bc12_enabled = false;
+		}
+	}
 	ret = usb_add_phy_dev(&phy->phy);
 	if (ret)
 		return dev_err_probe(dev, ret, "cannot add phy\n");
 
-	/* device mode only for now: route D+/D- from the charger detector to the USB PHY */
-	sc27xx_dpdm_switch_to_phy(phy->pmic, true);
+	if (phy->bc12_enabled && IS_ERR_OR_NULL(phy->phy.edev)) {
+		dev_err(dev, "no VBUS extcon: D+/D- to USB without charger detection\n");
+		phy->bc12_enabled = false;
+	}
+	if (phy->bc12_enabled) {
+		WRITE_ONCE(phy->bc12_ready, true);
+		sprd_ssphy_vbus_notify(&phy->phy.vbus_nb,
+			extcon_get_state(phy->phy.edev, EXTCON_USB) > 0, NULL);
+	} else {
+		/* Unchanged data-only path on F50/V50 and other battery-less boards. */
+		sc27xx_dpdm_switch_to_phy(phy->pmic, true);
+	}
 	dev_info(dev, "UMS9620 USB 3.1 PHY registered\n");
 	return 0;
+}
+
+static void sprd_ssphy_bc12_stop(struct sprd_ssphy *phy)
+{
+	unsigned long flags;
+
+	if (phy->bc12_enabled) {
+		spin_lock_irqsave(&phy->bc12_event_lock, flags);
+		WRITE_ONCE(phy->bc12_stopping, true);
+		spin_unlock_irqrestore(&phy->bc12_event_lock, flags);
+		devm_extcon_unregister_notifier(phy->dev, phy->phy.edev,
+					       EXTCON_USB, &phy->phy.vbus_nb);
+		cancel_delayed_work_sync(&phy->bc12_work);
+		cancel_work_sync(&phy->phy.chg_work);
+		regmap_update_bits(phy->pmic, UMP9620_BC12_CTRL2, BIT(0), 0);
+		sc27xx_dpdm_switch_to_phy(phy->pmic, false);
+	}
+}
+
+static void sprd_ssphy_shutdown_device(struct platform_device *pdev)
+{
+	struct sprd_ssphy *phy = platform_get_drvdata(pdev);
+
+	cancel_delayed_work_sync(&phy->lanes_work);
+	sprd_ssphy_bc12_stop(phy);
 }
 
 static void sprd_ssphy_remove(struct platform_device *pdev)
 {
 	struct sprd_ssphy *phy = platform_get_drvdata(pdev);
 
+	cancel_delayed_work_sync(&phy->lanes_work);
+	sprd_ssphy_bc12_stop(phy);
 	usb_remove_phy(&phy->phy);
 }
 
@@ -834,6 +1067,7 @@ MODULE_DEVICE_TABLE(of, sprd_ssphy_match);
 static struct platform_driver sprd_ssphy_driver = {
 	.probe = sprd_ssphy_probe,
 	.remove = sprd_ssphy_remove,
+	.shutdown = sprd_ssphy_shutdown_device,
 	.driver = { .name = "sprd-ssphy", .of_match_table = sprd_ssphy_match },
 };
 module_platform_driver(sprd_ssphy_driver);

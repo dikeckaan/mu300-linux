@@ -25,13 +25,22 @@ flowchart TD
 
 ## What you need
 
-* A **ZTE F50 / MU300** or **ZTE U30 Air** that is already **rooted, and able to boot a modified boot image**: an
+The **ZTE M3 (MU5352)** is recognized by its exact Android model/device and `ums9620` platform, using the
+U30 Air profile and `192.168.78.1` LAN. One M3 has been tested with OpenWrt and kernel 7.3.0; other hardware
+features and kernels are not implied. Read [the device notes](https://github.com/dikeckaan/mu300-linux/blob/main/docs/M3-MU5352.md)
+and keep the Root, bootloader/TrustOS and backup prerequisites below.
+
+* A **ZTE F50 / MU300**, **ZTE U30 Air** or **ZTE M3 (MU5352)** that is already **rooted, and able to boot a modified boot image**: an
   unlocked bootloader, or a locked one with a patched TrustOS. Getting there is not part of this project: it does
   not root, unlock or patch devices and gives no guide for it.
   * A **locked bootloader is not refused.** `--check` and the installer print a warning - "The bootloader is
     locked. Did you patch TrustOS?" - and go on. With a patched TrustOS Linux boots on a locked bootloader; without
     it the device goes back to Android by itself after the install.
 * **USB debugging** enabled, and the device connected by USB.
+  On the tested M3, an already enabled rooted **TCP adb** connection was used instead (`adb connect <Android-IP>:5555`).
+  Follow the same desktop installer commands as for a U30 Air; it detects `u30air` automatically. This does not
+  enable debugging on the device, and USB operation on the M3 has not been validated. The M3 test used a prepared
+  4 GiB internal region; the normal backup and 32 GB repartition/reset cautions still apply.
 * A computer with **`adb`**:
   * **macOS or Linux:** also Python 3, `lz4` and `curl` (usually already there).
   * **Windows 10/11:** PowerShell. The installer installs Python 3 (for your user, with winget or from python.org)
@@ -181,7 +190,7 @@ First it brings your copy of the project up to date from GitHub and restarts its
 | *Install the VPN module?* | the optional [VPN](VPN) (about 40 MB to download) | no, add it later if needed |
 | *Install the web panel for Ubuntu?* (Ubuntu only) | Cockpit with the MU300 page, from the release's offline file (about 24 MB more; see [Control Panel (LuCI)](Control-Panel-(LuCI)#a-web-panel-on-ubuntu-cockpit)) | no, add it later with `mu300-extra install panel` |
 | *adb to Linux is on and lets every computer in ... Let in only this computer's adb key instead?* | adb to Linux over the cable is on by default, with a root shell and no password for anyone who plugs in a cable; `yes` closes it to all but the computer you install from (see [adb to Linux](#adb-to-linux)) | no (every computer; change it later with `mu300-usb adb auth keys` or `mu300-usb adb off`) |
-| *Which kernel?* 1) 5.4 2) 6.18 3) 7.2 4) 7.3 | the core of Linux; see [Kernels](Kernels) | 1 (5.4), or 2 (6.18) for Ubuntu 26.04 |
+| *Which kernel?* 1) 5.4 2) 6.18 3) 7.3 | the core of Linux; see [Kernels](Kernels) | 1 (5.4), or 2 (6.18) for Ubuntu 26.04 |
 | *update or wipe* (only when Linux is already there) | `update` keeps everything you added to the systems or changed in them (see [Updating](Updating#what-an-update-keeps)); `wipe` erases the Linux filesystem and starts fresh | update |
 | *Password for the "ubuntu" user (Ubuntu) and "root" (OpenWrt)* | your login password, at least 6 characters | choose a good one |
 
@@ -257,7 +266,7 @@ so everything on this page about what is written and what is not holds for it to
 
 Wait about a minute, then on the computer the device is plugged into:
 
-| | F50 / MU300 | U30 Air |
+| | F50 / MU300 | U30 Air / M3 |
 |---|---|---|
 | Ubuntu | `ssh ubuntu@192.168.77.1` | `ssh ubuntu@192.168.78.1` |
 | OpenWrt | `ssh root@192.168.77.1` | `ssh root@192.168.78.1` |
@@ -347,8 +356,8 @@ unpacked on a computer, where it is the computer's installer with the zip's syst
 ([below](#a-magisk-zip-on-a-computer)).
 
 If the device runs a rooted Android with **Magisk 26 or newer**, Linux can be installed from the device itself. Each
-release has one zip per system and kernel, 15 in all (11 up to v2026.10.19.2, before 7.3), e.g. `mu300-magisk-<tag>-ubuntu-24.04-k5.4.zip` or
-`mu300-magisk-<tag>-openwrt-luci-k7.2.zip` (OpenWrt with the control panel); the same zip works on the F50 and the
+release has one zip per system and kernel, 11 in all (15 in the releases that carried both 7.2 and 7.3), e.g. `mu300-magisk-<tag>-ubuntu-24.04-k5.4.zip` or
+`mu300-magisk-<tag>-openwrt-luci-k7.3.zip` (OpenWrt with the control panel); the same zip works on the F50 and the
 U30 Air and finds the place by itself. There is no Ubuntu 26.04 zip with kernel 5.4.
 
 1. Put the zip on the device and open it in the Magisk app (Modules, Install from storage), or run

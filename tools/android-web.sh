@@ -164,6 +164,9 @@ sha_ok() { [ ${#1} = 64 ] && case $1 in *[!0-9a-f]*) return 1 ;; esac; }
 detect() {
     MODEL=$(getprop ro.product.model); PRODUCT=$(getprop ro.product.device)
     case "$MODEL / $PRODUCT" in
+        "MU5352 / MU5352")
+            DEVICE=
+            [ "$(getprop ro.board.platform)" = ums9620 ] && DEVICE=u30air ;;
         # the ZTE V50 (experimental, FINDINGS 95): exactly V50 / MU3351 on ums9620; any other V50 is no device known
         "V50 / MU3351"|*" / MU3351"|"V50 / "*)
             DEVICE=
@@ -449,6 +452,7 @@ zip_tag() {  # the tag in a release zip's name, or nothing
     # expression, so the sed that did this on a computer said "not a release zip" to every name on a device
     case $1 in mu300-magisk-v[0-9]*.zip) ;; *) return 0 ;; esac
     _zt=${1#mu300-magisk-}; _zt=${_zt%.zip}
+    # (-k7.2: the retired kernel's zips of the releases that had it are still release zips)
     case $_zt in *-k5.4|*-k6.18|*-k7.2|*-k7.3) _zt=${_zt%-k*} ;; *) return 0 ;; esac
     case $_zt in
         *-openwrt-luci) _zt=${_zt%-openwrt-luci} ;;

@@ -494,13 +494,12 @@ class Rules(unittest.TestCase):
 
             bundle('mu300-kernel', 'sprd-dma.ko', 'virt-dma.ko')
             bundle('mu300-kernel-6.18')
-            bundle('mu300-kernel-7.2')
             bundle('mu300-kernel-7.3')
             manifest('mu300-ubuntu-rootfs', 'opt/mu300/bin/mu300-atd', 'etc/systemd/system/mu300-atd.service')
             manifest('mu300-openwrt-rootfs', 'etc/init.d/mu300-atd')
             self.assertIn('fail=0', run())
             for name, mods in (('mu300-kernel', ('audio_sipc.ko',)), ('mu300-kernel-6.18', ('sprd-dma.ko',)),
-                               ('mu300-kernel-7.2', ('snd-soc-sprd-card.ko',)), ('mu300-kernel-7.3', ('audio_mem.ko',))):
+                               ('mu300-kernel-7.3', ('snd-soc-sprd-card.ko',)), ('mu300-kernel-7.3', ('audio_mem.ko',))):
                 bundle(name, *mods)
                 out = run()
                 self.assertIn('fail=1', out, name)
@@ -886,11 +885,11 @@ class Rules(unittest.TestCase):
 
     def test_every_release_kernel_bundle_has_the_sd_host(self):
         # 5.4 reads the card as well (FINDINGS 31j): its bundle says so, and the release audit fails when any of the
-        # four bundles does not (mu300-update refuses such a bundle for a system on the card)
+        # three bundles does not (mu300-update refuses such a bundle for a system on the card)
         mr = (TOP / 'tools' / 'make-release.sh').read_text()
         self.assertIn("printf 'sdcard\\nlinux-slot\\ngpt-root\\n' > \"$K/features\"", mr)
         self.assertLess(mr.index('$K/features'), mr.index('tar -C "$K" -czf "$D/mu300-kernel.tar.gz" .'))
-        self.assertIn('for a in mu300-kernel mu300-kernel-6.18 mu300-kernel-7.2 mu300-kernel-7.3; do\n'
+        self.assertIn('for a in mu300-kernel mu300-kernel-6.18 mu300-kernel-7.3; do\n'
                       '    tar -xzOf "$D/$a.tar.gz" ./features 2>/dev/null | grep -qx sdcard', mr)
         # and that its init works with Linux on either slot (mu300-update refuses one without it on slot a)
         self.assertIn('    tar -xzOf "$D/$a.tar.gz" ./features 2>/dev/null | grep -qx linux-slot', mr)
@@ -977,8 +976,10 @@ class Rules(unittest.TestCase):
         # system (outside the panel block), so a changed fw4 fails the build instead of shipping without it.
         patch = (TOP / 'openwrt' / 'patches' / 'fw4-sipa-offload.patch').read_text()
         self.assertIn('+++ b/usr/share/ucode/fw4.uc', patch)
-        self.assertIn("+\t\t\tif (fs.access('/sys/class/net/sipa_eth0'))", patch)
-        self.assertIn("+\t\t\t\tpush(devices, 'sipa_eth0');", patch)
+        # the real ports under the bridge and each zone's L3 device that is up, from netifd (kanoqwq's 1ba12fd4)
+        self.assertIn('+\t\t// unisoc-flowtable-ports-v1', patch)
+        self.assertIn('+\t\t\t\tpush(devices, ...resolve_lower_devices(devstatus, device));', patch)
+        self.assertIn('+\t\t\t\t\tif (!e.invert && net?.up && net.device)', patch)
         text = (TOP / 'openwrt' / 'build-rootfs.sh').read_text()
         self.assertIn('-v "$FW4PATCH":/in/fw4-sipa-offload.patch:ro', text)
         apply = 'patch --batch --fuzz=0 -d $R -p1 -i /in/fw4-sipa-offload.patch'
@@ -1052,8 +1053,18 @@ class Rules(unittest.TestCase):
         patch = {'openwrt/patches/fw4-sipa-offload.patch': 'x\n',
                  'openwrt/patches/fw4-old-kernel-flowtable.patch': 'x\n',
                  'openwrt/patches/wifi-scripts-no-dfs.patch': 'x\n',
-                 'openwrt/patches/wifi-scripts-wpa2-only.patch': 'x\n'}
+                 'openwrt/patches/wifi-scripts-wpa2-only.patch': 'x\n',
+                 'openwrt/patches/sysntpd-ip-first.patch': 'x\n',
+                 'openwrt/patches/luci-dispatcher-tap-login.patch': 'x\n'}
         for system in ('openwrt', 'openwrt-luci'):
+            with self.subTest(system=system, missing='the sysntpd patch'):
+                r = run({cell: 'x\n', v6: 'x\n', **{k: v for k, v in patch.items() if 'sysntpd' not in k}}, system)
+                self.assertEqual(r.returncode, 1, r.stderr)
+                self.assertIn('sysntpd-ip-first.patch', r.stderr)
+            with self.subTest(system=system, missing='the LuCI tap-login patch'):
+                r = run({cell: 'x\n', v6: 'x\n', **{k: v for k, v in patch.items() if 'tap-login' not in k}}, system)
+                self.assertEqual(r.returncode, 1, r.stderr)
+                self.assertIn('luci-dispatcher-tap-login.patch', r.stderr)
             with self.subTest(system=system, missing='the WPA2-only patch'):
                 r = run({cell: 'x\n', v6: 'x\n', **{k: v for k, v in patch.items() if 'wpa2' not in k}}, system)
                 self.assertEqual(r.returncode, 1, r.stderr)

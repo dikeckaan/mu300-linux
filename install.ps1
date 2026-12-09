@@ -283,7 +283,7 @@ function SelectDevice([switch]$Quiet) {
     if ($env:ANDROID_SERIAL) { return }
     $all = @(AndroidLines (Quiet { adb devices -l }))
     if ($all.Count -eq 0) { return }
-    $f50 = @($all | Where-Object { $_ -match 'model:F50|product:MU300|device:MU300|device:U30Air|device:MU3351' })
+    $f50 = @($all | Where-Object { $_ -match 'model:F50|product:MU300|device:MU300|device:U30Air|device:MU3351|device:MU5352( |$)' })
     # the only adb device, and an F50/U30 Air: nothing to ask
     if ($all.Count -eq 1 -and $f50.Count -eq 1) { $env:ANDROID_SERIAL = ($all[0] -split '\s+')[0]; return }
     # -Quiet (waiting for the device to come back as Android): only the one F50/U30 Air, never a question.
@@ -320,9 +320,19 @@ function Ask($question, $default, $Id) {
     else { Progress 'question' 'id' $Id 'text' $question 'default' $default 'answer' $r }
     return $r
 }
+# Which su adb's shell can run: normally plain `su`. On Android 13 with Magisk it may live only at /debug_ramdisk/su,
+# which adb shell's PATH does not reach (Tangweirui2021's fork found this). The usual places are tried only when `su`
+# is not on that PATH: one that is there but refused stays refused under any path. (tools/linux-mode.sh's find_su.)
+$script:Su = 'su'
+$SuProbe = 'command -v su >/dev/null 2>&1 && echo su || for p in /debug_ramdisk/su /sbin/su /system/xbin/su /system/bin/su; do [ -x $p ] && { echo $p; break; }; done'
+function FindSu {
+    $o = (@(Quiet { adb shell $SuProbe }) | Select-Object -First 1)
+    $o = ([string]$o).Trim()
+    $script:Su = if ($o -match '^(su|/.*/su)$') { $o } else { 'su' }
+}
 # adb shell with root; stdin is never forwarded so prompts of this script are not eaten
 function SuDo($cmd) {
-    (Quiet { adb shell "su -c '$cmd'" }) -join "`n" -replace "`r", ''
+    (Quiet { adb shell "$($script:Su) -c '$cmd'" }) -join "`n" -replace "`r", ''
 }
 # a property of the device that needs no root (the first line of adb shell getprop)
 function AdbProp($name) {
@@ -335,9 +345,9 @@ function AdbProp($name) {
 # LF as CRLF, so the bytes are already corrupt before they reach the host (issue #2).
 function SuDoToFile($cmd, $path) {
     $dev = '/data/local/tmp/mu300-pull.bin'
-    & adb shell "su -c '$cmd > $dev'" | Out-Null
+    & adb shell "$($script:Su) -c '$cmd > $dev'" | Out-Null
     Quiet { adb pull $dev "$path" } | Out-Null
-    & adb shell "su -c 'rm -f $dev'" | Out-Null
+    & adb shell "$($script:Su) -c 'rm -f $dev'" | Out-Null
 }
 $script:PyExe = $null
 # A Python that really runs, 3.8 or newer. Being on PATH says little on Windows: without Python installed, python.exe
@@ -541,6 +551,8 @@ function PackageManifest([string]$Dir) {
     $sys = @('openwrt:openwrt::mu300-openwrt-rootfs.tar.gz', 'openwrt-luci:openwrt-luci::mu300-openwrt-luci-rootfs.tar.gz',
         'ubuntu-24.04:ubuntu:24.04:mu300-ubuntu-rootfs.tar.gz', 'ubuntu-26.04:ubuntu:26.04:mu300-ubuntu-26.04-rootfs.tar.gz')
     if ($sys -cnotcontains "$($m.SYSTEM):$($m.OS):$($m.UBUNTU):$($m.ROOTFS_ASSET)") { return $null }
+    # (7.2 is retired; the zips of the releases that had it still install what they carry, and mu300-update moves
+    # such a device to 7.3 with its next update)
     if (@('5.4:mu300-kernel.tar.gz', '6.18:mu300-kernel-6.18.tar.gz', '7.2:mu300-kernel-7.2.tar.gz', '7.3:mu300-kernel-7.3.tar.gz') -cnotcontains "$($m.KERNEL):$($m.KERNEL_ASSET)") { return $null }
     if ($m.UBUNTU -eq '26.04' -and $m.KERNEL -eq '5.4') { return $null }
     foreach ($h in $m.SHA256_KERNEL, $m.SHA256_ROOTFS) { if ($h -cnotmatch '^[0-9a-f]{64}$') { return $null } }
@@ -634,7 +646,7 @@ Quiet { adb start-server } | Out-Null
 $LinuxWanted = ''
 if ($env:ANDROID_SERIAL -like 'MU300LINUX*') { $LinuxWanted = $env:ANDROID_SERIAL; Remove-Item Env:ANDROID_SERIAL }
 $devs = @(Quiet { adb devices -l })
-$target = @(AndroidLines $devs | Where-Object { $_ -match 'model:F50|product:MU300|device:MU300|device:U30Air|device:MU3351' })
+$target = @(AndroidLines $devs | Where-Object { $_ -match 'model:F50|product:MU300|device:MU300|device:U30Air|device:MU3351|device:MU5352( |$)' })
 $linuxAdb = @(LinuxAdbSerials $devs)
 $linuxFirst = (-not $env:ANDROID_SERIAL) -and $target.Count -eq 0 -and ($linuxAdb.Count -gt 0 -or (LinuxRunning))
 if (-not $linuxFirst) { SelectDevice }
@@ -713,6 +725,7 @@ for ($i = 0; $i -lt 60 -and (AdbProp 'sys.boot_completed') -ne '1'; $i++) {
     if ($i -eq 0) { Write-Host ('  ' + (T 'waiting for Android to finish starting')) }
     Start-Sleep 2
 }
+FindSu              # su is not always on adb shell's PATH
 # The bootloader's lock is a warning and never a refusal (the owner's decision of 2026-10-13, FINDINGS 71): Linux
 # needs a device that boots a modified boot image, and that is an unlocked bootloader or a locked one with a patched
 # TrustOS - which no property tells. Without either the device goes back to Android by itself after the install.
@@ -737,10 +750,22 @@ if ($script:MuProgress) {
     Info 'bootloader.verified' (AdbProp 'ro.boot.verifiedbootstate')
     if ((SuDo 'id -u') -eq '0') {
         Info 'root' 'yes'
-        Info 'root.su' (@(([string]((Quiet { adb shell su -v }) -join "`n")) -split "`n")[0]).Trim()
+        Info 'root.su' (@(([string]((Quiet { adb shell "$($script:Su) -v" }) -join "`n")) -split "`n")[0]).Trim()
     } else { Info 'root' 'no' }
 }
-if ((SuDo 'id -u') -ne '0') { Die (T 'su does not work on the device') }
+# Everything the installer does to the device goes through su, and a device without root (never rooted, or Magisk
+# has not allowed adb's shell) used to end in the one line "su does not work on the device". Say what to do
+# (Snrat's fork). tools/linux-mode.sh's require_root is the same text: keep them together.
+function RequireRoot {
+    Write-Host ('  ' + (T 'checking root (su): if Magisk asks for Superuser rights on the device screen, tap Grant'))
+    if ((SuDo 'id -u') -eq '0') { return }
+    Die ((T 'no root access: su does not work over adb on this device') + "`n  " +
+        (T 'The installer writes to partitions of the device, which only root can do. Fix this on the device, then run the installer again:') + "`n  1. " +
+        (T 'Not rooted yet: in the Magisk app choose Install > Select and Patch a File, patch the boot image of this device, flash the result and reboot (rooting itself is not part of this project)') + "`n  2. " +
+        (T 'Already rooted: open Magisk > Superuser and allow Shell, and in Settings set Superuser access to Apps and ADB') + "`n  " +
+        (T 'Keep the screen on and unlocked: tap Grant when Magisk asks for Superuser rights (a request nobody answers is refused after about 10 seconds)'))
+}
+RequireRoot
 UsbAdbOnly          # adb alone on USB for this run, no MTP (tools\usb-adb.ps1); UsbRestore where the run ends in Android
 $model = "$(SuDo 'getprop ro.product.model') / $(SuDo 'getprop ro.product.device')"
 Write-Host (T 'device: {1}' $model)
@@ -757,6 +782,11 @@ if ($model -ceq 'V50 / MU3351' -or $model -cmatch '^V50 / ' -or $model -cmatch '
     }
     $DEVICE = 'v50'
     Write-Host (T 'ZTE V50: EXPERIMENTAL, tested by nobody in this project (kano ported it); mainline kernel only; no second SIM, no NFC; USB network 192.168.79.1')
+} elseif ($model -ceq 'MU5352 / MU5352') {
+    if ((SuDo 'getprop ro.board.platform') -ne 'ums9620') { Die 'M3/MU5352 requires the ums9620 platform' }
+    $DEVICE = 'u30air'
+    Info 'device.label' 'ZTE M3 (MU5352)'
+    Write-Host 'ZTE M3 (MU5352): U30 Air hardware profile'
 } elseif ($model -match 'U30Air|U30_Air|U30 Air') {
     $DEVICE = 'u30air'
 } elseif ($model -notmatch 'MU300|F50|mu300') {
@@ -1925,7 +1955,7 @@ if ($PKG) {
     Write-Host ('  ' + (T 'This package installs {1} with kernel {2} (release {3}); nothing is downloaded.' $PM.SYSTEM $PM.KERNEL $PM.TAG))
     Write-Host ('  ' + (T 'Another system or kernel: the zip of that combination, or ./install.sh of the project.'))
     $OSES = @($PM.OS); $BOOT_OS = $PM.OS; $UBUNTU = $(if ($PM.UBUNTU) { $PM.UBUNTU } else { '24.04' })
-    if ($DEVICE -eq 'v50' -and $PM.KERNEL -eq '5.4') { Die (T 'The ZTE V50 runs a mainline kernel only: take the zip for kernel 6.18, 7.2 or 7.3 of this release') }
+    if ($DEVICE -eq 'v50' -and $PM.KERNEL -eq '5.4') { Die (T 'The ZTE V50 runs a mainline kernel only: take the zip for kernel 6.18 or 7.3 of this release') }
     $need = if ($PM.OS -eq 'ubuntu') { $NEED_UBUNTU } else { $NEED_OPENWRT }
     if ($SIZE -lt $need) {
         $needMib = [int64]($need / 1MB); $haveMib = [int64]($SIZE / 1MB)
@@ -1974,7 +2004,7 @@ $UBUNTU = '24.04'
 if ($OSES -contains 'ubuntu') {
     Say (T 'Which Ubuntu?')
     Write-Host ('  ' + (T '1) 24.04 LTS  the longest tested, supported until 2029'))
-    Write-Host ('  ' + (T '2) 26.04 LTS  the newest (systemd 259, newer packages), supported until 2031; kernel 6.18, 7.2 or 7.3'))
+    Write-Host ('  ' + (T '2) 26.04 LTS  the newest (systemd 259, newer packages), supported until 2031; kernel 6.18 or 7.3'))
     switch (Ask (T 'Ubuntu') '1' 'MU300_ANS_UBUNTU') {
         { $_ -in '1', '24.04' } { $UBUNTU = '24.04' }
         { $_ -in '2', '26.04' } { $UBUNTU = '26.04' }
@@ -2050,24 +2080,28 @@ Say (T 'Which kernel?')
 Write-Host ('  ' + (T "1) 5.4   Unisoc's vendor kernel (Android 12 base): the longest tested, everything this project supports"))
 Write-Host ('  ' + (T '2) 6.18  mainline Linux, current long-term (LTS) release: newer drivers and security fixes, the same'))
 Write-Host ('  ' + (T '         functions (hotspot, mobile data, SMS, Bluetooth, VPN, GPU); no USB-C video output yet'))
-Write-Host ('  ' + (T '3) 7.2   mainline Linux, stable release: newer drivers, the same functions'))
+Write-Host ('  ' + (T '3) 7.3   mainline Linux, stable release: newer drivers, the same functions'))
 Write-Host ('  ' + (T '         as 6.18; tested less than 6.18'))
-Write-Host ('  ' + (T '4) 7.3   the newest mainline Linux (7.3 for now): the newest drivers, the same functions'))
-Write-Host ('  ' + (T '         as 6.18; tested less than 7.2'))
-Write-Host ('  ' + (T 'This can be changed later on the device: sudo mu300-update kernel 5.4|6.18|7.2|7.3'))
+Write-Host ('  ' + (T 'This can be changed later on the device: sudo mu300-update kernel 5.4|6.18|7.3'))
 while (-not $KERNEL) {
     switch (Ask (T 'Kernel') $(if ($DEVICE -eq 'v50') { '2' } else { '1' }) 'MU300_ANS_KERNEL') {
         { $_ -in '1', '5.4' } {
             if ($DEVICE -eq 'v50') {
-                Write-Host ('  ' + (T 'The ZTE V50 runs a mainline kernel only (6.18, 7.2 or 7.3).'))
+                Write-Host ('  ' + (T 'The ZTE V50 runs a mainline kernel only (6.18 or 7.3).'))
             } elseif ($UBUNTU -eq '26.04') {
-                Write-Host ('  ' + (T 'Ubuntu 26.04 needs a mainline kernel (6.18, 7.2 or 7.3): its programs use system calls that 5.4 does not have (tar, for one, cannot unpack folders there).'))
+                Write-Host ('  ' + (T 'Ubuntu 26.04 needs a mainline kernel (6.18 or 7.3): its programs use system calls that 5.4 does not have (tar, for one, cannot unpack folders there).'))
             } else { $KERNEL = '5.4' }
         }
         { $_ -in '2', '6.18' } { $KERNEL = '6.18' }
-        { $_ -in '3', '7.2' } { $KERNEL = '7.2' }
-        { $_ -in '4', '7.3' } { $KERNEL = '7.3' }
-        default { Write-Host ('  ' + (T 'enter 1, 2, 3 or 4')) }
+        # (4 was 7.3 while 7.2 was the third: saved answers of then still mean it)
+        { $_ -in '3', '7.3', '4' } { $KERNEL = '7.3' }
+        # 7.2 is retired (kernel.org ended it with 7.2.15) and no release after it has its bundle: an answer of
+        # before, or a habit, gets the kernel that took its place
+        { $_ -eq '7.2' } {
+            Write-Host ('  ' + (T 'Kernel 7.2 is retired (its last release was 7.2.15): installing 7.3, the kernel that takes its place.'))
+            $KERNEL = '7.3'
+        }
+        default { Write-Host ('  ' + (T 'enter 1, 2 or 3')) }
     }
 }
 }
@@ -2280,7 +2314,7 @@ if ($HAVE54) {
     # kernel is checked below)
     if (($DEVICE -notin @('f50', 'v50')) -and -not (Test-Path "$REL\kernel\modules-$DEVICE")) { Die (T 'release {1} does not support this device yet; use a newer one' $Release) }
 }
-# a mainline kernel (6.18, 7.2, 7.3): its bundle, unpacked
+# a mainline kernel (6.18, 7.3): its bundle, unpacked
 $KMAIN = $null
 if ($KERNEL -ne '5.4') {
     $KMAIN = "$REL\kernel-$KERNEL"
@@ -2319,7 +2353,7 @@ Step 'bootimage' 68
 Say (T 'Building the boot image')
 WriteUnix "$Work\init" (((Get-Content -Raw "$Top\boot\init") -replace '(?m)^ROOT_OFFSET=[0-9]*', "ROOT_OFFSET=$OFF"))
 # a mainline kernel: its kernel, and its generic ramdisk segment behind this one (its init and modules win) - the
-# image that "mu300-update kernel 6.18" (or 7.2, 7.3) writes on the device
+# image that "mu300-update kernel 6.18" (or 7.3) writes on the device
 $bootArgs = @("$Top\boot\build-boot-image.py", '--stock-boot', "$Work\dumps\boot_$ANDROID_SLOT.img", '--misc-head', "$Work\dumps\misc-head.bin",
     '--kernel', $(if ($KMAIN) { "$KMAIN\Image" } else { "$REL\kernel\Image" }),
     '--init', "$Work\init", '--ueventd-perms', "$Top\android-vendor\ueventd-perms.sh",

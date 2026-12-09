@@ -53,7 +53,7 @@
 #   MU300_ANS_VPN=yes|no                   the VPN module
 #   MU300_ANS_ADB=yes|no                   adb to Linux (on for every computer): this computer's key only
 #   MU300_ANS_PANEL=yes|no                 the web panel for Ubuntu
-#   MU300_ANS_KERNEL=5.4|6.18|7.2|7.3      the kernel
+#   MU300_ANS_KERNEL=5.4|6.18|7.3      the kernel (7.2, retired, is taken as 7.3)
 #   MU300_ANS_EXISTING=update|wipe         Linux is installed already
 #   MU300_ANS_ERASE_SD=ERASE               a new filesystem on the SD card erases it
 #   MU300_ANS_KEEP_PASSWORD=yes|no         an update of a system with a login password: keep it (its current password
@@ -253,7 +253,7 @@ fetch_vpn_module() {
 }
 
 # adb shell/exec-out read stdin; never let them eat the answers typed (or piped) into this script
-su_do() { adb shell "su -c '$1'" </dev/null | tr -d '\r'; }
+su_do() { adb shell "$SU -c '$1'" </dev/null | tr -d '\r'; }
 
 # Never stream a binary through `adb exec-out "su -c ..."`. On some devices su gives the command a pty, and
 # the tty layer's ONLCR rewrites every LF as CRLF: the bytes arrive inflated by about one in 256 and nothing
@@ -315,6 +315,7 @@ fi
 . "$TOP/tools/linux-mode.sh"
 . "$TOP/tools/usb-adb.sh"
 require_android
+find_su             # su is not always on adb shell's PATH (tools/linux-mode.sh)
 adb_prop() { adb shell getprop "$1" </dev/null 2>/dev/null | tr -d '\r' | head -n1; }
 # The bootloader's lock is a warning and never a refusal (the owner's decision of 2026-10-13, FINDINGS 71): Linux
 # needs a device that boots a modified boot image, and that is an unlocked bootloader or a locked one with a patched
@@ -335,12 +336,12 @@ if [ -n "$PROGRESS_FD" ]; then
     info bootloader.state "$BL_STATE"
     info bootloader.verified "$(adb_prop ro.boot.verifiedbootstate)"
     if [ "$(su_do 'id -u')" = 0 ]; then
-        info root yes; info root.su "$(adb shell su -v </dev/null 2>/dev/null | tr -d '\r' | head -n1)"
+        info root yes; info root.su "$(adb shell "$SU -v" </dev/null 2>/dev/null | tr -d '\r' | head -n1)"
     else
         info root no
     fi
 fi
-[ "$(su_do 'id -u')" = 0 ] || die "$(t 'su does not work on the device')"
+require_root
 usb_adb_only        # adb alone on USB for this run, no MTP (tools/usb-adb.sh); back at the end while in Android
 model="$(su_do 'getprop ro.product.model') / $(su_do 'getprop ro.product.device')"
 echo "$(t 'device: {1}' "$model")"
@@ -351,6 +352,11 @@ echo "$(t 'device: {1}' "$model")"
 # taken for an F50 (a V50 that is not all three is refused, not asked about), and only with a mainline kernel.
 # --- model begin
 case "$model" in
+    "MU5352 / MU5352")
+        [ "$(su_do 'getprop ro.board.platform')" = ums9620 ] || die 'M3/MU5352 requires the ums9620 platform'
+        DEVICE=u30air
+        info device.label 'ZTE M3 (MU5352)'
+        echo 'ZTE M3 (MU5352): U30 Air hardware profile' ;;
     "V50 / MU3351"|*" / MU3351"|"V50 / "*)
         [ "$model" = "V50 / MU3351" ] && [ "$(su_do 'getprop ro.board.platform')" = ums9620 ] ||
             die "$(t 'This looks like a ZTE V50 but is not one this installer knows (model V50, device MU3351, platform ums9620): {1}' "$model")"
@@ -766,7 +772,7 @@ package_choices() {
     echo "  $(t 'Another system or kernel: the zip of that combination, or ./install.sh of the project.')"
     OSES=$PKG_OS; BOOT_OS=$PKG_OS; UBUNTU=${PKG_UBUNTU:-24.04}; KERNEL=$PKG_KERNEL
     [ "$DEVICE" != v50 ] || [ "$KERNEL" != 5.4 ] ||
-        die "$(t 'The ZTE V50 runs a mainline kernel only: take the zip for kernel 6.18, 7.2 or 7.3 of this release')"
+        die "$(t 'The ZTE V50 runs a mainline kernel only: take the zip for kernel 6.18 or 7.3 of this release')"
     need=$NEED_OPENWRT; [ "$OSES" = ubuntu ] && need=$NEED_UBUNTU
     _fit=; [ $SIZE -lt $NEED_OPENWRT ] || _fit=$(t "An OpenWrt zip of this release fits here.")
     [ $SIZE -ge $need ] || die "$(t 'that choice needs about {1} MiB and this device has {2} MiB of free space' "$((need / 1048576))" "$((SIZE / 1048576))")${_fit:+
@@ -829,7 +835,7 @@ UBUNTU=24.04
 case " $OSES " in *" ubuntu "*) if [ $MODE = prebuilt ]; then
     say "$(t 'Which Ubuntu?')"
     echo "  $(t '1) 24.04 LTS  the longest tested, supported until 2029')"
-    echo "  $(t '2) 26.04 LTS  the newest (systemd 259, newer packages), supported until 2031; kernel 6.18, 7.2 or 7.3')"
+    echo "  $(t '2) 26.04 LTS  the newest (systemd 259, newer packages), supported until 2031; kernel 6.18 or 7.3')"
     ask uv "$(t 'Ubuntu')" 1 MU300_ANS_UBUNTU
     case $uv in 1|24.04) UBUNTU=24.04 ;; 2|26.04) UBUNTU=26.04 ;; *) die "$(t 'invalid choice')" ;; esac
 fi ;; esac
@@ -905,28 +911,30 @@ if [ $MODE = prebuilt ] && [ -z "$PKG" ]; then
     echo "  $(t "1) 5.4   Unisoc's vendor kernel (Android 12 base): the longest tested, everything this project supports")"
     echo "  $(t '2) 6.18  mainline Linux, current long-term (LTS) release: newer drivers and security fixes, the same')"
     echo "  $(t '         functions (hotspot, mobile data, SMS, Bluetooth, VPN, GPU); no USB-C video output yet')"
-    echo "  $(t '3) 7.2   mainline Linux, stable release: newer drivers, the same functions')"
+    echo "  $(t '3) 7.3   mainline Linux, stable release: newer drivers, the same functions')"
     echo "  $(t '         as 6.18; tested less than 6.18')"
-    echo "  $(t '4) 7.3   the newest mainline Linux (7.3 for now): the newest drivers, the same functions')"
-    echo "  $(t '         as 6.18; tested less than 7.2')"
-    echo "  $(t 'This can be changed later on the device: sudo mu300-update kernel 5.4|6.18|7.2|7.3')"
+    echo "  $(t 'This can be changed later on the device: sudo mu300-update kernel 5.4|6.18|7.3')"
     while :; do
         kdefault=1; [ "$DEVICE" != v50 ] || kdefault=2
         ask kchoice "$(t 'Kernel')" $kdefault MU300_ANS_KERNEL
         case $kchoice in
             1|5.4) if [ "$DEVICE" = v50 ]; then
-                       echo "  $(t 'The ZTE V50 runs a mainline kernel only (6.18, 7.2 or 7.3).')"
+                       echo "  $(t 'The ZTE V50 runs a mainline kernel only (6.18 or 7.3).')"
                        continue
                    fi
                    if [ "${UBUNTU:-}" = 26.04 ]; then
-                       echo "  $(t 'Ubuntu 26.04 needs a mainline kernel (6.18, 7.2 or 7.3): its programs use system calls that 5.4 does not have (tar, for one, cannot unpack folders there).')"
+                       echo "  $(t 'Ubuntu 26.04 needs a mainline kernel (6.18 or 7.3): its programs use system calls that 5.4 does not have (tar, for one, cannot unpack folders there).')"
                        continue
                    fi
                    KERNEL=5.4; break ;;
             2|6.18) KERNEL=6.18; break ;;
-            3|7.2) KERNEL=7.2; break ;;
-            4|7.3) KERNEL=7.3; break ;;
-            *) echo "  $(t 'enter 1, 2, 3 or 4')" ;;
+            # (4 was 7.3 while 7.2 was the third: saved answers of then still mean it)
+            3|7.3|4) KERNEL=7.3; break ;;
+            # 7.2 is retired (kernel.org ended it with 7.2.15) and no release after it has its bundle: an answer of
+            # before, or a habit, gets the kernel that took its place
+            7.2) echo "  $(t 'Kernel 7.2 is retired (its last release was 7.2.15): installing 7.3, the kernel that takes its place.')"
+                 KERNEL=7.3; break ;;
+            *) echo "  $(t 'enter 1, 2 or 3')" ;;
         esac
     done
 fi
@@ -1136,7 +1144,7 @@ if [ -z "$PKG" ] || [ "$KERNEL" = 5.4 ]; then
     # init's e2fsck (FINDINGS 182): in the bundles of the releases since it came
     [ ! -f "$KOUT/e2fsck" ] || E2FSCK=$KOUT/e2fsck
 fi
-# a mainline kernel (6.18, 7.2, 7.3): its bundle, unpacked
+# a mainline kernel (6.18, 7.3): its bundle, unpacked
 KMAIN=
 if [ "$KERNEL" != 5.4 ]; then
     KMAIN=$REL/kernel-$KERNEL
@@ -1221,7 +1229,7 @@ step bootimage 68
 say "$(t 'Building the boot image')"
 sed "s/^ROOT_OFFSET=[0-9]*/ROOT_OFFSET=$OFF/" "$TOP/boot/init" > "$WORK/init"
 # a mainline kernel: its kernel, and its generic ramdisk segment behind this one (its init and modules win) - the
-# image that "mu300-update kernel 6.18" (or 7.2, 7.3) writes on the device
+# image that "mu300-update kernel 6.18" (or 7.3) writes on the device
 python3 "$TOP/boot/build-boot-image.py" --stock-boot "$WORK/dumps/boot_$ANDROID_SLOT.img" --misc-head "$WORK/dumps/misc-head.bin" \
   --kernel "${KMAIN:-$KOUT}/Image" ${KMAIN:+--append-ramdisk "$KMAIN/ramdisk-generic.lz4"} \
   ${KOUT:+--modules "$KOUT/modules"} --init "$WORK/init" ${BUSYBOX:+--busybox "$BUSYBOX"} --device "$DEVICE" \
@@ -1302,5 +1310,15 @@ progress done result ok boot_os "$BOOT_OS" systems "$OSES" ip "$IP" release "${R
 echo "  $(t 'USB network: {1}   SSH: {2}' $IP "$([ "$BOOT_OS" = ubuntu ] && echo ubuntu@$IP || echo root@$IP, LuCI http://$IP)")"
 echo "  $(t 'switch systems: mu300-os {1}   back to Android: mu300-next-boot android' "$(echo "$OSES" | tr ' ' '|')")"
 echo "  $(t 'back to Linux from Android (with Magisk): su -c mu300-linux')"
+# the reset pin, where nobody misses it (mu300-reset; README "The reset pin")
+echo
+echo "  ==================================================================="
+echo "  $(t 'RESET PIN (the hole on the device), in Linux:')"
+echo "  $(t '  held 10 s: settings back to the release, then a restart; the password')"
+echo "  $(t '  is the default again: OpenWrt root has none (empty), Ubuntu ubuntu/ubuntu')"
+echo "  $(t '  pressed 5 times: restart into Android')"
+echo "  $(t '  undo a reset: mu300-reset undo   turn the pin off: mu300-reset pin off')"
+echo "  ==================================================================="
+echo
 echo "  $(t 'News and new releases are on the Telegram channel of the project, you can follow it: {1}' https://t.me/mu300project)"
 adb reboot </dev/null
