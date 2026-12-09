@@ -100,8 +100,9 @@ start_sim2() {
     broker atd2 2 /run/mu300-at2 '' /run/mu300-at/urc/stty_nr0.log "$SBUF_READY"
     broker atd4 4 /run/mu300-at4 3 /run/mu300-at4/urc/stty_nr3.log "$SBUF_READY"
     broker atd5 5 /run/mu300-at5 '' /run/mu300-at4/urc/stty_nr3.log "$SBUF_READY"
-    # A charging-only boot is not a SIM trial. Keep this worker until the key removes the charging marker;
-    # it then starts the selected card without reopening the AT owners. The warm-up arms and confirms the trial.
+    # A charging-only boot is not a SIM trial. Keep this worker waiting on the charging marker; the warm-up
+    # never starts a card in a charger boot (#491), so the key restarts such a boot into a normal one (mu300-power,
+    # #565) and the card starts there. The warm-up arms and confirms the trial.
     procd_open_instance sim2-cold-start
     procd_set_param command /bin/sh -c "${CHARGING_WAIT}exec /bin/bash /opt/mu300/bin/mu300-sim2-warmup"
     procd_set_param stdout 1

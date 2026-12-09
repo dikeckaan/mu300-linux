@@ -11180,6 +11180,18 @@ with the Mac's USB port attached, so LK starts it again for the charger, `/run/m
 * a normal reboot with it on: no `mu300-modem-coldboot` line, no copy, the stock loader.
 So it is on by default since; `/etc/mu300/no-modem-coldboot` turns it off.
 
+**The key when this boot cannot have a modem** (issue #565, U30 Air, OpenWrt, v2026.12.08.3, 7.3.8, data on SIM2):
+the held power key ended the charging boot, and the four SIM2 owners then timed out 240 s later (`/dev/stty_nr1,2,4,5
+never became ready`), the CP never up. A wake in place has no modem whenever the copy was not made: another
+modem_control than the one checked (#494's unit: `not the modem_control this was checked against (975cf88c...)`), or
+the copy turned off. And the dual-SIM path never starts its card in a charger boot at all (#491: boot-mode stays
+`charger`). Now `leave_charging_boot` looks first: in a charger boot without the copy (`/run/mu300/coldboot/
+modem_control`) or on the dual-SIM path (`/run/mu300-radio-freeze`) the Wi-Fi key or the held power key restarts the
+device (`reboot`; Ubuntu `systemctl reboot`), which comes back as a normal boot, as the stock charger mode's power
+key does; otherwise it wakes in place as before. Unit tests only; the U30 Air run is still owed. Whether #565's unit
+had the copy is not in its log: `logread | grep -e mu300-modem-coldboot -e android-vendor-start` and
+`ls /run/mu300/coldboot` in a charging boot say.
+
 ### 197. The U30 Air's battery while awake: the fuel gauge's interrupts, and a low-battery poweroff in every state
 
 kanoqwq's `99e1316a` (his `docs/LOW-BATTERY-STOCK-20261018.zh-CN.md`, from ZTE's `sprd-charger-manager.ko` and
