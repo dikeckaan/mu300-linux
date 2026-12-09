@@ -102,7 +102,7 @@ jobs:
       # inputs did not change (most of them) skips the builds, and a run that fails later does not redo them.
       - name: Vendor 5.4 kernel outputs from the cache
         id: c54
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: out
           key: kernel-5.4-${{ steps.kv.outputs.tree54 }}
@@ -115,25 +115,25 @@ jobs:
         run: sudo -E sh kernel/build-all.sh
       - name: Vendor 5.4 kernel logs
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: kernel-5.4-logs
           path: ${{ runner.temp }}/kernel-5.4-logs
           if-no-files-found: ignore
       - if: steps.c54.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: out
           key: kernel-5.4-${{ steps.kv.outputs.tree54 }}
       - name: Mainline 6.18 outputs from the cache
         id: c618
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: upstream/out
           key: kernel-${{ steps.kv.outputs.kv618 }}-${{ steps.kv.outputs.treeup }}
       - name: Mainline 7.3 outputs from the cache
         id: c73
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: upstream/out-7.3
           key: kernel-${{ steps.kv.outputs.kv73 }}-${{ steps.kv.outputs.treeup }}
@@ -161,7 +161,7 @@ jobs:
           sudo -E docker run --rm -e KV="$KV" -v mu300-mainline:/src -v "$PWD/upstream":/work mu300-mainline-build bash /work/build-modules.sh > /dev/null
           ls upstream/out/modules/*.ko | wc -l
       - if: steps.c618.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: upstream/out
           key: kernel-${{ steps.kv.outputs.kv618 }}-${{ steps.kv.outputs.treeup }}
@@ -174,7 +174,7 @@ jobs:
           sudo -E docker run --rm -e KV="$KV" -e OUTDIR=out-7.3 -v mu300-mainline:/src -v "$PWD/upstream":/work mu300-mainline-build bash /work/build-modules.sh > /dev/null
           ls upstream/out-7.3/modules/*.ko | wc -l
       - if: steps.c73.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: upstream/out-7.3
           key: kernel-${{ steps.kv.outputs.kv73 }}-${{ steps.kv.outputs.treeup }}
