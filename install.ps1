@@ -1337,6 +1337,9 @@ function AdbPubKey($path) {
     if (-not (Test-Path -LiteralPath $path)) { return $null }
     $line = @(Get-Content -LiteralPath $path -TotalCount 1)[0]
     if (-not $line) { return $null }
+    # a NUL in the file (seen after the key of a 2023 adbkey.pub: adb itself never reads this file, so nothing else
+    # notices) is dropped, as bash's read in install.sh's adb_pubkey drops it; Trim() would keep it in the key (#563)
+    $line = $line -replace "`0", ''
     $parts = @($line.Trim() -split ' ', 2)
     if ($parts[0] -cnotmatch '^QAAAA[A-Za-z0-9+/]{694}=$') { return $null }
     $name = if ($parts.Count -gt 1) { $parts[1] -replace '[^A-Za-z0-9@._:-]', '' } else { '' }
