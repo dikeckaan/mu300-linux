@@ -95,9 +95,13 @@ INCLUDE_ONLY=1
 . "$SCRIPT"
 '''
 
-# What mobile-data's netifd path prints (MU300_NETIFD=1 mobile-data up): six KEY=VALUE lines, in this order.
+# What mobile-data's netifd path prints (MU300_NETIFD=1 mobile-data up): KEY=VALUE lines, in this order (V6ONLY, the
+# seventh, is left out where it is 0: the handler treats a missing one as 0).
 UP_V4 = 'IFACE=sipa_eth0\\nIP=10.20.30.40\\nPREFIX=30\\nDNS1=1.1.1.1\\nDNS2=8.8.8.8\\nIID6=\\n'
 UP_V6 = 'IFACE=sipa_eth0\\nIP=10.20.30.40\\nPREFIX=30\\nDNS1=1.1.1.1\\nDNS2=\\nIID6=0000:0000:1234:5678\\n'
+# #495: an IPv6-only bearer (no IPv4 from the network), as mobile-data prints it
+UP_V6ONLY = ('IFACE=sipa_eth0\\nIP=\\nPREFIX=\\nDNS1=2001:db8:0:0:0:0:0:53\\nDNS2=\\nIID6=8000:0:0:0\\n'
+             'V6ONLY=1\\n')
 
 
 class Mu300cell(ShellTest):
@@ -346,6 +350,32 @@ exit 0''')
         branch = body[body.index('elif [ -n "$iid" ]; then'):]
         self.assertLess(branch.index('echo 0 > "/proc/sys/net/ipv6/conf/$ifname/disable_ipv6"'),
                         branch.index('ip -6 addr add "fe80::$iid/64"'))
+
+    def test_an_ipv6_only_bearer_is_a_connection(self):
+        """#495: V6ONLY=1 is no attach failure: no IPv4 address, route or netifd IPv4 entry, IPv4 an earlier dial left
+        is removed, the DNS servers and IPv6 as for a dual-stack bearer (extendprefix, or the relay monitor)."""
+        for shell in self.each_shell():
+            calls = self.run_proto(shell, 'proto_mu300cell_setup', out=UP_V6ONLY, T_PDPTYPE='IPV4V6')
+            self.assertNotIn('proto_notify_error wan ATTACH_FAILED', calls)
+            self.assertNotIn('sleep 20', calls)
+            self.assertFalse([c for c in calls if c.startswith(('proto_add_ipv4', 'ip -4 addr replace', 'ip -4 addr add',
+                                                                'ip -4 route replace'))], calls)
+            self.assertIn('ip -4 addr flush dev sipa_eth0 scope global', calls)
+            self.assertIn('proto_add_dns_server 2001:db8:0:0:0:0:0:53', calls)
+            self.assertIn('proto_send_update wan', calls)
+            self.assertIn('ip -6 addr add fe80::8000:0:0:0/64 dev sipa_eth0', calls)
+            self.assertIn('json_add_boolean extendprefix 1', calls)
+            self.assertIn('logger -t mu300cell connected: IPv6 only on sipa_eth0', calls)
+            self.assertEqual((self.conf / 'disable_ipv6').read_text().strip(), '0', shell)
+            # relay mode: the monitor, with no IPv4 to report
+            calls = self.run_proto(shell, 'proto_mu300cell_setup', out=UP_V6ONLY, T_PDPTYPE='IPV4V6', T_IPV6='relay')
+            self.assertIn('proto_run_command wan /lib/netifd/proto/mu300cell-v6.sh wan sipa_eth0  32 '
+                          '2001:db8:0:0:0:0:0:53  1', calls)
+            self.assertFalse([c for c in calls if c.startswith('proto_add_ipv4')], calls)
+            # an empty IP without V6ONLY is still a failed attach
+            calls = self.run_proto(shell, 'proto_mu300cell_setup', out=UP_V6ONLY.replace('V6ONLY=1', 'V6ONLY=0'),
+                                   T_PDPTYPE='IPV4V6', ok=1)
+            self.assertIn('proto_notify_error wan ATTACH_FAILED', calls)
 
     def test_config_has_the_ipv6_option_and_renew(self):
         """K35: `option ipv6` (relay / extend) is a protocol option, and netifd may ask for a renew."""
