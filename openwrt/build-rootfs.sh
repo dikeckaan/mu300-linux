@@ -501,12 +501,24 @@ if ls /in/mainline-modules/*.ko >/dev/null 2>&1; then
 fi
 # The settings as the release brings them, for mu300-reset (the reset pin held 10 s): before the manifest, which lists them
 sh $R/opt/mu300/bin/mu300-reset pack $R openwrt || exit 1
+# Everything this build takes from the host is root in the image: the checkout of a GitHub runner belongs to the
+# runner uid (1001), and Docker Desktop on a Mac shows its bind mounts as root, which is why this went unseen until
+# the releases were built by the workflow. The base image files are root already. mu300-update trusts the release key
+# only as a file owned by root (key_state) and links a file of the installed system only when the image has it with
+# the same owner (delta_plan): v2026.12.07.1 and v2026.12.08.x shipped /opt/mu300/lib/release.pub as 1001:1001, and
+# every update on a device that installed one refused every download after it. -h: the links to paths this container
+# does not have (usr/bin/mu300-update -> /opt/mu300/bin/mu300-update) are not followed.
+chown -R -h 0:0 $R
 # The manifest of the image: every file it holds, with type, mode, owner, size and sha256 (tools/image-manifest.py has
 # the format and makes the same lines from the tarball; make-release.sh holds the two against each other). The next
 # update reads it to tell the files of the image from those of the user. Last, when nothing in $R changes any more.
 if [ -x $R/opt/mu300/bin/mu300-carry ]; then
     $R/opt/mu300/bin/mu300-carry manifest $R "$MU300_SYSTEM" "${MU300_VERSION:-dev}" | gzip -9n > /tmp/image-manifest.gz
     [ "$(gzip -dc /tmp/image-manifest.gz | wc -l)" -gt 1000 ] || { echo "the image manifest is not right" >&2; exit 1; }
+    # (a file the build took from the host keeps the builder uid without the chown above: fail here, not on every
+    # device that installs the image)
+    bad=$(gzip -dc /tmp/image-manifest.gz | sed 1d | cut -d" " -f3,4,7 | grep -v "^0 0 " | head -3 | cut -d" " -f3)
+    [ -z "$bad" ] || { echo "the image has files that are not root: $bad" >&2; exit 1; }
     cp /tmp/image-manifest.gz $R/etc/mu300/image-manifest.gz; chmod 644 $R/etc/mu300/image-manifest.gz
 fi
 cd $R && tar -czf /out/$OUT .

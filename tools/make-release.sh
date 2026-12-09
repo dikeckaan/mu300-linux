@@ -385,6 +385,13 @@ first with \`./install.sh --check\`.
 > settings back. Pressed **5 times**: the device restarts into **Android**. Off: \`mu300-reset pin off\` or LuCI →
 > Security. (README: "The reset pin".)
 
+> [!WARNING]
+> **Installed v2026.12.07.1, v2026.12.08.1, .2 or .3? Run one command before updating.** Those images shipped their
+> files as uid 1001, the build machine's user, so \`mu300-update\` does not trust the release key and refuses every
+> update. Over SSH, as root: \`chown root:root /opt/mu300/lib/release.pub\`, then \`mu300-update apply\` (or the
+> update button). The update puts every other file back to root. On Ubuntu, add no new user before that: the first
+> one gets uid 1001 and would own system files. (#558)
+
 | file | contents |
 |---|---|
 | mu300-kernel.tar.gz | Linux 5.4.254 \`Image\` and modules (with the U30 Air's own in \`modules-u30air/\`), with the patches of \`kernel/patches\` (among them: no panic when a network namespace goes away, #103, and the Wi-Fi driver's routine lines no longer at error level, #140), static busybox, logdw and e2fsck for the boot image, the installers' static password checker \`mu300-pwcheck\`, and the generic boot ramdisk segment \`mu300-update\` uses |
