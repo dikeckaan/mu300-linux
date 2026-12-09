@@ -184,5 +184,29 @@ class WifiTxPath54(unittest.TestCase):
                 self.assertIn('-\t' + ('return ' if acc == 'readl' else '') + acc + '_relaxed(', p)
 
 
+class Ipv6WithoutDhcpv4(unittest.TestCase):
+    """Issue #511: an AP or GO dropped unicast IPv6 to a station whose ip_acquired was 0, and only a DHCPv4
+    REQUEST/ACK passing the filter sets it, so a station that kept its lease, used a static address or had no IPv4
+    got its neighbour solicitations answered and every reply dropped (captured on an F50 with 6.18.60). IPv6 now goes
+    the way IPv4 does. The 5.4 driver gets the same change as kernel/patches/wlan_combo-ipv6-without-dhcpv4.patch."""
+
+    def test_the_filter_no_longer_drops_ipv6_by_the_dhcpv4_flag(self):
+        b = body((WLAN / 'tx.c').read_text(), 'int sprd_tx_filter_packet(')
+        self.assertNotIn('ip_acquired == 0', b)
+        self.assertNotIn('dev_kfree_skb(', b)
+        self.assertNotIn('lut_index', b)
+        # IPv6 still takes the multicast and the IP paths, as IPv4 does
+        self.assertIn('if (ethhdr->h_proto == htons(ETH_P_IPV6) && !tx_mc_pkt(skb, ndev))', b)
+        self.assertIn('return tx_filter_ip_pkt(skb, ndev);', b)
+
+    def test_the_vendor_kernel_gets_the_same_change(self):
+        p = (TOP / 'kernel' / 'patches' / 'wlan_combo-ipv6-without-dhcpv4.patch').read_text()
+        self.assertIn('--- a/sc2355/tx.c\n+++ b/sc2355/tx.c\n', p)
+        for s in ('-\tunsigned char lut_index;\n', '-\t\t\t(lut_index != 4) && hif->peer_entry[lut_index].ip_acquired == 0) {\n',
+                  '-\t\t\tdev_kfree_skb(skb);\n', ' \tif (ethhdr->h_proto == htons(ETH_P_IPV6) && !tx_mc_pkt(skb, ndev))\n'):
+            self.assertIn(s, p)
+        self.assertNotIn('\n+\t\t\tdev_kfree_skb', p)
+
+
 if __name__ == '__main__':
     unittest.main()

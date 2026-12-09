@@ -1,0 +1,41 @@
+SC2355 (5.4): an AP or GO no longer drops unicast IPv6 to a station that had no DHCPv4 exchange.
+Its ip_acquired flag is set only by a DHCPv4 REQUEST/ACK; a station with a kept lease, a static address or no
+IPv4 got every IPv6 reply dropped (issue #511). The 5.4 counterpart of the mainline change in
+upstream/modules/sprd_wlan_combo/sc2355/tx.c.
+
+--- a/sc2355/tx.c
++++ b/sc2355/tx.c
+@@ -2215,7 +2215,6 @@
+ 	struct sprd_vif *vif;
+ 	struct sprd_hif *hif;
+ 	struct ethhdr *ethhdr = (struct ethhdr *)skb->data;
+-	unsigned char lut_index;
+ 
+ 	vif = netdev_priv(ndev);
+ 	hif = &vif->priv->hif;
+@@ -2252,18 +2251,13 @@
+ 	if (skb->data) {
+ 		memcpy(hif->skb_da, skb->data, ETH_ALEN);
+ 	}
+-	if (ethhdr->h_proto == htons(ETH_P_IPV6)) {
+-		if (hif->hw_type == SPRD_HW_SC2355_PCIE)
+-			lut_index = sc2355_pcie_find_lut_index(hif, vif);
+-		else
+-			lut_index = sc2355_find_lut_index(hif, vif);
+-		if ((vif->mode == SPRD_MODE_AP || vif->mode == SPRD_MODE_P2P_GO) &&
+-			(lut_index != 4) && hif->peer_entry[lut_index].ip_acquired == 0) {
+-			pr_info("ipv6 ethhdr->h_proto=%x\n", ethhdr->h_proto);
+-			dev_kfree_skb(skb);
+-			return 0;
+-		}
+-	}
++	/* An AP or GO used to drop unicast IPv6 to a station whose ip_acquired
++	 * was still 0, and that flag is set only when the station's DHCPv4
++	 * REQUEST/ACK passes here.  A station that keeps its IPv4 lease, uses a
++	 * static address or has no IPv4 never got one: its neighbour solicitations
++	 * were answered but every reply was dropped (mu300-linux issue #511).
++	 * IPv6 now goes the same way as IPv4.
++	 */
+ 	if (ethhdr->h_proto == htons(ETH_P_IPV6) && !tx_mc_pkt(skb, ndev))
+ 		return NETDEV_TX_OK;
+ 
