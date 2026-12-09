@@ -1,7 +1,8 @@
 #!/bin/sh
 # Announce a release on the project's Telegram channel (.github/workflows/telegram.yml and magisk.yml).
 #   tools/telegram-announce.sh release TAG [published|released]   a release published (a prerelease too) or promoted
-#   tools/telegram-announce.sh zips TAG                            its Magisk zips attached
+#   tools/telegram-announce.sh zips TAG                            its Magisk zips attached (no list: the release
+#                                                                  message just before has it)
 # Needs TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID (repository secrets), gh and jq. The release's own notes are the
 # static asset table, so the message is short: what the release is, the "New in" list of the wiki Home at that tag
 # (the first lines, without the links), and where to read on. Nothing from the environment but the two secrets
@@ -23,6 +24,9 @@ nzips=$(printf '%s' "$rel" | jq -r '[.assets[].name|select(endswith(".zip"))]|le
 
 # whats_new: the list for a message: the wiki Home's "New in TAG", else the release notes' own list
 whats_new() {
+    # $1: release notes to take the list from instead of the wiki and this release's own (a promotion: every release
+    # since the previous latest one)
+    [ -z "${1:-}" ] && {
     # the "New in TAG" list of the wiki Home on main (the docs usually land after the tag): one line per bullet
     # (wrapped lines joined, long ones shortened), bold kept, links to the wiki's own pages dropped, other links
     # reduced to their text
@@ -36,17 +40,32 @@ whats_new() {
         sed -E 's/ *\[([^]]*)\]\([A-Za-z0-9_-]+\)//g; s/\[([^]]*)\]\([^)]*\)/\1/g; s/`//g; s/ +$//; s/ *\.\.\.$//' |
         awk '{ if (length($0) > 170) { s = substr($0, 1, 170); sub(/ [^ ]*$/, "", s); print s "…" } else print }' | esc |
         sed -E 's/\*\*([^*]+)\*\*/<b>\1<\/b>/g; s/^\* /• /' | head -n 8) || new=
+    }
+    new=${new:-}
     # no "New in" section for the tag: the release notes' own list (tools/release-changes.sh), the pull requests'
     # titles without their links
     if [ -z "$new" ]; then
-        new=$(printf '%s' "$rel" | jq -r '.body // ""' | tr -d '\r' |
-            awk '/^## What.s new/ { on=1; next } on && /^##/ { exit } on && /^- / { print }' |
+        new=$(printf '%s' "${1:-$(printf '%s' "$rel" | jq -r '.body // ""')}" | tr -d '\r' |
+            awk '/^## What.s new/ { on=1; next } on && /^##/ { on=0; next } on && /^- / { print }' |
             sed -E 's/ \(\[#([0-9]+)\]\([^)]*\)\)$/ (#\1)/; s/\[([^]]*)\]\([^)]*\)/\1/g; s/`//g' |
             awk '{ if (length($0) > 170) { s = substr($0, 1, 170); sub(/ [^ ]*$/, "", s); print s "…" } else print }' |
             esc | sed -E 's/^- /• /' |
-            awk -v max=10 'NR <= max { print } END { if (NR > max) printf "…and %d more on the release page\n", NR - max }') || new=
+            awk -v max=10 'NR <= max { print } END { if (NR > max) printf "…and %d more in the release notes\n", NR - max }') || new=
     fi
     printf '%s' "$new"
+}
+
+# since_latest: the notes of every release a device on the previous latest release has not had: the releases (pre-
+# releases too) published after it, up to this one, newest first. A promotion lists all of them, not only this one's.
+since_latest() {
+    gh release list -R "$REPO" --limit 100 --exclude-drafts --json tagName,isPrerelease,publishedAt |
+        jq -r --arg t "$TAG" '
+            (map(select(.tagName == $t)) | .[0].publishedAt) as $at
+            | (map(select(.tagName != $t and (.isPrerelease | not) and (.tagName | startswith("v")) and .publishedAt < $at))
+               | sort_by(.publishedAt) | last | .publishedAt // "") as $prev
+            | map(select((.tagName | startswith("v")) and .publishedAt > $prev and .publishedAt <= $at))
+            | sort_by(.publishedAt) | reverse | .[].tagName' |
+        while read -r t; do gh release view "$t" -R "$REPO" --json body --jq .body; echo; done
 }
 
 case "$MODE" in
@@ -65,7 +84,9 @@ release)
         kind="New release"
         lead="Devices update with <code>mu300-update apply</code>. New installations: the installer and images on the release page; the Magisk installers follow shortly."
     fi
-    new=$(whats_new)
+    # a promotion lists what changed since the previous latest release (it may span several pre-releases); a release
+    # just published lists its own changes
+    if [ "$ACTION" = released ]; then new=$(whats_new "$(since_latest)"); else new=$(whats_new); fi
     text="<b>MU300 Linux $(printf '%s' "$TAG" | esc)</b>
 $kind
 
@@ -84,12 +105,11 @@ Magisk installers attached
 
 $nzips zips on the release page: Ubuntu 24.04 and 26.04, OpenWrt, OpenWrt with the control panel — each with kernel 5.4, 6.18 or 7.3. Install from Magisk › Modules on the device; no computer needed.
 
-<a href=\"$URL\">Release page</a> · <a href=\"https://github.com/$REPO/wiki/Installation\">Installation guide</a>"
-    new=$(whats_new)
-    [ -z "$new" ] || text="$text
+What's new: in the release message just before this one, and on the release page.
 
-<b>What's new</b>
-$new"
+<a href=\"$URL\">Release page</a> · <a href=\"https://github.com/$REPO/wiki/Installation\">Installation guide</a>"
+    # no list here: the release message (sent by the Release workflow just before the zips are built) has it, and
+    # the same list twice in a row only repeats itself
     ;;
 *) echo "usage: $0 release|zips TAG [published|released]" >&2; exit 2 ;;
 esac
