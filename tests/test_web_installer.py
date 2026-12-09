@@ -198,7 +198,8 @@ class Pages(unittest.TestCase):
             self.assertIn('../install/', s)
             self.assertIn('web-installer/app.js', s)
             self.assertIn('aria-current="page"', s)
-            self.assertEqual(s.count('https://t.me/mu300project'), 1, f'{lang}: the Telegram line of the footer')
+            self.assertEqual(s.count('"https://t.me/mu300project"'), 1, f'{lang}: the Telegram channel line of the footer')
+            self.assertEqual(s.count('"https://t.me/mu300projectchat"'), 1, f'{lang}: the Telegram group line of the footer')
             found = re.findall(r'<h2 id="([a-z-]+)"', s)
             ids = ids or found
             self.assertEqual(found, ids, lang)

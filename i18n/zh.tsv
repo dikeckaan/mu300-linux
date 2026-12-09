@@ -947,3 +947,6 @@ RESET PIN (the hole on the device), in Linux:	复位孔（设备上的小孔）�
   is the default again: OpenWrt root has none (empty), Ubuntu ubuntu/ubuntu	  恢复为默认：OpenWrt root 无密码（空），Ubuntu ubuntu/ubuntu
   pressed 5 times: restart into Android	  按 5 次：重启进入 Android
   undo a reset: mu300-reset undo   turn the pin off: mu300-reset pin off	  撤销复位：mu300-reset undo   关闭复位孔：mu300-reset pin off
+Questions and help: the Telegram group of the project: {1}	提问与帮助：本项目的 Telegram 群组：{1}
+Questions, help and chat with other users are in the project's Telegram group.	提问、求助以及与其他用户交流，请到本项目的 Telegram 群组。
+Join the Telegram group	加入 Telegram 群组

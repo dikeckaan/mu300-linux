@@ -1321,4 +1321,5 @@ echo "  $(t '  undo a reset: mu300-reset undo   turn the pin off: mu300-reset pi
 echo "  ==================================================================="
 echo
 echo "  $(t 'News and new releases are on the Telegram channel of the project, you can follow it: {1}' https://t.me/mu300project)"
+echo "  $(t 'Questions and help: the Telegram group of the project: {1}' https://t.me/mu300projectchat)"
 adb reboot </dev/null

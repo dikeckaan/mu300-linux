@@ -947,3 +947,6 @@ RESET PIN (the hole on the device), in Linux:	SIFIRLAMA DELİĞİ (cihazdaki del
   is the default again: OpenWrt root has none (empty), Ubuntu ubuntu/ubuntu	  varsayılana döner: OpenWrt root şifresiz (boş), Ubuntu ubuntu/ubuntu
   pressed 5 times: restart into Android	  5 kez basın: Android'e yeniden başlar
   undo a reset: mu300-reset undo   turn the pin off: mu300-reset pin off	  sıfırlamayı geri al: mu300-reset undo   deliği kapat: mu300-reset pin off
+Questions and help: the Telegram group of the project: {1}	Sorular ve yardım: projenin Telegram grubu: {1}
+Questions, help and chat with other users are in the project's Telegram group.	Sorular, yardım ve diğer kullanıcılarla sohbet projenin Telegram grubunda.
+Join the Telegram group	Telegram grubuna katıl
