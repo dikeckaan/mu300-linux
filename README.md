@@ -1298,6 +1298,14 @@ and would overwrite the device's storage. A normal `apk upgrade` is fine, except
 The kernel source used here is mirrored at
 [`dikeckaan/zte-ums9620-kernel-5.4.254`](https://github.com/dikeckaan/zte-ums9620-kernel-5.4.254).
 
+## Community apps
+
+Made by contributors, outside this project: not reviewed or supported here. Ask their authors for help with them.
+
+* **[UU Linker](https://www.uulinker.cn/)** by [MichaelJiangg](https://github.com/MichaelJiangg): a phone app (iOS,
+  Android test builds) for the F50 / MU300 and the U30 Air: signal, battery and speed from the stock firmware or
+  the OpenWrt panel, with home-screen widgets. (#497)
+
 ## Support the project
 
 mu300-linux is a hobby project, made by one person in Turkey in spare time. If it saved you a device or some money
