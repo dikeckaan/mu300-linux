@@ -927,7 +927,7 @@ at() {
                 printf '+CGCONTRDP: 1,5,"apn","0.0.0.0.0.0.0.0","0.0.0.0","0.0.0.0","0.0.0.0"\nOK\n'
             fi ;;
         AT+CGDATA=*) printf 'CONNECT\n' ;;
-        AT+CGPADDR=*) printf '+CGPADDR: 1,"10.1.2.3"\nOK\n' ;;
+        AT+CGPADDR=*) printf '%s\nOK\n' "${CGPADDR:-+CGPADDR: 1,\"10.1.2.3\"}" ;;
         'AT+COPS?') printf '+COPS: 0,0,"Test Net",7\nOK\n' ;;
         *) printf 'OK\n' ;;
     esac
@@ -1020,6 +1020,73 @@ at() {
         self.assertRegex(r.stdout, r'rc=1 t=[123] rdp=$', r.stderr)
         r, _ = self.lib('rc=0; fetch_addr 3 || rc=$?; echo "rc=$rc rdp=$rdp"', ADDR_AFTER=0)
         self.assertIn('rc=0 rdp=+CGCONTRDP: 1,5,"apn","10.1.2.3.255.255.255.0"', r.stdout, r.stderr)
+
+    # #495: an IPv6-only bearer (464XLAT carriers), as the reporter's modem answered: the address field is the IPv6
+    # address (only the interface identifier filled in) and its mask, the DNS servers are in the dotted IPv6 form
+    V6_ADDR = '0.0.0.0.0.0.0.0.128.0.0.0.0.0.0.0.255.255.255.255.255.255.255.255.0.0.0.0.0.0.0.0'
+    V6_DNS1 = '32.1.13.184.0.0.0.0.0.0.0.0.0.0.0.83'      # 2001:db8::53
+    V6_DNS2 = '32.1.13.184.0.0.0.0.0.0.0.0.0.0.0.84'
+    RDP_V6 = f'+CGCONTRDP: 1,5,"apn.mnc001.mcc001.gprs","{V6_ADDR}",,"{V6_DNS1}","{V6_DNS2}",,,,,0'
+    CGPADDR_V6 = '+CGPADDR: 1,"0.0.0.0.0.0.0.0.128.0.0.0.0.0.0.0"'
+
+    def test_fetch_addr_takes_an_ipv6_only_bearer(self):
+        """#495: an answer without IPv4 whose IPv6 address has an interface identifier is the address; one with an
+        all-zero IPv6 address is not (still waiting, as for 0.0.0.0)."""
+        r, _ = self.lib('rc=0; fetch_addr 3 || rc=$?; echo "rc=$rc rdp=$rdp"', ADDR_AFTER=0, RDP=self.RDP_V6)
+        self.assertIn(f'rc=0 rdp={self.RDP_V6}', r.stdout, r.stderr)
+        zero = '+CGCONTRDP: 1,5,"apn","' + '.'.join(['0'] * 32) + '",,"' + self.V6_DNS1 + '"'
+        r, _ = self.lib('rc=0; fetch_addr 3 || rc=$?; echo "rc=$rc rdp=$rdp"', ADDR_AFTER=0, RDP=zero)
+        self.assertRegex(r.stdout, r'rc=1 rdp=$', r.stderr)
+        # colon notation (+CGPIAF) too
+        colon = '+CGCONTRDP: 1,5,"apn","2001:db8:1:2::8000:0:0:0 ffff:ffff:ffff:ffff::",,"2001:db8::53"'
+        r, _ = self.lib('rc=0; fetch_addr 3 || rc=$?; echo "rc=$rc"; v6_iid_of "2001:db8:1:2::8000:0:0:0 x"',
+                        ADDR_AFTER=0, RDP=colon)
+        self.assertEqual(r.stdout.split(), ['rc=0', '8000:0:0:0'], r.stderr)
+
+    def test_fetch_addr_prefers_the_ipv4_line_of_a_dual_stack_answer(self):
+        """A dual-stack context answering one line per family, IPv6 first: the IPv4 line is the address, as before."""
+        v4 = '+CGCONTRDP: 1,5,"apn","10.1.2.3.255.255.255.0","10.1.2.1","8.8.8.8","1.1.1.1"'
+        r, _ = self.lib('rc=0; fetch_addr 3 || rc=$?; echo "rc=$rc rdp=$rdp"', ADDR_AFTER=0,
+                        RDP=f'{self.RDP_V6}\n{v4}')
+        self.assertIn(f'rc=0 rdp={v4}', r.stdout, r.stderr)
+
+    def test_ipv6_helpers(self):
+        r, _ = self.lib(f'dotted_to_v6 {self.V6_DNS1}; dotted_to_v6 2001:db8::1; echo "[$(dotted_to_v6 0.0.0.0)]"; '
+                        f'echo "[$(dotted_to_v6 {".".join(["0"] * 16)})]"; v6_iid_of {self.V6_ADDR}; '
+                        'echo "[$(v6_iid_of 10.1.2.3.255.255.255.0)]"; v6only_addr 10.1.2.3.255.255.255.0 || echo v4')
+        self.assertEqual(r.stdout.split(), ['2001:db8:0:0:0:0:0:53', '2001:db8::1', '[]', '[]', '8000:0:0:0', '[]',
+                                            'v4'], r.stderr)
+
+    def test_an_ipv6_only_bearer_comes_up(self):
+        """#495: netifd mode prints no IP and V6ONLY=1, the DNS servers in colon notation and the interface identifier
+        (from +CGPADDR, or from +CGCONTRDP when +CGPADDR has none); an IPv4 bearer prints V6ONLY=0 as before."""
+        env = dict(MU300_NETIFD=1, MU300_AT_DEV='/dev/null', MU300_URC_LOG=self.tmp / 'none', MU300_CFUN_WAIT=0,
+                   CEREG='+CEREG: 2,1,"1A2B","0123ABCD",7', ADDR_AFTER=1)
+        for cgpaddr in (self.CGPADDR_V6, '+CGPADDR: 1'):
+            with self.subTest(cgpaddr=cgpaddr):
+                r, _ = self.lib('up_locked', RDP=self.RDP_V6, CGPADDR=cgpaddr, **env)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertIn('IP=\nPREFIX=\nDNS1=2001:db8:0:0:0:0:0:53\nDNS2=2001:db8:0:0:0:0:0:54\n'
+                              'IID6=8000:0:0:0\nV6ONLY=1\n', r.stdout)
+                self.assertIn('IPv6-only bearer', (self.tmp / 'run' / 'mu300' / 'radio.log').read_text())
+        r, _ = self.lib('up_locked', **env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('IP=10.1.2.3\nPREFIX=24\nDNS1=8.8.8.8\nDNS2=1.1.1.1\nIID6=\nV6ONLY=0\n', r.stdout)
+
+    def test_the_ubuntu_dial_of_an_ipv6_only_bearer_sets_no_ipv4(self):
+        """#495, the systemd path: no IPv4 address and no IPv4 default route on the bearer; IPv6 by v6_up."""
+        self.stub('ip', 'echo "ip $*" >> "$STUBLOG/ipcalls"')
+        for n in ('ethtool', 'nft', 'sysctl', 'resolvectl'):
+            self.stub(n, 'cat >/dev/null 2>&1 || true')
+        r, _ = self.lib('v6_up() { echo "v6_up $1" >> "$STUBLOG/ipcalls"; }; led_up() { :; }; up_locked',
+                        MU300_AT_DEV='/dev/null', MU300_URC_LOG=self.tmp / 'none', MU300_CFUN_WAIT=0,
+                        CEREG='+CEREG: 2,1,"1A2B","0123ABCD",7', ADDR_AFTER=1, RDP=self.RDP_V6,
+                        CGPADDR=self.CGPADDR_V6, MU300_VPN_UPLINK='true', MU300_TTL_CMD='true')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        calls = (self.tmp / 'ipcalls').read_text().splitlines()
+        self.assertIn('v6_up 8000:0:0:0', calls)
+        self.assertFalse([c for c in calls if c.startswith(('ip addr add', 'ip route replace default'))], calls)
+        self.assertIn('mobile data up on sipa_eth0 (IPv6 only)', r.stdout)
 
     def test_address_after_one_cgact_reassert(self):
         """up (netifd mode): no AT+CGACT? first, one idempotent CGACT=1 reassert when the address is late, never
@@ -1596,7 +1663,7 @@ at() {
             [ "${CGACT:-}" != none ] || return 1
             printf '%b\n' "${CGACT:-+CGACT:1,1\nOK}" ;;
         'AT+CFUN?') printf '+CFUN: 1\nOK\n' ;;
-        AT+CGPADDR=*) printf '+CGPADDR: 1,"10.1.2.3"\nOK\n' ;;
+        AT+CGPADDR=*) printf '%s\nOK\n' "${CGPADDR:-+CGPADDR: 1,\"10.1.2.3\"}" ;;
         *) printf 'OK\n' ;;
     esac
 }
@@ -1679,6 +1746,33 @@ up() { at UP; }
         # active with the address: nothing
         r, sent = self.watch(2)
         self.assertNotIn('UP', sent)
+
+    def test_watch_keeps_an_ipv6_only_bearer(self):
+        """#495: an IPv6-only bearer never has IPv4 on the interface; the watchdog redialled it every minute. Alive
+        while the interface is up and the context has IPv6 and no IPv4; redialled as before otherwise."""
+        self.stub('ip', 'case "$*" in "link show"*) [ -n "$LINKDOWN" ] || '
+                        'echo "5: sipa_eth0: <POINTOPOINT,NOARP,UP,LOWER_UP> mtu 1400" ;; esac')
+        v6 = '+CGPADDR: 1,"0.0.0.0.0.0.0.0.128.0.0.0.0.0.0.0"'
+        def run(cgpaddr, linkdown=''):
+            r, sent = self.lib('watch', modem=self.WATCH_MODEM, MU300_AT_DEV='/dev/null', MU300_WATCH_INTERVAL='0',
+                               MU300_WATCH_ROUNDS='3', CGPADDR=cgpaddr, LINKDOWN=linkdown)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return r, [s.split(' ', 1)[1] for s in sent]
+        r, sent = run(v6)
+        self.assertNotIn('UP', sent, r.stderr)
+        self.assertNotIn('mobile data lost', r.stderr)
+        # colon notation too
+        r, sent = run('+CGPADDR: 1,"2001:db8:1:2:8000:0:0:0"')
+        self.assertNotIn('UP', sent, r.stderr)
+        # the context has IPv4 (again) and the interface none: the old two rounds
+        r, sent = run('+CGPADDR: 1,"10.1.2.3","0.0.0.0.0.0.0.0.128.0.0.0.0.0.0.0"')
+        self.assertEqual(sent.count('UP'), 1, sent)
+        # the interface is down: the same
+        r, sent = run(v6, linkdown='1')
+        self.assertEqual(sent.count('UP'), 1, sent)
+        # no IPv6 address in the context either
+        r, sent = run('+CGPADDR: 1,"0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0"')
+        self.assertEqual(sent.count('UP'), 1, sent)
 
     # FINDINGS 176: a context that is up with the right address, and no downlink. The interface's counters live in
     # $MU300_SYS_NET; every AT+CGACT? (one per round) adds $TXSTEP sent and $RXSTEP received packets. bounded (the
