@@ -97,7 +97,7 @@ $lead"
 $new"
     text="$text
 
-<a href=\"$URL\">Release page</a> ($nassets files: images, kernels 5.4 / 6.18 / 7.3, installer) · <a href=\"https://github.com/$REPO/wiki/Home\">Wiki</a> · <a href=\"https://kaandikec.com/mu300-linux/\">Site</a>"
+<a href=\"$URL\">Release page</a> ($nassets files: images, kernels 5.4 / 6.18 / 7.3, installer) · <a href=\"https://github.com/$REPO/wiki/Home\">Wiki</a> · <a href=\"https://kaandikec.com/mu300-linux/\">Site</a> · <a href=\"https://t.me/mu300projectchat\">Questions: the group</a>"
     ;;
 zips)
     text="<b>MU300 Linux $(printf '%s' "$TAG" | esc)</b>
@@ -107,7 +107,7 @@ $nzips zips on the release page: Ubuntu 24.04 and 26.04, OpenWrt, OpenWrt with t
 
 What's new: in the release message just before this one, and on the release page.
 
-<a href=\"$URL\">Release page</a> · <a href=\"https://github.com/$REPO/wiki/Installation\">Installation guide</a>"
+<a href=\"$URL\">Release page</a> · <a href=\"https://github.com/$REPO/wiki/Installation\">Installation guide</a> · <a href=\"https://t.me/mu300projectchat\">Questions: the group</a>"
     # no list here: the release message (sent by the Release workflow just before the zips are built) has it, and
     # the same list twice in a row only repeats itself
     ;;
