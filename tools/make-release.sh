@@ -388,8 +388,10 @@ first with \`./install.sh --check\`.
 > [!WARNING]
 > **Installed v2026.12.07.1, v2026.12.08.1, .2 or .3? Run one command before updating.** Those images shipped their
 > files as uid 1001, the build machine's user, so \`mu300-update\` does not trust the release key and refuses every
-> update. Over SSH, as root: \`chown root:root /opt/mu300/lib/release.pub\`, then \`mu300-update apply\` (or the
-> update button). The update puts every other file back to root. On Ubuntu, add no new user before that: the first
+> update. Over SSH, as root: \`chown root:root /opt/mu300/lib/release.pub\`, then
+> \`MU300_RELEASE=$TAG mu300-update apply\` (or pick $TAG in the panel): while this release is a pre-release, a plain
+> \`mu300-update apply\` takes the latest one, which may still be an affected release. The update puts every other
+> file back to root. On Ubuntu, add no new user before that: the first
 > one gets uid 1001 and would own system files. (#558)
 
 | file | contents |
