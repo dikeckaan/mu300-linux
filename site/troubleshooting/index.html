@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("mu300-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<title>Troubleshooting MU300 Linux on the ZTE F50 / MU300 and U30 Air</title>
-<meta name="description" content="Fixes for common problems with Linux on the ZTE F50 / MU300 and U30 Air: the installer, no USB address, no internet, falling back to Android, OpenWrt on kernel 5.4, slow downloads and known issues.">
+<title>Troubleshooting MU300 Linux on the ZTE F50 / MU300, U30 Air and V50</title>
+<meta name="description" content="Fixes for common problems with Linux on the ZTE F50 / MU300, U30 Air and V50: the installer, no USB address, no internet, falling back to Android, OpenWrt on kernel 5.4, slow downloads and known issues.">
 <link rel="canonical" href="https://kaandikec.com/mu300-linux/troubleshooting/">
 <link rel="alternate" hreflang="en" href="https://kaandikec.com/mu300-linux/troubleshooting/">
 <link rel="alternate" hreflang="tr" href="https://kaandikec.com/mu300-linux/tr/troubleshooting/">
@@ -13,8 +13,8 @@
 <link rel="alternate" hreflang="x-default" href="https://kaandikec.com/mu300-linux/troubleshooting/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MU300 Linux">
-<meta property="og:title" content="Troubleshooting MU300 Linux on the ZTE F50 / MU300 and U30 Air">
-<meta property="og:description" content="Fixes for common problems with Linux on the ZTE F50 / MU300 and U30 Air: the installer, no USB address, no internet, falling back to Android, OpenWrt on kernel 5.4, slow downloads and known issues.">
+<meta property="og:title" content="Troubleshooting MU300 Linux on the ZTE F50 / MU300, U30 Air and V50">
+<meta property="og:description" content="Fixes for common problems with Linux on the ZTE F50 / MU300, U30 Air and V50: the installer, no USB address, no internet, falling back to Android, OpenWrt on kernel 5.4, slow downloads and known issues.">
 <meta property="og:url" content="https://kaandikec.com/mu300-linux/troubleshooting/">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://kaandikec.com/mu300-linux/assets/img/og-image.png">
@@ -22,8 +22,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A 5G pocket hotspot with two rooms, one for Android and one for Linux">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Troubleshooting MU300 Linux on the ZTE F50 / MU300 and U30 Air">
-<meta name="twitter:description" content="Fixes for common problems with Linux on the ZTE F50 / MU300 and U30 Air: the installer, no USB address, no internet, falling back to Android, OpenWrt on kernel 5.4, slow downloads and known issues.">
+<meta name="twitter:title" content="Troubleshooting MU300 Linux on the ZTE F50 / MU300, U30 Air and V50">
+<meta name="twitter:description" content="Fixes for common problems with Linux on the ZTE F50 / MU300, U30 Air and V50: the installer, no USB address, no internet, falling back to Android, OpenWrt on kernel 5.4, slow downloads and known issues.">
 <meta name="twitter:image" content="https://kaandikec.com/mu300-linux/assets/img/og-image.png">
 <meta name="theme-color" content="#f3f6fa" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1520" media="(prefers-color-scheme: dark)">
@@ -138,7 +138,7 @@ adb shell su -c id</code></pre><p>The device should be listed as <code>device</c
 
 <section id="kernel-618">
 <h3>Back in Android without asking, on kernel 6.18</h3>
-<p>On some boards 6.18 hangs in its first seconds now and then (the README measured about one start in 20 on one board; the latest release notes saw 2 in 50 on one board and none in 100 on another, and none in 100 on 7.2). The device then falls back to Android, unless Linux is locked, in which case it starts Linux again. Start Linux again with <code>su -c mu300-linux</code> or the Magisk module's Action button, or switch to 7.2 or 5.4. Details: <a href="https://github.com/dikeckaan/mu300-linux/blob/main/docs/FINDINGS.md">FINDINGS 31m</a>.</p>
+<p>On some boards 6.18 hangs in its first seconds now and then (the README measured about one start in 20 on one board; the latest release notes saw 2 in 50 on one board and none in 100 on another, and none in 100 on 7.2). The device then falls back to Android, unless Linux is locked, in which case it starts Linux again. Start Linux again with <code>su -c mu300-linux</code> or the Magisk module's Action button, or switch to 7.3 or 5.4. Details: <a href="https://github.com/dikeckaan/mu300-linux/blob/main/docs/FINDINGS.md">FINDINGS 31m</a>.</p>
 </section>
 
 <section id="android-after-update">

@@ -90,6 +90,8 @@ done
 for c in $(cat $R/opt/mu300/lib/path-commands); do ln -sfn /opt/mu300/bin/$c $R/usr/local/bin/$c; done
 # no graphical/serial login noise on a headless dongle; keep ttyS1 console for debugging
 ln -sfn /dev/null $R/etc/systemd/system/getty@tty1.service
+# The settings as the release brings them, for mu300-reset (the reset pin held 10 s): before the manifest, which lists them
+sh $R/opt/mu300/bin/mu300-reset pack $R ubuntu || exit 1
 # The manifest of the image: every file it holds, with type, mode, owner, size and sha256 (tools/image-manifest.py has
 # the format and makes the same lines from the tarball; make-release.sh holds the two against each other). The next
 # update reads it to tell the image's files from the user's. Last, when nothing in $R changes any more.

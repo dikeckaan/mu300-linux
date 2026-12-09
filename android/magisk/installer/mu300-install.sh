@@ -262,6 +262,11 @@ detect_device() {
     # the ZTE V50 (experimental, FINDINGS 95): exactly V50 / MU3351 on ums9620, and never under another name -
     # MU300_DEVICE (f50 or u30air only) cannot make it another device, and nothing makes another device a V50
     case $_m in
+        "MU5352 / MU5352")
+            [ "$(getprop ro.board.platform)" = ums9620 ] || die 'M3/MU5352 requires the ums9620 platform'
+            [ -z "${MU300_DEVICE:-}" ] || [ "$MU300_DEVICE" = u30air ] || die 'M3/MU5352 requires the u30air hardware profile'
+            DEVICE=u30air
+            say 'ZTE M3 (MU5352): U30 Air hardware profile' ;;
         "V50 / MU3351"|*" / MU3351"|"V50 / "*)
             [ "$_m" = "V50 / MU3351" ] && [ "$(getprop ro.board.platform)" = ums9620 ] ||
                 die "$(t 'This looks like a ZTE V50 but is not one this installer knows (model V50, device MU3351, platform ums9620): {1}' "$_m")"
@@ -351,7 +356,7 @@ payload_unpack() {  # the two payload files copied out of the zip into W, and on
     tar -xzf "$W/kernel.tar.gz" -C "$W/kernel" && rm -f "$W/kernel.tar.gz" || die "$(t 'could not unpack the kernel bundle')"
     KB=$W/kernel
     if [ "$DEVICE" = v50 ] && ! grep -qw v50 "$KB/devices" 2>/dev/null; then
-        die "$(t 'The ZTE V50 runs only a mainline kernel of a release that knows it: take the zip for kernel 6.18, 7.2 or 7.3 (of a newer release if this one has none)')"
+        die "$(t 'The ZTE V50 runs only a mainline kernel of a release that knows it: take the zip for kernel 6.18 or 7.3 (of a newer release if this one has none)')"
     fi
     grep -qw "$DEVICE" "$KB/devices" 2>/dev/null || die "$(t 'this kernel does not support the {1}' "$DEVICE")"
 }
@@ -514,7 +519,7 @@ plan_choices() {
     case $_after in *ubuntu*openwrt*|*openwrt*ubuntu*) _need=$NEED_BOTH ;; *) _need=$(need_for "$OS") ;; esac
     [ "$TARGET_SIZE" -ge "$_need" ] || die "$(t 'that choice needs about {1} MiB and this device has {2} MiB of free space' "$((_need / 1048576))" "$((TARGET_SIZE / 1048576))")"
     if [ "$KERNEL" = 5.4 ] && case " $HAVE_SYSTEMS " in *" ubuntu "*) [ "$HAVE_UBUNTU" = 26.04 ] ;; *) false ;; esac; then
-        die "$(t 'Ubuntu 26.04 is installed, and it needs a mainline kernel (6.18, 7.2 or 7.3): use a zip with one of those kernels, or MU300_MODE=wipe.')"
+        die "$(t 'Ubuntu 26.04 is installed, and it needs a mainline kernel (6.18 or 7.3): use a zip with one of those kernels, or MU300_MODE=wipe.')"
     fi
     sd_kernel_ok "$KB" || die "$(t 'this kernel cannot read the SD card; use a newer zip')"
     # Never back to an older release by itself: the new image does the carrying over, and one from before the first
