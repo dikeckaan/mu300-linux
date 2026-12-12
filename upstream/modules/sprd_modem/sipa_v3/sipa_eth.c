@@ -363,7 +363,9 @@ static int sipa_eth_probe(struct platform_device *pdev)
 	char ifname[IFNAMSIZ];
 	int ret;
 
-	if (pdev->dev.of_node && !pdata) {
+	/* MU300: always from the DT. After an rmmod, platform_data still points at the freed devm allocation of the
+	 * previous probe, so a reloaded module read garbage src_id/netid (open nic_id 22, -EINVAL). */
+	if (pdev->dev.of_node) {
 		ret = sipa_eth_parse_dt(&pdata, &pdev->dev);
 		if (ret) {
 			pr_err("failed to parse device tree, ret=%d\n", ret);
@@ -416,9 +418,16 @@ static int sipa_eth_probe(struct platform_device *pdev)
 	netif_carrier_off(netdev);
 	platform_set_drvdata(pdev, sipa_eth);
 
+	/* MU300: an older sipa_eth's remove left its attribute files behind: clear them, or a reloaded probe fails
+	 * with -EEXIST after registering the netdev (unnamed group: missing files are ignored) */
+	sysfs_remove_group(&pdev->dev.kobj, &sipa_eth_attribute_group);
 	ret = sysfs_create_group(&pdev->dev.kobj, &sipa_eth_attribute_group);
-	if (ret)
+	if (ret) {
+		platform_set_drvdata(pdev, NULL);
+		unregister_netdev(netdev);
+		free_netdev(netdev);
 		return ret;
+	}
 
 #ifdef CONFIG_DEBUG_FS
 	sipa_eth_debugfs_mknod(root, (void *)sipa_eth);
@@ -431,6 +440,7 @@ static void sipa_eth_remove(struct platform_device *pdev)
 {
 	struct sipa_eth *sipa_eth = platform_get_drvdata(pdev);
 
+	sysfs_remove_group(&pdev->dev.kobj, &sipa_eth_attribute_group);
 	unregister_netdev(sipa_eth->netdev);
 	free_netdev(sipa_eth->netdev);
 	platform_set_drvdata(pdev, NULL);
@@ -535,6 +545,7 @@ static int sipa_eth_debugfs_mknod(void *root, void *data)
 static void __init sipa_eth_debugfs_init(void)
 {
 #ifdef CONFIG_DEBUG_FS
+	debugfs_lookup_and_remove(SIPA_ETH_IFACE_PREF, NULL);
 	root = debugfs_create_dir(SIPA_ETH_IFACE_PREF, NULL);
 	if (!root)
 		pr_err("failed to create sipa_eth debugfs dir\n");
@@ -551,6 +562,9 @@ static int __init sipa_eth_init(void)
 static void __exit sipa_eth_exit(void)
 {
 	platform_driver_unregister(&sipa_eth_driver);
+#ifdef CONFIG_DEBUG_FS
+	debugfs_remove(root);
+#endif
 }
 
 module_init(sipa_eth_init);
