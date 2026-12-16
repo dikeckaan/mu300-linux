@@ -1,0 +1,194 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_Hans\n"
+
+msgid "%d h"
+msgstr "%d 小时"
+
+msgid "%d min"
+msgstr "%d 分"
+
+msgid "%s ago"
+msgstr "%s 前"
+
+msgid "(design capacity %d mAh)"
+msgstr "（设计容量 %d mAh）"
+
+msgid "(kernel 3A mode: disabled)"
+msgstr "（内核 3A 模式：未启用）"
+
+msgid "(kernel 3A mode: enabled)"
+msgstr "（内核 3A 模式：已启用）"
+
+msgid "3A input"
+msgstr "3A 输入"
+
+msgid "About %s available"
+msgstr "约 %s 可用"
+
+msgid "About %s to full"
+msgstr "约 %s 至充满"
+
+msgid "Apply threshold"
+msgstr "应用阈值"
+
+msgid "Bars"
+msgstr "柱状"
+
+msgid "Battery"
+msgstr "电池"
+
+msgid "Battery temperature"
+msgstr "电池温度"
+
+msgid "Charge / discharge"
+msgstr "充放电"
+
+msgid "Charge current limit"
+msgstr "充电电流上限"
+
+msgid "Charger"
+msgstr "充电器"
+
+msgid "Charger type"
+msgstr "充电器类型"
+
+msgid "Charging"
+msgstr "充电中"
+
+msgid "Charging period"
+msgstr "充电时段"
+
+msgid "Charging to %d%%"
+msgstr "正在充电至 %d%%"
+
+msgid "Collecting battery data…"
+msgstr "正在采集电量数据…"
+
+msgid "Current"
+msgstr "电流"
+
+msgid "Curve"
+msgstr "曲线"
+
+msgid "Discharging"
+msgstr "放电中"
+
+msgid "Estimated from the last 2 minutes of average charge current"
+msgstr "按近 2 分钟平均充电电流估算"
+
+msgid "Estimated from the last 2 minutes of average discharge current, with a 10% reserve"
+msgstr "按近 2 分钟平均放电电流估算，含 10% 缓冲"
+
+msgid "Fully charged"
+msgstr "已充满"
+
+msgid "Health"
+msgstr "健康度"
+
+msgid "Input current limit"
+msgstr "输入限流"
+
+msgid "Last charged to %d%%"
+msgstr "上次充电至 %d%%"
+
+msgid "MU300 battery"
+msgstr "MU300 电池"
+
+msgid "Management"
+msgstr "管理"
+
+msgid "Master switch"
+msgstr "插件总开关"
+
+msgid "More"
+msgstr "更多"
+
+msgid "More information"
+msgstr "更多信息"
+
+msgid "No"
+msgstr "否"
+
+msgid "No charging record"
+msgstr "暂无充电记录"
+
+msgid "Not charging"
+msgstr "未充电"
+
+msgid "Now"
+msgstr "当前"
+
+msgid "PD negotiated %s"
+msgstr "已协商 PD %s"
+
+msgid "Plugin takeover"
+msgstr "插件接管"
+
+msgid "Power draw"
+msgstr "功率"
+
+msgid "Release thermal limit"
+msgstr "解除温控限制"
+
+msgid "Save failed"
+msgstr "保存失败"
+
+msgid "Show battery temperature"
+msgstr "显示电池温度"
+
+msgid "Thermal charge limit"
+msgstr "温控限充"
+
+msgid "Thermal threshold"
+msgstr "温控阈值"
+
+msgid "Threshold applied."
+msgstr "阈值已应用。"
+
+msgid "USB PD"
+msgstr "USB PD"
+
+msgid "USB PD calls mu300-usb pd. With a kernel carrying the PD 3A and 3A-charging patches this 3A input switch is usually not needed; it is a backup that forces a 3 A input-current limit (master on, capable source, may exceed the PD/BC1.2 negotiated value). On a stock kernel the driver still caps charge current at 1.98 A."
+msgstr "USB PD：调用 mu300-usb pd。内核已含 PD 3A 与 3A 充电补丁时，通常不需要打开 3A 输入；本开关是强制输入限流 3A 的备份（需总开关开启、3A 电源，可能超过 PD/BC1.2 协商值）。原生内核下驱动充电电流仍上限 1.98A。"
+
+msgid "Unable to read battery information."
+msgstr "无法读取电池信息。"
+
+msgid "Voltage"
+msgstr "电压"
+
+msgid "With the master switch off, the native mu300-power guard (45/40 °C) and the 2 A input limit are restored. At the default 45 °C the native guard is used; any other threshold, thermal off or release lets this plugin take over charging."
+msgstr "总开关关闭后恢复 mu300-power 原生温控（45/40°C）并恢复 2A 输入。默认为 45°C 时由原生逻辑处理；自定义阈值、关闭温控或解除限制时由本插件接管充电。"
+
+msgid "Yes"
+msgstr "是"
+
+msgid "invalid limit"
+msgstr "温度阈值无效"
+
+msgid "invalid switch value"
+msgstr "开关值无效"
+
+msgid "limit must be 20-80"
+msgstr "阈值必须在 20–80 之间"
+
+msgid "mu300-power thermal guard"
+msgstr "mu300-power 温控"
+
+msgid "native"
+msgstr "原生工作"
+
+msgid "not enabled"
+msgstr "未启用"
+
+msgid "off / taken over"
+msgstr "关闭/被接管"
+
+msgid "°C (20–80, default 45)"
+msgstr "°C（20–80，默认 45）"
+
+
+msgid "Manage MU300 battery"
+msgstr "管理 MU300 电池"

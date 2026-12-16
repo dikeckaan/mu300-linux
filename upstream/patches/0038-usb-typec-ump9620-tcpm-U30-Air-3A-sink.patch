@@ -1,0 +1,25 @@
+From: LittleNineTails <LittleNineTails@users.noreply.github.com>
+Subject: [PATCH] usb: typec: tcpm: UMP9620 U30 Air PD sink asks for 3 A
+
+The U30 Air's UMP9620 TCPM driver limits the sink PDO and the accepted input
+current to 2 A.  A 5 V / 3 A PD charger is therefore only asked for 2 A even
+though the battery accepts up to 3 A (see the bq256xx 3 A patch).
+
+Raise UMP9620_SINK_MAX_MA to 3000 mA.  The port still requests only 5 V; the
+U30 Air charger-manager input voltage limit remains 6.5 V.  The 3 A input
+button in the optional battery app remains a fallback for sources that do not
+negotiate 3 A.
+
+The upstream PD implementation is marked experimental; this changes the PD
+contract only when PD is enabled (`mu300-usb pd on`, off by default).
+--- a/drivers/usb/typec/tcpm/ump9620-tcpc.c
++++ b/drivers/usb/typec/tcpm/ump9620-tcpc.c
+@@ -163,7 +163,7 @@
+ #define EFUSE_CC1_SHIFT			1
+ #define EFUSE_CC2_SHIFT			11
+ 
+-#define UMP9620_SINK_MAX_MA		2000	/* what the charger takes from a DCP */
++#define UMP9620_SINK_MAX_MA		3000	/* what the charger takes from a DCP */
+ #define UMP9620_SOURCE_MA		400	/* ZTE's source PDO */
+ 
+ struct ump9620_tcpc {

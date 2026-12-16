@@ -1,0 +1,1 @@
+{"luci-app-mu300-battery": {"description": "Manage MU300 battery", "read": {"ubus": {"mu300battery": ["status"]}}, "write": {"ubus": {"mu300battery": ["set"]}}}}

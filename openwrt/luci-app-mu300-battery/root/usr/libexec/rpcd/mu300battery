@@ -1,0 +1,91 @@
+#!/bin/sh
+case "$1:$2" in
+list:) printf '%s\n' '{"status":{},"set":{"master":1,"show_temp":1,"thermal":1,"limit":45,"release":0,"pd":0,"input_3a":0}}' ;;
+call:status)
+ . /usr/share/libubox/jshn.sh
+ . /etc/mu300/battery.conf 2>/dev/null || true
+ MASTER=${MASTER:-1}; SHOW_TEMP=${SHOW_TEMP:-1}; THERMAL=${THERMAL:-1}; LIMIT=${LIMIT:-45}; RELEASE=${RELEASE:-0}; PD=${PD:-0}; INPUT_3A=${INPUT_3A:-0}
+ B=/sys/class/power_supply/sc27xx-fgu
+ json_init
+ json_add_boolean master "$([ "$MASTER" = 1 ] && echo 1 || echo 0)"
+ json_add_boolean show_temp "$([ "$SHOW_TEMP" = 1 ] && echo 1 || echo 0)"
+ json_add_boolean thermal "$([ "$THERMAL" = 1 ] && echo 1 || echo 0)"
+ json_add_int limit "$LIMIT"
+ json_add_boolean release "$([ "$RELEASE" = 1 ] && echo 1 || echo 0)"
+ json_add_boolean input_3a "$([ "$INPUT_3A" = 1 ] && echo 1 || echo 0)"
+ _rev=$(cat /sys/class/typec/port0/usb_power_delivery_revision 2>/dev/null)
+ case $_rev in ''|0.0) _pdact=0 ;; *) _pdact=1 ;; esac
+ json_add_boolean pd "$_pdact"
+ json_add_boolean pd_config "$([ "$PD" = 1 ] && echo 1 || echo 0)"
+ json_add_boolean pd_active "$_pdact"
+ json_add_string pd_revision "$_rev"
+ _k3a=$(cat /sys/module/bq256xx_charger/parameters/u30air_3a 2>/dev/null)
+ json_add_string kernel_3a "$_k3a"
+ for _f in capacity temp voltage_now current_now health status; do
+   _v=$(cat "$B/$_f" 2>/dev/null)
+   case $_f in
+     capacity|temp|voltage_now|current_now) case $_v in ''|-|*[!0-9-]*) ;; *) json_add_int "$_f" "$_v" ;; esac ;;
+     *) json_add_string "$_f" "$(printf '%s' "$_v" | sed 's/\\/\\\\/g; s/"/\\"/g')" ;;
+   esac
+ done
+ _des=$(cat "$B/charge_full_design" 2>/dev/null)
+ case $_des in ''|*[!0-9]*) ;; *) json_add_int charge_full_design "$_des" ;; esac
+ CH=
+ for d in /sys/class/power_supply/*; do
+   case ${d##*/} in *bq256*) CH=$d ;; esac
+ done
+ [ -n "$CH" ] || for d in /sys/class/power_supply/*; do [ "$(cat "$d/type" 2>/dev/null)" = USB ] && CH=$d; done
+ if [ -n "$CH" ]; then
+   for _f in charge_type status online usb_type input_current_limit constant_charge_current health; do
+     _v=$(cat "$CH/$_f" 2>/dev/null)
+     case $_f in
+       charge_type|status|health) json_add_string "charger_$_f" "$(printf '%s' "$_v" | sed 's/\\/\\\\/g; s/"/\\"/g')" ;;
+       *) json_add_string "charger_$_f" "$(printf '%s' "$_v" | sed 's/\\/\\\\/g; s/"/\\"/g')" ;;
+     esac
+   done
+ fi
+ [ -e /run/mu300/power/switch-failed ] && json_add_boolean base_guard_off 1 || json_add_boolean base_guard_off 0
+ [ -e /run/mu300-battery/guard-taken ] || [ -e /run/mu300-battery/we-off ] && json_add_boolean takeover 1 || json_add_boolean takeover 0
+ if [ -r /run/mu300-battery/history ]; then
+   json_add_string history "$(tail -n 120 /run/mu300-battery/history | tr '\n' ';')"
+ fi
+ _level=/mnt/mu300-disk/extra/mu300-battery/level-history
+ [ -r "$_level" ] || _level=/run/mu300-battery/level-history
+ if [ -r "$_level" ]; then
+   json_add_string level_history "$(tail -n 288 "$_level" | tr '\n' ';')"
+ fi
+ json_dump ;;
+call:set)
+ . /usr/share/libubox/jshn.sh
+ . /etc/mu300/battery.conf 2>/dev/null || true
+ MASTER=${MASTER:-1}; SHOW_TEMP=${SHOW_TEMP:-1}; THERMAL=${THERMAL:-1}; LIMIT=${LIMIT:-45}; RELEASE=${RELEASE:-0}; PD=${PD:-0}; INPUT_3A=${INPUT_3A:-0}
+ request='{}'; IFS= read -r request || :; [ -n "$request" ] || request='{}'
+ json_load "$request"
+ json_get_var v_master master; [ -n "${v_master:-}" ] && MASTER=$v_master
+ json_get_var v_show show_temp; [ -n "${v_show:-}" ] && SHOW_TEMP=$v_show
+ json_get_var v_thermal thermal; [ -n "${v_thermal:-}" ] && THERMAL=$v_thermal
+ json_get_var v_limit limit; [ -n "${v_limit:-}" ] && LIMIT=$v_limit
+ json_get_var v_release release; [ -n "${v_release:-}" ] && RELEASE=$v_release
+ json_get_var v_pd pd; [ -n "${v_pd:-}" ] && PD=$v_pd
+ json_get_var v_input_3a input_3a; [ -n "${v_input_3a:-}" ] && INPUT_3A=$v_input_3a
+ for pair in "MASTER:$MASTER" "SHOW_TEMP:$SHOW_TEMP" "THERMAL:$THERMAL" "RELEASE:$RELEASE" "PD:$PD" "INPUT_3A:$INPUT_3A"; do
+   _v=${pair#*:}; case $_v in 0|1) ;; *) echo '{"error":"invalid switch value"}'; exit 0 ;; esac
+ done
+ case $LIMIT in ''|*[!0-9]*) echo '{"error":"invalid limit"}'; exit 0 ;; esac
+ [ "$LIMIT" -ge 20 ] && [ "$LIMIT" -le 80 ] || { echo '{"error":"limit must be 20-80"}'; exit 0; }
+ umask 077
+ cat > /etc/mu300/battery.conf <<CONF
+MASTER=$MASTER
+SHOW_TEMP=$SHOW_TEMP
+THERMAL=$THERMAL
+LIMIT=$LIMIT
+RELEASE=$RELEASE
+PD=$PD
+INPUT_3A=$INPUT_3A
+CONF
+ chmod 600 /etc/mu300/battery.conf
+ if [ "$PD" = 1 ]; then /opt/mu300/bin/mu300-usb pd on >/dev/null 2>&1 || true; else /opt/mu300/bin/mu300-usb pd off >/dev/null 2>&1 || true; fi
+ if [ "$MASTER" = 1 ]; then /etc/init.d/mu300-battery restart >/dev/null 2>&1 || true; else /etc/init.d/mu300-battery stop >/dev/null 2>&1 || true; fi
+ echo '{"ok":true}' ;;
+*) exit 1 ;;
+esac
