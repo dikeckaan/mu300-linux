@@ -12011,19 +12011,21 @@ board. A cleared mask (`AT+SPLBAND=1,0,0,0,0,0`) reads back as the modem's own f
 |---|---|---|---|
 | F50 | W25.39.4 | `0,482,0,149,0` | 1,3,5,8,34,38,39,40,41 |
 | U30 Air | W25.30.2 | `0,2018,2057,2271,2` | 1,2,3,4,5,7,8,12,17,20,28,34,38,39,40,41,42,43,66 |
+| U30 Air | W25.13.5 (#387), W25.24.1, W26.25.1 | `0,450,0,149,0` | 1,3,5,8,34,39,40,41 |
 
-So the U30 Air could not lock B2, B4, B7, B12, B17, B20, B28, B42, B43 or B66, and `get` listed all 19 bands of an
-automatic modem as `locked` (the page still said "Automatic" by counting candidates).
+So the U30 Air on W25.30.2 could not lock B2, B4, B7, B12, B17, B20, B28, B42, B43 or B66, and `get` listed all 19
+bands of an automatic modem as `locked` (the page still said "Automatic" by counting candidates).
 
-The table is now picked per board (`mu300-device`: `u30air`, anything else the F50's), and becomes the panel's LTE
-candidates (`caps.lte`), the apply filter, the boot replay's filter, and the "automatic" test of the reset and replay
-read-backs (every band of the table present, or an empty mask). `get` reports the read-back as it is, except that
-one holding the whole table is reported as nothing locked.
+The table is now picked per board (`mu300-device`: `u30air`, anything else the F50's), and on the U30 Air per modem
+firmware (one not measured gets the table of W25.30.2). It becomes the panel's LTE candidates (`caps.lte`), the apply
+filter, the boot replay's filter, and the "automatic" test of the reset and replay read-backs (every band of the table
+present, or an empty mask). `get` reports the read-back as it is, except that one holding the whole table is reported
+as nothing locked.
 
 **Why fixed and not learned from a read-back** (#387 learned it whenever no lock was saved): a read-back taken
 while a lock sits in the modem's NV -- left by Android, by the stock UI, by a hand-sent AT command, or by a wiped
 state directory -- would become "the table", and that lock would then read as automatic and pass every reset and
-replay check (`0,450,0,149,0`, a lock on the F50's list less B38, is exactly that on the U30 Air). Learning only
+replay check (`0,450,0,149,0`, a lock on the F50's list less B38, is exactly that on W25.30.2). Learning only
 after an explicit clear and radio restart avoids that, but the learned file lives in the state directory on the
 SD card or eMMC, which can move to the other board, and needs a reset before the U30's bands show at all. A fixed
 table per board writes nothing to flash and cannot mistake a lock for the table.

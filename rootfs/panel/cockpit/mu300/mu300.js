@@ -387,8 +387,8 @@
      * (mu300-lock-replay.service sends the saved locks again at every boot unless "apply at startup" is off). A change
      * runs in the background and restarts the modem's protocol stack (half a minute without cellular), EN-DC and the
      * startup switch excepted; the reading is cached and taken again on demand. Mode and band locks stay in the modem
-     * (Android too). */
-    var NR_CAND = [ 1, 5, 6, 8, 28, 41, 78 ], LTE_CAND = [ 1, 3, 5, 8, 34, 38, 39, 40, 41 ];
+     * (Android too). The candidates until the modem's own are read; n6 is supported, but the band lock cannot carry it. */
+    var NR_CAND = [ 1, 5, 8, 28, 41, 78 ], LTE_CAND = [ 1, 3, 5, 8, 34, 38, 39, 40, 41 ];
     function bandList(s) {
         return String(s || '').split(',').map(function (x) { return x.trim(); })
             .filter(function (x) { return /^[0-9]{1,3}$/.test(x); }).map(Number);
@@ -425,11 +425,15 @@
                 lb.appendChild(actions([ button(_('Refresh'), function () { refresh(false); }) ]));
                 return;
             }
-            var m = d.mode || {}, caps = d.caps || {};
+            if (!d.mode) {   // no reading: "Automatic" and "none" below would say that nothing is locked
+                lb.appendChild(note(_('No reading of the locks yet.'), 'warn'));
+                lb.appendChild(actions([ button(_('Read again from the modem'), function () { refresh(true); }) ]));
+                return;
+            }
+            var m = d.mode, caps = d.caps || {};
             var nrCand = bandList(caps.nr).length ? bandList(caps.nr) : NR_CAND;
             var lteCand = bandList(caps.lte).length ? bandList(caps.lte) : LTE_CAND;
             var nrLocked = bandList((d.nr || {}).locked), lteLocked = bandList((d.lte || {}).locked);
-            if (!d.mode) lb.appendChild(note(_('No reading of the locks yet.'), 'warn'));
             lb.appendChild(note(_('Mode and band locks stay in the modem, in Android too: reset them before you switch to Android if you are not sure. Every change below restarts the modem\'s protocol stack (about half a minute without cellular), except EN-DC and the startup switch.')));
             var lm = MODES.filter(function (x) { return x[0] === m.label; })[0];
             lb.appendChild(row(_('Network mode'), lm ? lm[1] : m.label));
