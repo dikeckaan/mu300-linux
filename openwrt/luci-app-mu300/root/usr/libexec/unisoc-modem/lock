@@ -119,10 +119,14 @@ filter_bands() {  # filter_bands "1,5,79" "1,5,6,..." -> "1,5"
     done
     printf '%s' "$out"
 }
+# nr_lockable LIST: the bands of LIST the SPLBAND masks can carry, sorted. n6 is supported but in none of the tables
+# (NR_A/NR_B/NR_S below): a lock on it alone was sent as 0,0,0,0, which is automatic, and no read-back can list it, so
+# an automatic one never matched the capability list.
+nr_lockable() { canonical_bands "$(nr_bands "$(nr_masks "$1")")"; }
 nr_sup() {
     local s
     s=$(jfilter -i "$LOCKCACHE" -e '@.caps.nr' 2>/dev/null)
-    printf '%s' "${s:-$NR_SUP_FALLBACK}"
+    nr_lockable "${s:-$NR_SUP_FALLBACK}"
 }
 # Boot replay only needs to deliver writes; several vendor setters apply the
 # value but omit a final OK. Never spend the interactive six-second timeout on
@@ -295,12 +299,13 @@ do_get() {
     fi
 
     # "auto" for bands = nothing locked (empty masks or the full supported set)
-    # caps = what the module can do: NR = the SP5GCMDS list (sorted), LTE = the
-    # board's table (there is no LTE capability command; see lte_table). NR with
-    # a measured fallback for a silent firmware.
+    # caps = the bands that can be locked: NR = the SP5GCMDS list without the
+    # bands SPLBAND cannot carry (nr_lockable), LTE = the board's table (there
+    # is no LTE capability command; see lte_table). NR with a measured fallback
+    # for a silent firmware.
     nrcap=$(printf '%s' "$nrcapm" | tr ',' '\n' | tr -d ' \t"' | grep -xE '[0-9]+' |
         sort -n | awk 'NR>1{printf ","}{printf "%s", $1}')
-    [ -n "$nrcap" ] || nrcap=1,5,6,8,28,41,78
+    nrcap=$(nr_lockable "${nrcap:-$NR_SUP_FALLBACK}")
     ltecap=$LTE_SUP
     # every modem-derived value goes through json_str; cells is built above
     # from digits matched by a regex only

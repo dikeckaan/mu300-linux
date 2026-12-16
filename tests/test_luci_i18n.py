@@ -640,6 +640,19 @@ return out;'''
                 if lang != 'zh_Hans':
                     self.assertIsNone(CJK_RE.search(json.dumps(r, ensure_ascii=False)), r)
 
+    def test_locks_page_shows_the_full_nr_read_back_as_automatic(self):
+        # 553,0,272: what the modem reads a cleared NR mask back as. No list of the modem's yet: the page's own one
+        for caps in ({}, {'nr': '1,5,8,28,41,78', 'lte': '1,3,5,8,34,38,39,40,41'}):
+            with self.subTest(caps=caps):
+                r = self.run_view('locks', None, '''
+V.render(); await flush();
+V.lastLock = { mode: { label: 'auto' }, nr: { locked: '1,5,8,28,41,78' }, lte: { locked: '' }, caps: %s };
+V.paint();
+return { nr: text('lock-nrline'), chips: html('lock-nr') };''' % json.dumps(caps))['result']
+                self.assertEqual(r['nr'], 'Automatic (6 supported)')
+                self.assertIn('>n78<', r['chips'])
+                self.assertNotIn('>n6<', r['chips'])
+
     def test_locks_page_offers_the_reset_and_says_the_locks_stay_in_android(self):
         # #96: mode and band locks live in the modem's NV and stay in force in Android
         for lang in (None, 'tr', 'zh_Hans'):

@@ -14,7 +14,9 @@
 
 /* auto152: the automatic mode 152 (no 2G) instead of 134, from kanoqwq's fork (FINDINGS 198) */
 var MODES = [ [ 'auto', _('Automatic') ], [ 'auto152', _('Automatic without 2G (152)') ], [ '4g', _('4G only') ], [ 'sa', '5G SA' ], [ 'nsa', '5G NSA' ] ];
-var NR_CAND = [ 1, 5, 6, 8, 28, 41, 78 ];   /* measured with SP5GCMDS on this device; LTE has no capability query, so a fixed table */
+/* measured with SP5GCMDS on this device, less n6, which the band lock cannot carry (unisoc-modem/lock nr_lockable);
+ * LTE has no capability query, so a fixed table */
+var NR_CAND = [ 1, 5, 8, 28, 41, 78 ];
 var LTE_CAND = [ 1, 3, 5, 8, 34, 38, 39, 40, 41 ];
 
 return view.extend({

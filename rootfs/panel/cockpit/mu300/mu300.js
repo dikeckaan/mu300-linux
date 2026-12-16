@@ -387,8 +387,8 @@
      * (mu300-lock-replay.service sends the saved locks again at every boot unless "apply at startup" is off). A change
      * runs in the background and restarts the modem's protocol stack (half a minute without cellular), EN-DC and the
      * startup switch excepted; the reading is cached and taken again on demand. Mode and band locks stay in the modem
-     * (Android too). */
-    var NR_CAND = [ 1, 5, 6, 8, 28, 41, 78 ], LTE_CAND = [ 1, 3, 5, 8, 34, 38, 39, 40, 41 ];
+     * (Android too). The candidates until the modem's own are read; n6 is supported, but the band lock cannot carry it. */
+    var NR_CAND = [ 1, 5, 8, 28, 41, 78 ], LTE_CAND = [ 1, 3, 5, 8, 34, 38, 39, 40, 41 ];
     function bandList(s) {
         return String(s || '').split(',').map(function (x) { return x.trim(); })
             .filter(function (x) { return /^[0-9]{1,3}$/.test(x); }).map(Number);

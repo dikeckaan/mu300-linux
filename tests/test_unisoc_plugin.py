@@ -294,6 +294,7 @@ case "$cmd" in
   'AT+SPLBAND=1,0,0,0,0,0') rm -f "$M/lte-raw"; touch "$M/lte" ;;
   'AT+SPLBAND=1,'*) printf '%s\n' "${cmd#AT+SPLBAND=1,}" > "$M/lte-raw" ;;
   'AT+SPLBAND=2,0,0,0,0') touch "$M/nr" ;;
+  'AT+SPLBAND=2,'*) rm -f "$M/nr" ;;
   'AT+SPFORCEFRQ=12,4') touch "$M/cell12" ;;
   'AT+SPFORCEFRQ=16,4') touch "$M/cell16" ;;
   'AT+SFUN=4') touch "$M/sfun" ;;
@@ -314,6 +315,7 @@ case "$cmd" in
       elif [ -f "$M/lte" ] && ! { [ -f "$M/revert-after-sfun" ] && [ -f "$M/sfun" ]; }; then printf '+SPLBAND: 0,482,0,149,0\n'
       else printf '+SPLBAND: 0,0,0,4,0\n'; fi ;;
   'AT+SPLBAND=3') if [ -f "$M/nr" ]; then printf '+SPLBAND: 553,0,272\n'; else printf '+SPLBAND: 0,0,256\n'; fi ;;
+  'AT+SP5GCMDS="get nr support_band"') printf '+SP5GCMDS: get nr support_band,6,41,78,1,8,28,5\n' ;;
   'AT+SPFORCEFRQ=12,3') if [ -f "$M/cell12" ]; then printf '+SPFORCEFRQ: 12,3\n'; else printf '+SPFORCEFRQ: 12,3,1650,211\n'; fi ;;
   'AT+SPFORCEFRQ=16,3') if [ -f "$M/cell16" ]; then printf '+SPFORCEFRQ: 16,3\n'; else printf '+SPFORCEFRQ: 16,3,627264,393\n'; fi ;;
   'AT+CFUN?') printf '+CFUN: 1\n' ;;
@@ -412,6 +414,48 @@ printf 'OK\n'
             self.assertIn('AT+SPLBAND=2,0,0,16,0', sent)
             self.assertEqual((state / 'nr').read_text(), '41')
             self.assertIn('left out of 41,999 (locking 41)', (run / 'lock.log').read_text())
+
+    def test_n6_is_supported_but_cannot_be_locked(self):
+        """SP5GCMDS lists n6, the SPLBAND masks cannot carry it: a lock on n6 alone was sent as 2,0,0,0,0, which
+        cleared the NR lock and was saved and reported as done. Now refused; with other bands, n6 is left out of what
+        is sent and of what is saved."""
+        lock, state, run, at = self.reset_setup()
+        for shell in self.each_shell():
+            r, sent = self.reset_run(shell, lock, state, run, at, 'apply', 'nr', '6')
+            self.assertEqual(r.returncode, 1, r.stderr)
+            self.assertEqual(json.loads(r.stdout)['detail'], '6')
+            self.assertEqual(self.writes(sent), [])
+            self.assertEqual([c for c in sent if c.startswith('AT+SFUN')], [])
+            self.assertEqual((state / 'nr').read_text(), '78')
+            r, sent = self.reset_run(shell, lock, state, run, at, 'apply', 'nr', '6,41')
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn('AT+SPLBAND=2,0,0,16,0', sent)
+            self.assertEqual((state / 'nr').read_text(), '41')
+            self.assertIn('left out of 6,41 (locking 41)', (run / 'lock.log').read_text())
+
+    def test_automatic_nr_reads_back_as_every_band_the_pages_offer(self):
+        """After a boot the F50 reads its cleared NR mask back as 553,0,272 (n1 n5 n8 n28 n41 n78). The pages call that
+        automatic when it holds every band of caps.nr, which had n6 too: they said "6 locked". The boot replay's check
+        of a saved automatic compared with the same list."""
+        lock, state, run, at = self.reset_setup()
+        for shell in self.each_shell():
+            self.fresh_modem(run)
+            (self.tmp / 'modem' / 'nr').touch()
+            data = self.lock_get(shell, lock, run, at)
+            self.assertEqual(data['caps']['nr'], '1,5,8,28,41,78')
+            self.assertEqual(sorted(map(int, data['nr']['locked'].split(','))), [1, 5, 8, 28, 41, 78])
+            shutil.rmtree(state, ignore_errors=True)
+            state.mkdir(parents=True)
+            (state / 'nr').write_text('')
+            for cached in (True, False):   # the early replay runs before the first reading: no list of the modem's yet
+                if not cached:
+                    (run / 'lock.json').unlink()
+                r = self.script(shell, lock, 'verify', MU300_AT=at, MU300_DASH_DIR=run)
+                self.assertEqual(r.returncode, 0, r.stderr)
+            # a lock left in the modem still fails it
+            (self.tmp / 'modem' / 'nr').unlink()
+            r = self.script(shell, lock, 'verify', MU300_AT=at, MU300_DASH_DIR=run)
+            self.assertEqual(r.returncode, 1)
 
     def test_an_accepted_band_write_is_saved_and_restarts_the_stack(self):
         lock, state, run, at = self.reset_setup()

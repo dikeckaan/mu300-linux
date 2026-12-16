@@ -824,6 +824,18 @@ return t;""", self.parity())
             {'kind': 'cell', 'val': 'nr:627264,393'}, {'kind': 'endc', 'val': 'off'}, {'kind': 'auto_apply', 'val': 'off'},
             {'kind': 'reset', 'val': 'auto'}])
 
+    def test_the_full_nr_read_back_is_automatic(self):
+        # 553,0,272: what the modem reads a cleared NR mask back as. No list of the modem's yet: the page's own one
+        for caps in ({}, {'nr': '1,5,8,28,41,78', 'lte': '1,3,5,8,34,38,39,40,41'}):
+            with self.subTest(caps=caps):
+                out = self.parity()
+                out['lock.get'] = {'ok': 1, 'data': dict(self.LOCKS['data'], nr={'locked': '1,5,8,28,41,78'}, caps=caps)}
+                r = self.run_page(r"""
+window.MU300.show('mobile'); await flush(10);
+return [ ids['mu-locks'].textContent, !!ids['mu-lock-nr-6'], ids['mu-lock-nr-78'].checked ];""", out)['result']
+                self.assertIn('NR bandsAutomatic (6 supported)', r[0])
+                self.assertEqual(r[1:], [False, False])
+
     def test_sim_card_state(self):
         r = self.run_page(r"""
 window.MU300.show('mobile'); await flush(10);
