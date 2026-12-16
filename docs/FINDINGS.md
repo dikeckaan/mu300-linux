@@ -4594,7 +4594,9 @@ in the fast tier"), measured so far on this machine only (unit tests; the device
   stay a miss for hours (kano's own regression). It is asked on **full rounds only** (`cell`, every ~5 s while the
   page is open): an empty answer is asked again on the next full round (two commands, about 0.3 s at the measured
   0.13 s per command, §40), a number found is kept in `/var/run/unisoc-modem/own-number` for the boot and not asked
-  again (a SIM change goes through a reboot, the same assumption the identity cache makes). The fast tier (1.5 s)
+  again (a SIM change goes through a reboot, the same assumption the identity cache makes). Since the live switches
+  that assumption does not hold: the file is one per SIM slot (`own-number-slot1` for the second), as the identity
+  cache, and the V50's `card N --now` removes its slot's. The fast tier (1.5 s)
   never sends either command, and neither does `mu300dash`'s live `signal` read.
 * **Personal data.** The number reaches the browser in `status`'s `cell.msisdn` / `cell.msisdn_src` (`sim` or
   `ims`), a read-only method of the existing ACL; the home page shows it under ICCID, masked like the IMSI
@@ -10137,6 +10139,16 @@ with the partial aged 61 s and the wrapper passing, round 3 filled the IMEI, wro
 the partial; with that cache aged 7 h and `AT+CGSN` failing again, the cache stayed byte for byte and the IMEI was
 still shown. The live path: `sim.json` removed, one normal full round wrote a complete one, and `ubus call mu300dash
 status` (what the dashboard reads) carried IMEI, IMSI and ICCID.
+
+**The cache counts for one boot.** The file is on flash and outlives a reboot, and a SIM change goes through one: after
+it the dashboard showed the previous card's IMSI and ICCID for up to 6 h. With no card in at all the collector still
+reported the one taken out; the home page hides it once the dial has found no card (`sim_state` `absent`), so it showed
+only before that, or when no dial ran. The cache now carries the `boot_id` of the boot that read it (after
+kanoqwq/mu300-linux@373e191) and another boot asks the modem again, once: the six identity commands. The module's two
+IMEIs are still taken from an earlier boot's file. A unit whose diag port gave none (issue #500) is not asked again
+while that file is at most 6 h old, whatever boot wrote it; each boot's identity read writes the file again, so the 6 h
+start anew. `unisoc-modem/lock` still finds the firmware line there before the modem answers. Unit tests and the 25.12.6
+image's ash only; not yet run on a device.
 
 ### 175. The U30 Air's firmware SAE offload is disabled in every layer
 

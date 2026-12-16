@@ -131,7 +131,7 @@ v50_route() {  # v50_route ATTR VALUE: the card on the slot in use powered down,
     if "${MU300_SIM_RADIO:-/opt/mu300/bin/mu300-sim-radio}" allowed "$slot" 2>/dev/null; then v50_at 'AT+SFUN=4' 20 || return 1; fi
 }
 v50_live() {
-    local card=$1 map attr value old ident
+    local card=$1 map attr value old ident run
     [ "$(readlink "$root/run/mu300-radio-on.owner" 2>/dev/null)" = "$PPID" ] || { echo 'mu300-sim: the radio lock is not held' >&2; return 1; }
     . "$v50_lib"
     board=$(v50_board_id) || return 1
@@ -146,9 +146,12 @@ v50_live() {
         v50_route "$attr" "$old" || say 'the previous card did not come back either: reboot'
         return 1
     fi
+    # what the dashboard keeps of the previous card on this slot: its identity, also a partial one, and its own number
     ident=${MU300_SIM_IDENT_DIR:-$root/etc/unisoc-modem}
-    if [ "$slot" = 1 ]; then rm -f "$ident/sim-slot1.json"; else rm -f "$ident/sim.json"; fi
-    rm -rf "$root/var/run/unisoc-modem/cell.json" "$root/var/run/unisoc-modem/sig.json" 2>/dev/null || true
+    run=$root/var/run/unisoc-modem
+    if [ "$slot" = 1 ]; then rm -f "$ident/sim-slot1.json" "$run/sim-slot1.json.partial" "$run/own-number-slot1"
+    else rm -f "$ident/sim.json" "$run/sim.json.partial" "$run/own-number"; fi
+    rm -rf "$run/cell.json" "$run/sig.json" 2>/dev/null || true
     say "card $card ($(card_name "$card")) switched onto SIM$((slot + 1)) live"
 }
 ensure_slot_supported() {
