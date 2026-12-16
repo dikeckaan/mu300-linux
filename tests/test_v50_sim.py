@@ -261,14 +261,40 @@ esac
                          ['AT+SFUN=5', 'AT+SFUN=3', 'AT+SFUN=2', 'AT+CPIN?', 'AT+SFUN=4'])
         self.assertEqual(self.card.read_text(), '3\n')
 
+    def panel_caches(self):
+        """What the dashboard's collector keeps, for both slots; returns the names still there."""
+        names = ['etc/unisoc-modem/sim.json', 'etc/unisoc-modem/sim-slot1.json']
+        names += ['var/run/unisoc-modem/' + n for n in ('sim.json.partial', 'sim-slot1.json.partial', 'own-number',
+                                                        'own-number-slot1', 'cell.json', 'sig.json')]
+        for n in names:
+            (self.tmp / n).parent.mkdir(parents=True, exist_ok=True)
+            (self.tmp / n).write_text('{}')
+        return lambda: [n.rsplit('/', 1)[1] for n in names if (self.tmp / n).exists()]
+
+    def test_live_switch_drops_what_the_dashboard_keeps_of_the_previous_card(self):
+        self.board(1)
+        self.live_stubs()
+        for slot, card, left in (('0', '3', ['sim-slot1.json', 'sim-slot1.json.partial', 'own-number-slot1']),
+                                 ('1', '2', ['sim.json', 'sim.json.partial', 'own-number'])):
+            with self.subTest(slot=slot):
+                (self.tmp / 'run/mu300/sim-slot').unlink(missing_ok=True)
+                self.choice.write_text(slot + '\n')
+                there = self.panel_caches()
+                r = self.live(card)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertEqual(there(), left)
+
     def test_live_switch_failure_switches_back(self):
         self.board(1)
         self.choice.write_text('0\n')
         self.live_stubs(fail_cpin=True)
+        there = self.panel_caches()
+        before = there()
         r = self.live('3')
         self.assertNotEqual(r.returncode, 0)
         self.assertEqual((self.mux / 'psim_select').read_text(), '0\n')
         self.assertFalse(self.card.exists())
+        self.assertEqual(there(), before)        # the previous card is back: what is kept is its own
 
     def test_live_switch_only_on_the_slot_in_use(self):
         self.board(1)

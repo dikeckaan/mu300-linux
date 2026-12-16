@@ -4594,7 +4594,9 @@ in the fast tier"), measured so far on this machine only (unit tests; the device
   stay a miss for hours (kano's own regression). It is asked on **full rounds only** (`cell`, every ~5 s while the
   page is open): an empty answer is asked again on the next full round (two commands, about 0.3 s at the measured
   0.13 s per command, §40), a number found is kept in `/var/run/unisoc-modem/own-number` for the boot and not asked
-  again (a SIM change goes through a reboot, the same assumption the identity cache makes). The fast tier (1.5 s)
+  again (a SIM change goes through a reboot, the same assumption the identity cache makes). Since the live switches
+  that assumption does not hold: the file is one per SIM slot (`own-number-slot1` for the second), as the identity
+  cache, and the V50's `card N --now` removes its slot's. The fast tier (1.5 s)
   never sends either command, and neither does `mu300dash`'s live `signal` read.
 * **Personal data.** The number reaches the browser in `status`'s `cell.msisdn` / `cell.msisdn_src` (`sim` or
   `ims`), a read-only method of the existing ACL; the home page shows it under ICCID, masked like the IMSI

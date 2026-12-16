@@ -103,7 +103,10 @@ esac""")
         # radio-locked: the lock is this stub's pid while the command runs; T_RADIO_BUSY=1: somebody else holds it
         self.stub('mobile-data', '[ "${T_RADIO_BUSY:-}" != 1 ] || exit 75; shift; ln -s "$$" "$T_RUN/mu300-radio-on.owner"; "$@"; r=$?; rm -f "$T_RUN/mu300-radio-on.owner"; exit "$r"')
         self.controller=self.tmp/'mu300-sim'
-        self.controller.write_text((BIN/'mu300-sim-u30').read_text().replace('/run/',str(self.run)+'/').replace('/etc/',str(self.etc)+'/')
+        # /var/run is not /run on OpenWrt (it is /tmp/run): the panel's caches are there
+        self.panel=self.tmp/'var-run/unisoc-modem'; self.panel.mkdir(parents=True)
+        self.controller.write_text((BIN/'mu300-sim-u30').read_text().replace('/var/run/',str(self.tmp/'var-run')+'/')
+            .replace('/run/',str(self.run)+'/').replace('/etc/',str(self.etc)+'/')
             .replace('/opt/mu300/bin/mu300-at','mu300-at').replace('/opt/mu300/bin/mobile-data','mobile-data')
             .replace('/opt/mu300/bin/mu300-device','mu300-device'))
         self.controller.chmod(0o755)
@@ -168,6 +171,13 @@ esac""")
         self.assertTrue((self.tmp/'power0').exists()); self.assertFalse((self.tmp/'power1').exists())
         # and every one of them went through mu300-at's gate as the switch's own (MU300_SIM_CONTROL)
         self.assertFalse((self.tmp/'at-ungated').exists())
+
+    def test_a_switch_drops_the_panels_readings_of_the_previous_card(self):
+        # the operator, signal and identity last shown are the other card's; what is kept per card stays
+        names = ('cell.json', 'sig.json', 'sim.json.partial', 'own-number', 'own-number-slot1')
+        for n in names: (self.panel/n).write_text('x\n')
+        self.assertEqual(self.ctl('switch','1').returncode,0)
+        self.assertEqual([n for n in names if (self.panel/n).exists()], list(names[2:]))
 
     def test_wrong_bearer_is_not_saved_as_success(self):
         result = self.ctl('switch', '1', T_BEARER='sipa_eth8')

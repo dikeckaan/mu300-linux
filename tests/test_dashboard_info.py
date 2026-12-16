@@ -279,11 +279,11 @@ case "$*" in
 esac""")
         self.log = self.tmp / 'at-commands'
 
-    def collect(self, shell, mode='full', cnum='ERROR', ims='ERROR', tag='a'):
+    def collect(self, shell, mode='full', cnum='ERROR', ims='ERROR', tag='a', script=CELL):
         """One collector round; returns the cache it wrote (cell.json for full, sig.json for fast)."""
         run = self.tmp / f'run-{tag}'
         ident = self.tmp / f'ident-{tag}'
-        r = self.script(shell, CELL, mode, MU300_AT=self.stubs / 'fake-at', MU300_DASH_DIR=run,
+        r = self.script(shell, script, mode, MU300_AT=self.stubs / 'fake-at', MU300_DASH_DIR=run,
                         MU300_DASH_IDENT_DIR=ident, MU300_DASH_POOL_DIR=self.tmp / f'pool-{tag}',
                         CNUM_REPLY=cnum, IMS_REPLY=ims)
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -336,6 +336,25 @@ esac""")
             self.assertEqual(c['msisdn'], self.NUMBER)
             self.assertEqual(c['msisdn_src'], 'sim')
             self.assertEqual(self.commands().count('AT+CNUM'), 1)
+
+    def test_the_number_is_the_one_of_the_slot_in_use(self):
+        # the U30 Air's live switch changes the slot within one boot: the other card's number is not this one's
+        root = self.tmp / 'plugin'
+        cell = root / 'usr/libexec/unisoc-modem/cell'
+        cell.parent.mkdir(parents=True)
+        (root / 'usr/share/unisoc-modem').mkdir(parents=True)
+        shutil.copy(CELL.parents[2] / 'share/unisoc-modem/lib.sh', root / 'usr/share/unisoc-modem/lib.sh')
+        cell.write_text(CELL.read_text().replace('/opt/mu300/bin/mu300-sim', str(self.stubs / 'mu300-sim')))
+        self.stub('mu300-sim', 'cat "$STUBLOG/slot"')
+        for i, shell in enumerate(self.each_shell()):
+            self.fresh(i)
+            for slot, cnum, want, asked in (('0', self.SIM_CNUM, self.NUMBER, 1),
+                                            ('1', '+CNUM: "","+905559999999",145\nOK', '+905559999999', 2),
+                                            ('0', 'ERROR', self.NUMBER, 2)):     # kept per slot: not asked again
+                (self.tmp / 'slot').write_text(slot + '\n')
+                c = self.collect(shell, cnum=cnum, tag=i, script=cell)
+                self.assertEqual((c['ident']['slot'], c['msisdn']), (int(slot), want))
+                self.assertEqual(self.commands().count('AT+CNUM'), asked)
 
     def test_never_in_the_fast_tier(self):
         for i, shell in enumerate(self.each_shell()):

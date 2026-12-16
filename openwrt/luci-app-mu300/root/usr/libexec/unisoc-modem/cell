@@ -57,6 +57,7 @@ MODE=${1:-full}
 DIR=${MU300_DASH_DIR:-$RUN_DIR}
 CELL=$DIR/cell.json
 SIGF=$DIR/sig.json
+OWN=$DIR/own-number
 STATE_DIR=$(safe_state_dir "$(uci_get state_dir)" '')
 IDENT_DIR=${MU300_DASH_IDENT_DIR:-${STATE_DIR%/lock-state.d}}
 [ -n "$IDENT_DIR" ] || IDENT_DIR=/etc/unisoc-modem
@@ -96,6 +97,7 @@ if [ "$SIM_SLOT" = 1 ]; then
     DASH_CHANNELS=4
     DASH_FALLBACKS=/run/mu300-at
     IDENT=$IDENT_DIR/sim-slot1.json
+    OWN=$DIR/own-number-slot1
 fi
 if [ "$SIM_NATIVE" = 1 ]; then
     case "$SIM_SLOT" in
@@ -728,10 +730,10 @@ EOF_DIAG
     fi
     # The SIM's own number (MSISDN): AT+CNUM, else the IMS public identity, which the operator provisions and the
     # modem has only once IMS is registered - later than the SIM is read. So an empty answer is asked again on every
-    # full round (two commands, ~0.3 s), a number found is kept in the runtime directory for this boot (a SIM change
-    # goes through a reboot). Never in the 6 h identity cache: that file is on flash and a number is personal data.
-    # Never in the fast tier. The panel masks it like the IMSI until "Show SIM identifiers".
-    OWN=$DIR/own-number
+    # full round (two commands, ~0.3 s), a number found is kept in the runtime directory for this boot, one file per
+    # SIM slot as the identity: the U30 Air switches slots without a reboot (the V50's live switch, another card on
+    # the same slot, removes the file). Never in the 6 h identity cache: that file is on flash and a number is
+    # personal data. Never in the fast tier. The panel masks it like the IMSI until "Show SIM identifiers".
     i_msisdn=; i_msisdn_src=
     if [ -s "$OWN" ]; then
         read -r i_msisdn_src i_msisdn < "$OWN" 2>/dev/null || i_msisdn=
