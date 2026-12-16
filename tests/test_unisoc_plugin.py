@@ -278,6 +278,8 @@ esac
     #   silent-mode         AT+SPTESTMODE? answers nothing
     #   revert-after-sfun   once AT+SFUN=4 was sent, the LTE bands read back as locked again
     #   u30air              a cleared LTE mask reads back as the U30 Air's table (0,2018,2057,2271,2)
+    #   w25135, w25241, w26251  the U30 Air's modem firmware W25.13.5, W25.24.1 or W26.25.1 (a cleared mask:
+    #                       0,450,0,149,0)
     #   lte-raw             the LTE masks the last non-zero AT+SPLBAND=1 wrote (a test may write it: a lock set
     #                       outside the panel); it is what AT+SPLBAND=0 answers until a zero mask clears it
     MODEM = r"""#!/bin/sh
@@ -301,10 +303,13 @@ case "$cmd" in
       if [ -f "$M/mode" ]; then printf '+SPTESTMODE: 134,134,0,19,3,1\n'; else printf '+SPTESTMODE: 3,134,0,19,3,1\n'; fi ;;
   'AT+SP5GRAN?') if [ -f "$M/gran" ]; then printf '+SP5GRAN: 1\n'; else printf '+SP5GRAN: 0\n'; fi ;;
   'AT+SPENDC?') if [ -f "$M/endc" ]; then printf '+ENDC: 1\n'; else printf '+ENDC: 2\n'; fi ;;
-  'AT+CGMR') if [ -f "$M/w25135" ]; then printf 'Platform Version: MOCORTM_V2_23A_W25.13.5_Debug\nOK\n'; else printf 'Platform Version: MOCORTM_V2_23A_W25.30.2_Debug\nOK\n'; fi ;;
+  'AT+CGMR') if [ -f "$M/w25135" ]; then printf 'Platform Version: MOCORTM_V2_23A_W25.13.5_Debug\nOK\n'
+      elif [ -f "$M/w25241" ]; then printf 'Platform Version: MOCORTM_V2_23A_W25.24.1_Debug\nOK\n'
+      elif [ -f "$M/w26251" ]; then printf 'Platform Version: MOCORTM_V2_23A_W26.25.1_Debug\nOK\n'
+      else printf 'Platform Version: MOCORTM_V2_23A_W25.30.2_Debug\nOK\n'; fi ;;
   'AT+SPLBAND=0')
       if [ -f "$M/lte-raw" ]; then printf '+SPLBAND: %s\n' "$(cat "$M/lte-raw")"
-      elif [ -f "$M/lte" ] && [ -f "$M/w25135" ]; then printf '+SPLBAND: 0,450,0,149,0\n'
+      elif [ -f "$M/lte" ] && { [ -f "$M/w25135" ] || [ -f "$M/w25241" ] || [ -f "$M/w26251" ]; }; then printf '+SPLBAND: 0,450,0,149,0\n'
       elif [ -f "$M/lte" ] && [ -f "$M/u30air" ]; then printf '+SPLBAND: 0,2018,2057,2271,2\n'
       elif [ -f "$M/lte" ] && ! { [ -f "$M/revert-after-sfun" ] && [ -f "$M/sfun" ]; }; then printf '+SPLBAND: 0,482,0,149,0\n'
       else printf '+SPLBAND: 0,0,0,4,0\n'; fi ;;
@@ -664,6 +669,38 @@ printf 'OK\n'
             self.assertEqual(r.returncode, 0, r.stderr + r.stdout + (run / 'lock.log').read_text())
             self.assertEqual(self.reset_result(run)['state'], 'ok')
             self.assertEqual(sorted(p.name for p in state.iterdir()), ['auto_apply'])
+
+    def test_the_u30_air_w25241_has_the_w25135_table(self):
+        self.the_w25135_table('w25241')
+
+    def test_the_u30_air_w26251_has_the_w25135_table(self):
+        self.the_w25135_table('w26251')
+
+    def the_w25135_table(self, firmware):
+        """W25.24.1 and W26.25.1 clear to 0,450,0,149,0 too, measured on a U30 Air each. They had the 19-band table
+        of W25.30.2: automatic showed as "8 locked", every reset failed at the LTE read-back and kept the saved
+        locks, a saved automatic failed the boot replay's check, and bands they lack were written."""
+        lock, state, run, at = self.reset_setup(device='u30air', knobs=f': > "$STUBLOG/modem/{firmware}"')
+        for shell in self.each_shell():
+            self.fresh_modem(run)
+            data = self.lock_get(shell, lock, run, at)
+            self.assertEqual(data['caps']['lte'], '1,3,5,8,34,39,40,41')
+            self.assertEqual(data['lte'], {'locked': '', 'raw': '0,450,0,149,0'})
+            self.fresh_modem(run, '0,0,0,1,0')
+            self.assertEqual(self.lock_get(shell, lock, run, at)['lte']['locked'], '1')
+            r, sent = self.reset_run(shell, lock, state, run, at)
+            self.assertEqual(r.returncode, 0, r.stderr + r.stdout + (run / 'lock.log').read_text())
+            self.assertEqual(self.reset_result(run)['state'], 'ok')
+            self.assertEqual(sorted(p.name for p in state.iterdir()), ['auto_apply'])
+            # a saved automatic: the early replay's read-back check
+            (state / 'lte').write_text('')
+            self.fresh_modem(run)
+            r = self.script(shell, lock, 'verify', MU300_AT=at, MU300_DASH_DIR=run)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            # B20 is not in this firmware's table: refused, nothing written
+            r, sent = self.reset_run(shell, lock, state, run, at, 'apply', 'lte', '20')
+            self.assertEqual(r.returncode, 1)
+            self.assertEqual(self.writes(sent), [])
 
     def test_a_lock_the_panel_did_not_save_still_shows_as_that_lock(self):
         """#387's review: with no saved lock, the read-back 0,450,0,149,0 (a lock on the F50's list less B38, sent by
