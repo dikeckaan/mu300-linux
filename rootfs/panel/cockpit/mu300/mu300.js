@@ -425,11 +425,15 @@
                 lb.appendChild(actions([ button(_('Refresh'), function () { refresh(false); }) ]));
                 return;
             }
-            var m = d.mode || {}, caps = d.caps || {};
+            if (!d.mode) {   // no reading: "Automatic" and "none" below would say that nothing is locked
+                lb.appendChild(note(_('No reading of the locks yet.'), 'warn'));
+                lb.appendChild(actions([ button(_('Read again from the modem'), function () { refresh(true); }) ]));
+                return;
+            }
+            var m = d.mode, caps = d.caps || {};
             var nrCand = bandList(caps.nr).length ? bandList(caps.nr) : NR_CAND;
             var lteCand = bandList(caps.lte).length ? bandList(caps.lte) : LTE_CAND;
             var nrLocked = bandList((d.nr || {}).locked), lteLocked = bandList((d.lte || {}).locked);
-            if (!d.mode) lb.appendChild(note(_('No reading of the locks yet.'), 'warn'));
             lb.appendChild(note(_('Mode and band locks stay in the modem, in Android too: reset them before you switch to Android if you are not sure. Every change below restarts the modem\'s protocol stack (about half a minute without cellular), except EN-DC and the startup switch.')));
             var lm = MODES.filter(function (x) { return x[0] === m.label; })[0];
             lb.appendChild(row(_('Network mode'), lm ? lm[1] : m.label));

@@ -245,6 +245,7 @@ mode_pair() {  # mode_pair LABEL -> "workmode gran"  (encode per ufi_tools modeC
 }
 
 # --------------------------------------------------------------------- get
+# do_get: a real read into the cache and to stdout; status 1 when an answer is missing or cut off (the cache stays)
 do_get() {
     tm=$(at 'AT+SPTESTMODE?' | sed -n 's/^+SPTESTMODE: *//p' | head -n1)
     gran=$(at 'AT+SP5GRAN?' | sed -n 's/^+SP5GRAN: *//p' | head -n1 | tr -cd '0-9')
@@ -290,13 +291,14 @@ do_get() {
         print "[" out "]" }')
 
     # guard: right after an SFUN restart the modem answers CFUN/CEREG but not the
-    # SPLBAND/SPTESTMODE reads yet - writing that as "nothing locked" clobbers the
-    # real state and the readback paints every chip unselected. When the lock
-    # reads came back empty but a cache exists, serve the old state instead.
-    if [ -z "$ltem$nrm$tm" ] && [ -s "$LOCKCACHE" ]; then
-        cat "$LOCKCACHE"
-        exit 0
-    fi
+    # SPLBAND/SPTESTMODE reads yet, or only some of them, and any read can time
+    # out - writing that as "nothing locked" clobbers the real state and the
+    # readback paints every chip unselected. So the mode must be a number, LTE
+    # five masks and NR three or four (zeros are an answer), or the cache keeps
+    # the last complete reading (kanoqwq's 1c7e47ea).
+    digits "$m0" &&
+        printf '%s\n' "$ltem" | tr -d ' \t' | grep -Eq '^[0-9]+(,[0-9]+){4}$' &&
+        printf '%s\n' "$nrm" | tr -d ' \t' | grep -Eq '^[0-9]+(,[0-9]+){2,3}$' || return 1
 
     # "auto" for bands = nothing locked (empty masks or the full supported set)
     # caps = the bands that can be locked: NR = the SP5GCMDS list without the
@@ -602,12 +604,13 @@ do_apply() {  # do_apply KIND VALUE
 }
 
 # the cache must not keep serving the pre-apply state; retry because the
-# lock reads can lag registration by a few seconds after the restart
+# lock reads can lag registration by a few seconds after the restart (an
+# incomplete one leaves the pre-apply state, so it does not end the loop)
 refresh_cache_soon() {
     ( n=0
       while [ $n -lt 10 ]; do
-        sh "$0" get fresh >/dev/null 2>&1
-        grep -q '"cells"' "$LOCKCACHE" 2>/dev/null && grep -qE '"(nr|lte)":\{"locked":"[0-9]' "$LOCKCACHE" 2>/dev/null && break
+        sh "$0" get fresh >/dev/null 2>&1 &&
+            grep -q '"cells"' "$LOCKCACHE" 2>/dev/null && grep -qE '"(nr|lte)":\{"locked":"[0-9]' "$LOCKCACHE" 2>/dev/null && break
         n=$((n + 1)); sleep 3
       done ) >/dev/null 2>&1 &
 }
@@ -1068,16 +1071,19 @@ case "${1:-}" in
     get)
         # default: serve the cache (instant); refresh it in the background when
         # it is missing or stale. "get fresh" does the real seven-AT read; "get
-        # cached" never touches the modem (the panel's request path).
+        # cached" never touches the modem (the panel's request path). Status 1:
+        # the read was incomplete, and what is printed is the last complete one.
+        rc=0
         if [ "${2:-}" = cached ]; then
             :
         elif [ "${2:-}" = fresh ] || [ ! -s "$LOCKCACHE" ]; then
-            do_get >/dev/null
+            do_get >/dev/null || rc=1
         else
             age=$(( $(date +%s) - $(date -r "$LOCKCACHE" +%s 2>/dev/null || echo 0) ))
             [ "$age" -gt 600 ] && setsid "$0" refresh >/dev/null 2>&1 &
         fi
         emit_state
+        exit "$rc"
         ;;
     apply)  do_apply "${2:-}" "${3:-}" ;;
     start)  job_start "${2:-}" "${3:-}" ;;

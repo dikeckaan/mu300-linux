@@ -195,16 +195,19 @@ return view.extend({
 				} });
 		};
 		this.Q('lock-refresh').onclick = function() {
-			var btn = this;
+			/* shown: the reading on the page at the click; another request may put a newer one there before the answer */
+			var btn = this, shown = (self.lastLock || {}).ts;
 			M.busy(btn, true);
 			self.note(_('Reading the modem directly (a few seconds at most)…'), 'busy');
 			L.resolveDefault(M.callLockFresh('1')).then(function(l) {
 				M.busy(btn, false);
 				/* a busy modem: the reading goes on in the background, the last state stays on the page */
 				if (!l || !l.mode) { self.note(l && l.error ? M.errText(l) : _('Refresh failed'), 'error'); return; }
+				/* that one again: the modem's answer was late or incomplete, and the backend kept its last reading */
+				var kept = l.ts && l.ts === shown;
 				self.lastLock = l;
 				self.paint();
-				self.note(_('Refreshed'), 'success');
+				self.note(kept ? _('Lock read failed') : _('Refreshed'), kept ? 'error' : 'success');
 				var nb = self.Q('neigh');
 				if (nb && self.lastCell) nb.innerHTML = M.neighborRows(self.lastCell, self.lastLock.cells || []);
 			}, function() { M.busy(btn, false); self.note(_('Refresh failed'), 'error'); });

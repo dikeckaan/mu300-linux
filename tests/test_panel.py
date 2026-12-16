@@ -836,6 +836,18 @@ return [ ids['mu-locks'].textContent, !!ids['mu-lock-nr-6'], ids['mu-lock-nr-78'
                 self.assertIn('NR bandsAutomatic (6 supported)', r[0])
                 self.assertEqual(r[1:], [False, False])
 
+    def test_without_a_reading_the_locks_card_shows_no_state(self):
+        # no complete reading yet: "Automatic" and "none" would say that nothing is locked
+        out = self.parity()
+        out['lock.get'] = {'ok': 1, 'data': {'auto_apply': 1, 'error': 'Lock cache unavailable'}}
+        r = self.run_page(r"""
+window.MU300.show('mobile'); await flush(10);
+const t = ids['mu-locks'].textContent;
+btn(ids['mu-locks'], 'Read again from the modem').click(); await flush(8);
+return [ t, ids['mu-locks'].textContent ];""", out)
+        self.assertEqual(r['result'], ['Network, band and cell locksNo reading of the locks yet.Read again from the modem'] * 2)
+        self.assertEqual(self.api_calls(r, 'lock.get'), [('lock.get', {}), ('lock.get', {'fresh': True})])
+
     def test_sim_card_state(self):
         r = self.run_page(r"""
 window.MU300.show('mobile'); await flush(10);

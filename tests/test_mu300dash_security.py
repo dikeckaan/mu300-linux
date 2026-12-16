@@ -1055,12 +1055,24 @@ class Adapters(Mu300Dash):
                     self.assertEqual(recs, [])
 
     def test_lock_get_escapes_the_modem(self):
-        self.output('at', '+SPTESTMODE: 1"2\\,134,0\n+SPLBAND: 0,"x\\\x01\n+SP5GRAN: 1\n+ENDC: 1\nOK')
+        at = self.tmp / 'at-lock'
+        at.write_text('#!/bin/sh\ncase "$*" in\n'
+                      '*SPTESTMODE*) cat "$STUBLOG/mode" ;;\n'
+                      "*SPLBAND=0) printf '+SPLBAND: 0,0,0,4,0\\n' ;;\n"
+                      "*SPLBAND=3) printf '+SPLBAND: 0,0,256\\n' ;;\nesac\necho OK\n")
+        at.chmod(0o755)
         for shell in self.each_shell():
-            r, _ = self.adapter(shell, 'lock', 'get', 'fresh')
+            (self.tmp / 'mode').write_text('+SPTESTMODE: 134,1"2\\,"x\\\x01\n')
+            r, _ = self.adapter(shell, 'lock', 'get', 'fresh', MU300_AT=at)
             obj = json.loads(r.stdout)
-            self.assertEqual(obj['mode']['work'], '1"2\\')
-            self.assertEqual(obj['lte']['raw'], '0,"x\\\x01')
+            self.assertEqual((obj['mode']['m1'], obj['mode']['prim']), ('1"2\\', '"x\\\x01'))
+            # a mode or a band mask that is no number is no reading (the last one stays)
+            (self.tmp / 'mode').write_text('+SPTESTMODE: 1"2\\,134,0\n')
+            r, _ = self.adapter(shell, 'lock', 'get', 'fresh', MU300_AT=at)
+            self.assertEqual((r.returncode, json.loads(r.stdout)), (1, obj))
+            self.output('at', '+SPTESTMODE: 134,134,0\n+SPLBAND: 0,"x\\\x01\n+SP5GRAN: 1\n+ENDC: 1\nOK')
+            r, _ = self.adapter(shell, 'lock', 'get', 'fresh')
+            self.assertEqual((r.returncode, json.loads(r.stdout)), (1, obj))
 
     def test_device_usb_escapes_sysfs_and_refuses_odd_names(self):
         role = self.tmp / 'role'

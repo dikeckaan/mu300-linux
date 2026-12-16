@@ -653,6 +653,27 @@ return { nr: text('lock-nrline'), chips: html('lock-nr') };''' % json.dumps(caps
                 self.assertIn('>n78<', r['chips'])
                 self.assertNotIn('>n6<', r['chips'])
 
+    def test_locks_refresh_says_when_the_last_reading_was_kept(self):
+        # the ts shown at the click again: the modem's answer was incomplete (or late) and the backend kept the reading it
+        # had. A new reading is "Refreshed", also when another request has put it on the page before this reply
+        r = self.run_view('locks', None, '''
+const reading = (ts) => ({ ts: ts, mode: { label: 'auto' }, nr: { locked: '78' }, lte: { locked: '' } });
+let answer;
+const press = async (ts, meanwhile) => {
+    toasts.length = 0;
+    if (!answer) rpcReply = new Promise((r) => { answer = r; });
+    get('mud-lock-refresh').onclick.call(get('mud-lock-refresh')); await flush();
+    if (meanwhile) V.lastLock = reading(meanwhile);
+    answer(reading(ts)); answer = null; await flush(); await flush();
+    return notes().pop();
+};
+rpcReply = new Promise((r) => { answer = r; });
+V.render(); await flush();   // the page's own first reading waits for the same answer as the first press
+const first = [ V.lastLock === undefined, await press(5) ];
+return first.concat([ await press(5), await press(6), await press(9, 9), await press(9) ]);''')
+        self.assertEqual(r['result'], [True, 'Refreshed', 'Lock read failed', 'Refreshed', 'Refreshed', 'Lock read failed'])
+        self.assert_english_and_catalogued(r)
+
     def test_locks_page_offers_the_reset_and_says_the_locks_stay_in_android(self):
         # #96: mode and band locks live in the modem's NV and stay in force in Android
         for lang in (None, 'tr', 'zh_Hans'):
