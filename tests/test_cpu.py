@@ -5,6 +5,7 @@ changes voltage and never touches the kernel thermal trips. These tests check th
 cpuinfo_min_freq..cpuinfo_max_freq), the governor fallback, the ceiling file thermal-guard reads, and the JSON."""
 import json
 import os
+import shutil
 import unittest
 
 from helpers import ShellTest, BIN
@@ -332,6 +333,70 @@ class CoresAndLatency(CpuTest):
             r = self.cpu(shell, 'lowlatency on', MU300_CPU_CONF=blocker / 'cpu.conf')
             self.assertNotEqual(r.returncode, 0)
             self.assertEqual({n.read_text().strip() for n in nodes}, {'0'})
+
+    # a `cat` that writes down which of CPU0's states are disabled, state0 first, at every look ("001": the deepest).
+    # mu300-cpu reads a state back after it wrote it, so no step is missed. "2 1" in $STUBLOG/refuse: state2 does not
+    # take 1
+    CAT = r'''d=$STUBLOG/root/sys/devices/system/cpu/cpu0/cpuidle
+while read -r s v; do
+    read -r now < "$d/state$s/disable"
+    [ "$now" != "$v" ] || echo $((1 - v)) > "$d/state$s/disable"
+done < "$STUBLOG/refuse"
+i=0 all=
+while [ -f "$d/state$i/disable" ]; do read -r now < "$d/state$i/disable"; all=$all$now; i=$((i + 1)); done
+echo "$all" >> "$STUBLOG/seen"
+exec %s "$@"'''
+
+    def switch(self, shell, args, before, refuse=''):
+        """mu300-cpu ARGS from the states BEFORE (as CAT writes them); the result and the steps, BEFORE first."""
+        base = self.root / 'sys/devices/system/cpu/cpu0/cpuidle'
+        shutil.rmtree(base, ignore_errors=True)
+        for i, v in enumerate(before):
+            (base / f'state{i}').mkdir(parents=True)
+            (base / f'state{i}/disable').write_text(v + '\n')
+        (self.tmp / 'refuse').write_text(refuse)
+        (self.tmp / 'seen').write_text('')
+        self.stub('cat', self.CAT % shutil.which('cat'))
+        r = self.cpu(shell, args)
+        steps = [before]
+        after = ''.join((base / f'state{i}/disable').read_text().strip() for i in range(len(before)))
+        for now in (self.tmp / 'seen').read_text().split() + [after]:
+            if now != steps[-1]:
+                steps.append(now)
+        return r, steps
+
+    def test_wfi_goes_off_last_and_comes_on_first(self):
+        # with WFI off and a deeper state on, the menu governor powers CPU0 down whatever latency is asked for
+        for shell in self.each_shell():
+            for args, steps in (('lowlatency on', ['000', '001', '011', '111']),
+                                ('apply', ['000', '001', '011', '111']),            # a boot with it saved
+                                ('lowlatency off', ['111', '011', '001', '000']),
+                                ('lowlatency on', ['010', '011', '111']),
+                                # by their numbers: state10 is deeper than state2
+                                ('lowlatency on', ['0' * (11 - i) + '1' * i for i in range(12)])):
+                r, seen = self.switch(shell, args, steps[0])
+                self.assertEqual((r.returncode, seen), (0, steps), (args, r.stderr))
+
+    def test_a_failed_switch_goes_back_with_wfi_on(self):
+        saved = 'LOWLATENCY=1\n'
+        in_the_way = self.tmp / 'cpu.conf.tmp'          # a directory there: the setting cannot be saved
+        for shell in self.each_shell():
+            for args, refuse, steps in (('lowlatency on', '0 1\n', ['000', '001', '011', '001', '000']),
+                                        ('lowlatency on', '2 1\n', ['000']),
+                                        ('lowlatency on', '', ['010', '011', '111', '011', '010']),
+                                        ('lowlatency off', '2 0\n', ['111', '011', '001', '011', '111']),
+                                        ('lowlatency off', '0 0\n', ['111']),
+                                        ('lowlatency off', '', ['111', '011', '001', '000', '001', '011', '111'])):
+                self.conf.write_text(saved)
+                if not refuse:
+                    in_the_way.mkdir()
+                r, seen = self.switch(shell, args, steps[0], refuse)
+                if not refuse:
+                    in_the_way.rmdir()
+                self.assertNotEqual(r.returncode, 0)
+                self.assertIn('as they were', r.stderr)
+                self.assertEqual(seen, steps, (args, refuse))
+                self.assertEqual(self.conf.read_text(), saved)
 
     def test_low_latency_without_cpuidle_is_refused(self):
         for shell in self.each_shell():
