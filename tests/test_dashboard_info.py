@@ -468,7 +468,8 @@ class IdentityCache(ShellTest):
     """FINDINGS 174: the 6 h identity cache (sim.json, on flash) holds a complete identity only. A round where the modem
     was not ready (AT+CGSN timed out while AT+CCID answered) used to cache imei:null for 6 h. Now a partial read is
     shown, kept in the runtime directory for a minute and asked again; it never replaces a complete cache. ICCIDs with
-    letters (A-F: some eSIM profiles and operators) are kept, the F that pads a 19-digit one is dropped."""
+    letters (A-F: some eSIM profiles and operators) are kept, the F that pads a 19-digit one is dropped. The cache counts
+    only for the boot that wrote it (its boot_id): a card changed with the device off is read at the next boot."""
 
     IMEI = '867530012345678'
     IMSI = '286016012345678'
@@ -477,7 +478,8 @@ class IdentityCache(ShellTest):
     def setUp(self):
         super().setUp()
         self.stub('uci', 'exit 1')
-        # $STUBLOG/cgsn-fail: AT+CGSN times out (the adapter fails, no answer); $STUBLOG/ccid: the AT+CCID reply
+        # $STUBLOG/cgsn-fail: AT+CGSN times out (the adapter fails, no answer); $STUBLOG/ccid: the AT+CCID reply;
+        # $STUBLOG/cimi: the AT+CIMI reply
         self.stub('fake-at', r"""printf '%s\n' "$*" >> "$STUBLOG/at-commands"
 case "$*" in
   *AT+CFUN?*)     printf '+CFUN: 1\nOK\n' ;;
@@ -486,23 +488,32 @@ case "$*" in
   *AT+CGSN*)      [ ! -e "$STUBLOG/cgsn-fail" ] || exit 1
                   [ ! -e "$STUBLOG/cgsn-error" ] || { printf '+CME ERROR: 10\n'; exit 0; }
                   printf '867530012345678\nOK\n' ;;
-  *AT+CIMI*)      printf '286016012345678\nOK\n' ;;
+  *AT+CIMI*)      if [ -e "$STUBLOG/cimi" ]; then cat "$STUBLOG/cimi"; else printf '286016012345678\nOK\n'; fi ;;
   *AT+CCID*)      if [ -e "$STUBLOG/ccid" ]; then cat "$STUBLOG/ccid"; else printf '+CCID: 8990011234567890123\nOK\n'; fi ;;
   *)              printf 'OK\n' ;;
 esac""")
         self.log = self.tmp / 'at-commands'
+        self.boot_id = self.tmp / 'boot_id'
+        self.boot_id.write_text('11111111-2222-3333-4444-555555555555\n')
+
+    def reboot(self, tag, boot_id):
+        """Another boot_id and an empty runtime directory; what is on flash stays."""
+        self.boot_id.write_text(boot_id + '\n')
+        shutil.rmtree(self.tmp / f'run-{tag}', ignore_errors=True)
+        self.log.unlink(missing_ok=True)
 
     def collect(self, shell, tag):
         run, ident = self.tmp / f'run-{tag}', self.tmp / f'ident-{tag}'
         r = self.script(shell, CELL, 'full', MU300_AT=self.stubs / 'fake-at', MU300_DASH_DIR=run,
-                        MU300_DASH_IDENT_DIR=ident, MU300_DASH_POOL_DIR=self.tmp / f'pool-{tag}')
+                        MU300_DASH_IDENT_DIR=ident, MU300_DASH_POOL_DIR=self.tmp / f'pool-{tag}',
+                        MU300_BOOT_ID=self.boot_id)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(r.stdout + r.stderr, '')
         return json.loads((run / 'cell.json').read_text())['ident']
 
     def fresh(self, tag):
         self.log.unlink(missing_ok=True)
-        for f in ('cgsn-fail', 'cgsn-error', 'ccid'):
+        for f in ('cgsn-fail', 'cgsn-error', 'ccid', 'cimi'):
             (self.tmp / f).unlink(missing_ok=True)
         for d in (f'run-{tag}', f'ident-{tag}', f'pool-{tag}'):
             shutil.rmtree(self.tmp / d, ignore_errors=True)
@@ -570,6 +581,35 @@ esac""")
             idn = self.collect(shell, i)
             self.assertEqual(idn['imei'], self.IMEI)
             self.assertEqual(json.loads(cache.read_text())['imsi'], self.IMSI)
+
+    def test_a_card_changed_with_the_device_off_is_read_at_the_next_boot(self):
+        for i, shell in enumerate(self.each_shell()):
+            self.fresh(i)
+            self.reboot(i, 'boot-a')
+            self.collect(shell, i)
+            self.reboot(i, 'boot-b')
+            (self.tmp / 'cimi').write_text('286016099999999\nOK\n')
+            (self.tmp / 'ccid').write_text('+CCID: 8990019999999999999\nOK\n')
+            for _ in range(2):                                   # one identity read for the boot, not one a round
+                idn = self.collect(shell, i)
+                self.assertEqual((idn['imsi'], idn['iccid']), ('286016099999999', '8990019999999999999'))
+            self.assertEqual([self.asked(c) for c in ('AT+CGSN', 'AT+CIMI', 'AT+CCID')], [1, 1, 1])
+            cache = json.loads((self.tmp / f'ident-{i}' / 'sim.json').read_text())
+            self.assertEqual((cache['imsi'], cache['boot_id']), ('286016099999999', 'boot-b'))
+
+    def test_the_identity_of_an_earlier_boot_is_not_shown_for_a_card_taken_out(self):
+        for i, shell in enumerate(self.each_shell()):
+            self.fresh(i)
+            self.reboot(i, 'boot-a')
+            self.collect(shell, i)
+            cache = self.tmp / f'ident-{i}' / 'sim.json'
+            before = cache.read_text()
+            self.reboot(i, 'boot-b')
+            for f in ('cimi', 'ccid'):
+                (self.tmp / f).write_text('+CME ERROR: 10\n')
+            idn = self.collect(shell, i)
+            self.assertEqual((idn['imei'], idn['imsi'], idn['iccid']), (self.IMEI, None, None))
+            self.assertEqual(cache.read_text(), before)          # an incomplete read replaces nothing on flash
 
     def test_iccid_forms(self):
         cases = [

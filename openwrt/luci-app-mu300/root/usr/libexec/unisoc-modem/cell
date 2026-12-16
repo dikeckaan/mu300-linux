@@ -32,9 +32,9 @@
 # AT terminal too).
 #
 # SIM/module identity (IMEI/IMSI/ICCID/model/firmware) changes only when the SIM
-# or the firmware changes, so it lives in the configured state directory and is re-read
-# at most every 6 hours once complete (a partial read: every minute) - not on every
-# round, and never inside a page request.
+# or the firmware changes, so it lives in the configured state directory and is read
+# once per boot and then at most every 6 hours once complete (a partial read: every
+# minute) - not on every round, and never inside a page request.
 
 # Two rounds share this script:
 #   mu300-dash-cell          full: everything below, ~11 commands, neighbours included
@@ -63,8 +63,11 @@ IDENT_DIR=${MU300_DASH_IDENT_DIR:-${STATE_DIR%/lock-state.d}}
 IDENT=$IDENT_DIR/sim.json
 AT=${MU300_AT:-/usr/libexec/unisoc-modem/at}
 IMEI_DIAG=${MU300_IMEI_DIAG:-/usr/libexec/unisoc-modem/imei-diag}
-IDENT_MAXAGE=21600   # seconds; a SIM change goes through a reboot, 6 h is plenty
+IDENT_MAXAGE=21600   # seconds, within one boot: a SIM change goes through a reboot, 6 h is plenty
 IDENT_RETRY=60       # seconds a partial identity (modem or SIM not ready) is shown before it is asked again
+# The boot a cached identity belongs to: the cache is on flash and outlives the reboot a SIM change goes through.
+BOOT_ID=
+{ read -r BOOT_ID < "${MU300_BOOT_ID:-/proc/sys/kernel/random/boot_id}"; } 2>/dev/null
 # A collect lock older than this is stale even when its holder still runs: a round has a 25 s deadline, and a holder
 # past it is stuck in the kernel (issue #500: a read of /dev/sdiag_nr that never returns, in D state, deaf to
 # SIGKILL). mu300dash's collecting() uses the same age.
@@ -163,7 +166,12 @@ ident_complete() {
     grep -q '"imei":"[0-9]' "$1" && ! grep -q '"imei":"000000000000000"' "$1" &&
         grep -q '"imsi":"[0-9]' "$1" && grep -q '"iccid":"[0-9A-F]' "$1"
 }
+# ident_current FILE: a complete identity that this boot read. One of an earlier boot may be another card's
+# (after kanoqwq/mu300-linux@373e191, whose cache carries the boot_id too).
+ident_current() { [ -s "$1" ] && grep -Fq "\"boot_id\":\"$BOOT_ID\"" "$1" && ident_complete "$1"; }
 file_age() { echo $(( $(now) - $(date -r "$1" +%s 2>/dev/null || echo 0) )); }
+# ident_fresh FILE: a complete identity of at most 6 h, whatever boot read it
+ident_fresh() { [ -s "$1" ] && ident_complete "$1" && [ "$(file_age "$1")" -le "$IDENT_MAXAGE" ]; }
 # ident_field NAME FILE: a 15-digit IMEI field of a cached identity, else nothing
 ident_field() { [ -s "$2" ] && sed -n 's/.*"'"$1"'":"\([0-9]\{15\}\)".*/\1/p' "$2" 2>/dev/null | grep -vx '000000000000000'; }
 # diag_imeis: "IMEI1 IMEI2" from the diag port (imei-diag 0 and 1), or nothing. The port's read can hang for good in
@@ -670,10 +678,10 @@ if [ "$MODE" = full ]; then
     # partial read is shown for this round and kept in the runtime directory for a minute, then asked again, and it
     # never replaces a complete cache (an expired complete one is served meanwhile). No SIM, or a SIM still locked
     # by its PIN, is the same partial case: re-read every minute, so a SIM that becomes ready shows up within one.
+    # What an earlier boot cached is not shown: the card may have been changed, or taken out, with the device off.
     IDENT_PART=$DIR/${IDENT##*/}.partial     # per SIM slot, like the cache
     IDENT_JSON=
-    if [ -s "$IDENT" ] && ident_complete "$IDENT" &&
-       [ "$(file_age "$IDENT")" -le "$IDENT_MAXAGE" ]; then
+    if ident_current "$IDENT" && [ "$(file_age "$IDENT")" -le "$IDENT_MAXAGE" ]; then
         IDENT_JSON=$(cat "$IDENT" 2>/dev/null)
     elif [ -s "$IDENT_PART" ] && [ "$(file_age "$IDENT_PART")" -le "$IDENT_RETRY" ]; then
         IDENT_JSON=$(cat "$IDENT_PART" 2>/dev/null)
@@ -686,11 +694,13 @@ if [ "$MODE" = full ]; then
         # Some U30 Air firmware answers AT+CGSN with fifteen zeros -- on both SIM slots, and through the vendor's
         # own miscserver path -- while the NV holds both IMEIs and the diag port reads them (FINDINGS 220). The
         # panel shows the module's two IMEIs, so read both; the active slot's one still has AT+CGSN as fallback.
-        # The NV's IMEIs never change: an earlier complete identity (even an expired one) already has them, and the
-        # diag port is read only when it does not. That read can hang in the kernel (issue #500), so it never holds
-        # this round: diag_imeis waits for it a few seconds at most and leaves a stuck reader behind.
+        # The NV's IMEIs never change: an earlier complete identity (an expired one, or an earlier boot's) already has
+        # them, and the diag port is read only when it does not. That read can hang in the kernel (issue #500), so it
+        # never holds this round: diag_imeis waits for it a few seconds at most and leaves a stuck reader behind.
+        # A complete identity without them is from a unit whose diag port gave none: the port is asked again only when
+        # that file is over 6 h old, not at every boot (whatever boot wrote it).
         i_imei1=$(ident_field imei1 "$IDENT"); i_imei2=$(ident_field imei2 "$IDENT")
-        if [ -z "$i_imei1" ] || [ -z "$i_imei2" ]; then
+        if { [ -z "$i_imei1" ] || [ -z "$i_imei2" ]; } && ! ident_fresh "$IDENT"; then
             read -r i_imei1 i_imei2 <<EOF_DIAG
 $(diag_imeis)
 EOF_DIAG
@@ -700,14 +710,15 @@ EOF_DIAG
         esac
         i_imsi=$(ident_token "$(at 'AT+CIMI' 2)" '[0-9]{6,15}')
         i_iccid=$(iccid_value "$(ident_token "$(at 'AT+CCID' 2)" '[0-9A-Fa-f]{18,22}')")
-        IDENT_JSON=$(printf '{"ts":%d,"slot":%d,"mfg":%s,"model":%s,"fw":%s,"imei":%s,"imei1":%s,"imei2":%s,"imsi":%s,"iccid":%s}' \
-            "$(now)" "$SIM_SLOT" "$(qs "$i_mfg")" "$(qs "$i_model")" "$(qs "$i_fw")" "$(qs "$i_imei")" "$(qs "$i_imei1")" "$(qs "$i_imei2")" "$(qs "$i_imsi")" "$(qs "$i_iccid")")
+        IDENT_JSON=$(printf '{"ts":%d,"boot_id":%s,"slot":%d,"mfg":%s,"model":%s,"fw":%s,"imei":%s,"imei1":%s,"imei2":%s,"imsi":%s,"iccid":%s}' \
+            "$(now)" "$(qs "$BOOT_ID")" "$SIM_SLOT" "$(qs "$i_mfg")" "$(qs "$i_model")" "$(qs "$i_fw")" "$(qs "$i_imei")" "$(qs "$i_imei1")" "$(qs "$i_imei2")" "$(qs "$i_imsi")" "$(qs "$i_iccid")")
         if [ -n "$i_imei" ] && [ -n "$i_imsi" ] && [ -n "$i_iccid" ]; then
             printf '%s\n' "$IDENT_JSON" > "$IDENT.part" 2>/dev/null && mv "$IDENT.part" "$IDENT"
             rm -f "$IDENT_PART"
         else
-            # an earlier complete identity (expired) stays what is shown and stays on flash; else this partial one
-            if [ -s "$IDENT" ] && ident_complete "$IDENT"; then
+            # an earlier complete identity of this boot (expired) stays what is shown, else this partial one; the file
+            # on flash stays as it is
+            if ident_current "$IDENT"; then
                 IDENT_JSON=$(cat "$IDENT" 2>/dev/null)
             elif [ -z "$i_imei$i_imsi$i_iccid" ]; then
                 IDENT_JSON=null

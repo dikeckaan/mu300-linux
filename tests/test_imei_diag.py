@@ -139,7 +139,9 @@ esac""")
             for d in (run, ident):
                 shutil.rmtree(d, ignore_errors=True)
             (self.tmp / 'at').unlink(missing_ok=True)
+            (self.tmp / 'boot_id').write_text('boot-a\n')     # the cache counts for one boot (macOS has no boot_id)
             env = dict(MU300_AT=self.stubs / 'fake-at', MU300_IMEI_DIAG=DIAG, MU300_DIAG_DEV=self.diag,
+                       MU300_BOOT_ID=self.tmp / 'boot_id',
                        MU300_DASH_DIR=run, MU300_DASH_IDENT_DIR=ident, MU300_DASH_POOL_DIR=self.tmp / 'pool-l0', MU300_DIAG_RUN=self.tmp / 'diagrun-l0')
             for _ in range(2):
                 r = self.script(shell, CELL, 'full', **env)
@@ -196,17 +198,56 @@ esac""")
     def test_known_imeis_are_not_read_again(self):
         ident = self.tmp / 'ident'; ident.mkdir()
         sim = ident / 'sim.json'
-        sim.write_text('{"ts":1,"slot":0,"mfg":null,"model":null,"fw":null,"imei":"123456789012345",'
-                       '"imei1":"123456789012345","imei2":"543210987654321","imsi":"286016012345678",'
-                       '"iccid":"8990011234567890123"}\n')
-        os.utime(sim, (1, 1))     # expired: the identity is read again, the IMEIs are not
+        boot = self.tmp / 'boot_id'
+        boot.write_text('boot-b\n')
+        # expired, or an earlier boot's: the identity is read again, the IMEIs are not
         for shell in self.each_shell():
-            r = subprocess.run(shell + [str(CELL), 'full'], capture_output=True, text=True, timeout=60,
-                               env=self.env(MU300_IMEI_DIAG=self.stubs / 'diag-log'))
-            self.assertEqual(r.returncode, 0, r.stderr)
-            got = json.loads((self.tmp / 'run' / 'cell.json').read_text())['ident']
-            self.assertEqual((got['imei1'], got['imei2']), ('123456789012345', '543210987654321'))
+            for boot_id, expired in (('boot-b', True), ('boot-a', False)):
+                sim.write_text('{"ts":1,"boot_id":"%s","slot":0,"mfg":null,"model":null,"fw":null,'
+                               '"imei":"123456789012345","imei1":"123456789012345","imei2":"543210987654321",'
+                               '"imsi":"286016099999999","iccid":"8990019999999999999"}\n' % boot_id)
+                if expired:
+                    os.utime(sim, (1, 1))
+                r = subprocess.run(shell + [str(CELL), 'full'], capture_output=True, text=True, timeout=60,
+                                   env=self.env(MU300_IMEI_DIAG=self.stubs / 'diag-log', MU300_BOOT_ID=boot))
+                self.assertEqual(r.returncode, 0, r.stderr)
+                got = json.loads((self.tmp / 'run' / 'cell.json').read_text())['ident']
+                self.assertEqual((got['imei1'], got['imei2']), ('123456789012345', '543210987654321'))
+                self.assertEqual(got['imsi'], '286016012345678')
         self.assertEqual(self.starts(), [])
+
+    def test_a_diag_port_that_gave_no_imei_is_not_asked_at_every_boot(self):
+        # issue #500: each read can leave a stuck reader behind. The identity is read once a boot; the diag port of a
+        # unit that gave nothing only when the cached identity is over 6 h old, as before the cache knew its boot
+        self.stub('at-imei', r"""case "$*" in
+  *AT+CGSN*)      printf '867530012345678\nOK\n' ;;
+  *)              exec fake-at "$@" ;;
+esac""")
+        self.stub('no-diag', 'echo "$1" >> "$STUBLOG/diag-starts"')
+        run, ident = self.tmp / 'run', self.tmp / 'ident'
+        sim, boot = ident / 'sim.json', self.tmp / 'boot_id'
+
+        def rounds():
+            for _ in range(2):
+                r = subprocess.run(shell + [str(CELL), 'full'], capture_output=True, text=True, timeout=60,
+                                   env=self.env(MU300_AT=self.stubs / 'at-imei', MU300_BOOT_ID=boot,
+                                                MU300_IMEI_DIAG=self.stubs / 'no-diag'))
+                self.assertEqual((r.returncode, r.stderr), (0, ''))
+            return json.loads((run / 'cell.json').read_text())['ident']
+
+        for shell in self.each_shell():
+            shutil.rmtree(ident, ignore_errors=True)
+            (self.tmp / 'diag-starts').unlink(missing_ok=True)
+            for boot_id, expired, starts in (('boot-a', False, ['0', '1']), ('boot-b', False, ['0', '1']),
+                                             ('boot-c', False, ['0', '1']), ('boot-d', True, ['0', '1'] * 2)):
+                boot.write_text(boot_id + '\n')
+                shutil.rmtree(run, ignore_errors=True)        # the runtime directory is the boot's, sim.json is on flash
+                if expired:
+                    os.utime(sim, (1, 1))
+                got = rounds()
+                self.assertEqual((got.get('boot_id'), got['imei'], got['imei1'], got['imei2']),
+                                 (boot_id, '867530012345678', None, None))
+                self.assertEqual(self.starts(), starts, boot_id)
 
     @unittest.skipUnless(os.path.isdir('/proc/self'), 'needs /proc')
     def test_an_old_lock_of_a_live_holder_is_taken_over(self):

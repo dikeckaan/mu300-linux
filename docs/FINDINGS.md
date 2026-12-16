@@ -10138,6 +10138,16 @@ the partial; with that cache aged 7 h and `AT+CGSN` failing again, the cache sta
 still shown. The live path: `sim.json` removed, one normal full round wrote a complete one, and `ubus call mu300dash
 status` (what the dashboard reads) carried IMEI, IMSI and ICCID.
 
+**The cache counts for one boot.** The file is on flash and outlives a reboot, and a SIM change goes through one: after
+it the dashboard showed the previous card's IMSI and ICCID for up to 6 h. With no card in at all the collector still
+reported the one taken out; the home page hides it once the dial has found no card (`sim_state` `absent`), so it showed
+only before that, or when no dial ran. The cache now carries the `boot_id` of the boot that read it (after
+kanoqwq/mu300-linux@373e191) and another boot asks the modem again, once: the six identity commands. The module's two
+IMEIs are still taken from an earlier boot's file. A unit whose diag port gave none (issue #500) is not asked again
+while that file is at most 6 h old, whatever boot wrote it; each boot's identity read writes the file again, so the 6 h
+start anew. `unisoc-modem/lock` still finds the firmware line there before the modem answers. Unit tests and the 25.12.6
+image's ash only; not yet run on a device.
+
 ### 175. The U30 Air's firmware SAE offload is disabled in every layer
 
 **Status: current** (unit tests, `tests/test_wpa2_only.py`; the driver built for the mainline kernels by the
