@@ -179,7 +179,8 @@ class TtlTc(TtlBase):
             self.reset()
             r = self.ttl(shell, 'set', '64')
             self.assertEqual(r.returncode, 0, r.stderr)
-            self.assertEqual(self.log('modprobe.log').split(), ['act_pedit', 'act_csum', 'cls_matchall'])
+            self.assertEqual(self.log('modprobe.log').split(),
+                             ['act_pedit', 'act_csum', 'cls_matchall', 'cls_flower', 'act_gact'])
             tc = self.tc_log()
             for i in ('sipa_eth0', 'sipa_eth1'):
                 self.assertIn(f'qdisc add dev {i} clsact', tc)
@@ -191,6 +192,29 @@ class TtlTc(TtlBase):
             self.assertEqual(self.offloading(), '1')
             self.assertNotIn('set', self.log('uci.log'))
             self.assertEqual(self.log('fw4.log'), '')
+
+    def test_neighbour_discovery_keeps_its_hop_limit(self):
+        # RFC 4861: a router solicitation, neighbour solicitation or advertisement without hop limit 255 is dropped. A
+        # client's has been routed and has less, so it does not match and gets the fixed value
+        for shell in self.each_shell():
+            self.reset()
+            self.assertEqual(self.ttl(shell, 'set', '64').returncode, 0)
+            tc = self.tc_log()
+            for i in ('sipa_eth0', 'sipa_eth1'):
+                rewrite = tc.index(f'filter add dev {i} ' + self.V6.format(64))
+                for match in ('dst_ip fe80::/10', 'dst_ip ff00::/8') + tuple(f'ip_proto icmpv6 ip_ttl 255 type {n}' for n in range(133, 138)):
+                    exempt = f'filter add dev {i} egress pref 9 protocol ipv6 flower {match} action pass'
+                    self.assertEqual(tc.count(exempt), 1, tc)
+                    self.assertLess(tc.index(exempt), rewrite)
+            # nft: the same packets leave the chain before the hop limit's rule
+            self.reset()
+            self.stub('modprobe', 'exit 1')
+            self.assertEqual(self.ttl(shell, 'set', '64').returncode, 0)
+            self.stub('modprobe', 'echo "$*" >> "$STUBLOG/modprobe.log"')
+            rules = self.log('nft.in')
+            rewrite = rules.index('ip6 hoplimit set 64')
+            for match in ('ip6 daddr { fe80::/10, ff00::/8 } return', 'ip6 hoplimit 255 icmpv6 type { 133, 134, 135, 136, 137 } return'):
+                self.assertIn('oifname "sipa_eth*" ' + match, rules[:rewrite])
 
     def test_apply_is_idempotent(self):
         # mobile-data calls apply on every bring-up: matchall has no replace (EEXIST, seen on the U30 Air), so each
@@ -230,7 +254,7 @@ class TtlTc(TtlBase):
             self.assertEqual(r.returncode, 0, r.stderr)
             tc = self.tc_log()
             for i in ('sipa_eth0', 'sipa_eth1'):
-                for pref in ('10', '11'):
+                for pref in ('9', '10', '11'):
                     self.assertIn(f'filter del dev {i} egress pref {pref}', tc)
             self.assertFalse([c for c in tc if 'filter add' in c], tc)
             self.assertIn('delete table inet mu300_ttl', self.log('nft.args'))
