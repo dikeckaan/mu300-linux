@@ -9,8 +9,12 @@
 # Why: a phone or laptop behind the hotspot sends TTL 64 (Windows: 128); the device routes it, and it leaves with
 # 63 (127) - one less than what the device itself sends, which is how an operator can tell tethered traffic apart.
 # With "set 64" every packet leaves exactly like the device's own.
+# IPv6 packets that only reach the next hop keep their hop limit: link-local and multicast destinations, and neighbour
+# discovery. A router solicitation with any hop limit but 255 is invalid (RFC 4861 6.1.1), so a network that advertises
+# only when asked gave no IPv6 address. Neighbour discovery is matched with its hop limit of 255: a packet that was routed
+# has less, so whatever a client sends is rewritten as before.
 # Two ways to do it, the first one the kernel can:
-# tc (mainline: act_pedit, act_csum, cls_matchall): a matchall filter on clsact egress of every sipa_eth*, which
+# tc (mainline: act_pedit, act_csum, cls_matchall, cls_flower): a matchall filter on clsact egress of every sipa_eth*, which
 #   rewrites the TTL and fixes the IPv4 checksum. Egress is dev_queue_xmit's, which fw4's software flowtable also
 #   transmits through, so flow offloading stays as it is. The filters belong to the interface: mobile-data calls
 #   "apply" on every bring-up (idempotent), and a sipa_eth* that is not there yet gets them then.
@@ -25,7 +29,7 @@ CONF=${MU300_TTL_CONF:-/etc/mu300/ttl.conf}   # (the variables are for tests/)
 MARK=${CONF%/*}/ttl.offload-off
 NET=${MU300_TTL_NET:-/sys/class/net}
 TABLE="inet mu300_ttl"
-P4=10 P6=11   # the tc filters' preferences on egress (ours alone: removed by preference)
+PX=9 P4=10 P6=11   # the tc filters' preferences on egress (ours alone: removed by preference)
 
 saved() { sed -n 's/^TTL=\([0-9]*\)$/\1/p' "$CONF" 2>/dev/null | tail -n1; }
 valid() { case $1 in ''|*[!0-9]*) return 1 ;; esac; [ "$1" -ge 1 ] && [ "$1" -le 255 ]; }
@@ -47,10 +51,11 @@ sipas() { for d in "$NET"/sipa_eth*; do [ -e "$d" ] && echo "${d##*/}"; done; }
 # the kernel can rewrite TTLs in tc (OpenWrt's kmodloader modprobe takes one module at a time)
 tc_ok() {
     command -v tc >/dev/null 2>&1 || return 1
-    for m in act_pedit act_csum cls_matchall; do modprobe "$m" >/dev/null 2>&1 || return 1; done
+    for m in act_pedit act_csum cls_matchall cls_flower act_gact; do modprobe "$m" >/dev/null 2>&1 || return 1; done
 }
 tc_clear() {
     for i in $(sipas); do
+        tc filter del dev "$i" egress pref $PX 2>/dev/null
         tc filter del dev "$i" egress pref $P4 2>/dev/null
         tc filter del dev "$i" egress pref $P6 2>/dev/null
     done
@@ -63,6 +68,12 @@ tc_set() {
         tc qdisc add dev "$i" clsact 2>/dev/null   # already there: fine
         tc filter add dev "$i" egress pref $P4 protocol ip matchall \
             action pedit ex munge ip ttl set "$1" pipe action csum ip >/dev/null || return 1
+        # before the rewrite: 133-137 are neighbour discovery's types (an advertisement can go to a global address)
+        nd='ip_proto icmpv6 ip_ttl 255 type'
+        for x in 'dst_ip fe80::/10' 'dst_ip ff00::/8' "$nd 133" "$nd 134" "$nd 135" "$nd 136" "$nd 137"; do
+            # shellcheck disable=SC2086
+            tc filter add dev "$i" egress pref $PX protocol ipv6 flower $x action pass >/dev/null || return 1
+        done
         tc filter add dev "$i" egress pref $P6 protocol ipv6 matchall \
             action pedit ex munge ip6 hoplimit set "$1" >/dev/null || return 1
     done
@@ -99,6 +110,8 @@ table $TABLE {
     chain postrouting {
         type filter hook postrouting priority mangle; policy accept;
         oifname "sipa_eth*" ip ttl set $t counter
+        oifname "sipa_eth*" ip6 daddr { fe80::/10, ff00::/8 } return
+        oifname "sipa_eth*" ip6 hoplimit 255 icmpv6 type { 133, 134, 135, 136, 137 } return
         oifname "sipa_eth*" ip6 hoplimit set $t counter
     }
 }
