@@ -1,0 +1,31 @@
+From: LittleNineTails <LittleNineTails@users.noreply.github.com>
+Subject: [PATCH] power: supply: sc27xx-fuel-gauge: U30 Air NTC return resistance
+
+The U30 Air still shows a current-dependent NTC voltage step with just the
+board/coulomb compensation.  Its battery node carries
+ir-rc-micro-ohms = 20000 (20 mOhm), the pack return resistance seen by the
+NTC divider.  Add it to sprd,comp-resistance-mohm so the vendor formula
+accounts for the whole current-dependent return path.
+
+Bound to the UMP9620 battery node; boards without ir-rc-micro-ohms keep the
+previous compensation.
+--- a/drivers/power/supply/sc27xx_fuel_gauge.c
++++ b/drivers/power/supply/sc27xx_fuel_gauge.c
+@@ -1480,6 +1480,17 @@
+ 		/* UMP9620: the full current for the charger's Full (above) */
+ 		if (data->var == &ump9620_info && bat)
+ 			of_property_read_u32(bat, "fullbatt-current", &data->full_current_ua);
++		/*
++		 * U30 Air: the NTC return also carries the pack IR; the FGU's
++		 * sprd,comp-resistance-mohm only names the board/coulomb part.  Add
++		 * the battery node's ir-rc resistance to the same compensation.
++		 */
++		if (data->var == &ump9620_info && bat) {
++			u32 ir_rc;
++
++			if (!of_property_read_u32(bat, "ir-rc-micro-ohms", &ir_rc))
++				data->comp_resistance += DIV_ROUND_CLOSEST(ir_rc, 1000);
++		}
+ 
+ 		if (n >= 4 && !(n % 2)) {
+ 			data->vt_table = devm_kcalloc(dev, n, sizeof(u32), GFP_KERNEL);
