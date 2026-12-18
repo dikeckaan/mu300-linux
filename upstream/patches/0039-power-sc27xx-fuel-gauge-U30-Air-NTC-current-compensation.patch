@@ -27,9 +27,9 @@ without the property keep the old behavior.
  	/* the voltage falls as the temperature rises; interpolate between the two pairs around it */
  	uv = mv * 1000;
 +	if (data->comp_resistance) {
-+		int current, resistance_vol, calib_resistance_vol, temp_vol;
++		int bat_current_ma, resistance_vol, calib_resistance_vol, temp_vol;
 +
-+		ret = sc27xx_fgu_get_current(data, &current);
++		ret = sc27xx_fgu_get_current(data, &bat_current_ma);
 +		if (ret)
 +			return ret;
 +
@@ -38,8 +38,8 @@ without the property keep the old behavior.
 +		 * vendor driver removes the current-dependent ground drop before
 +		 * the voltage-temperature table; mainline originally omitted it.
 +		 */
-+		resistance_vol = current * data->comp_resistance / 10;
-+		calib_resistance_vol = current * (data->calib_resist / 10) / 1000
++		resistance_vol = bat_current_ma * data->comp_resistance / 10;
++		calib_resistance_vol = bat_current_ma * (data->calib_resist / 10) / 1000
 +				       + resistance_vol;
 +		temp_vol = DIV_ROUND_CLOSEST(
 +			(uv / 10 - resistance_vol) * calib_resistance_vol,
