@@ -7,6 +7,12 @@ a selectable threshold and a release switch, and USB PD / 3 A input controls. It
 The page is under Services > MU300 battery. It uses the image's `mu300-power`, `mu300-usb`, `bq256xx-charger` and
 `sc27xx-fgu` interfaces and the `mu300.common` LuCI helpers, so it depends on `luci-app-mu300`.
 
+The accompanying FGU patch restores the U30 Air NTC current/ground-drop compensation that the vendor 5.4 driver had
+and the mainline UMP9620 port omitted. It uses the battery node's `sprd,comp-resistance-mohm` and
+`sprd,calib-resistance-micro-ohms` values before the voltage-temperature lookup; without it, charging makes the
+reported temperature about 2-3 °C low and stopping makes the reading jump. The U30 Air device tree has 11 mΩ and
+4850 µΩ respectively.
+
 ## Languages
 
 English is the source language. The catalogs are `po/<lang>/mu300battery.po` (Turkish and Simplified Chinese in
@@ -16,7 +22,7 @@ catalog is added; language codes and names follow `openwrt/luci-languages.tsv` a
 
 ## Kernel support
 
-The two accompanying kernel patches enable the U30 Air charging at up to 3 A (`bq256xx_charger.u30air_3a` on by
+The accompanying kernel patches enable the U30 Air charging at up to 3 A (`bq256xx_charger.u30air_3a` on by
 default) and let the UMP9620 Type-C port request 5 V / 3 A from a PD source instead of 5 V / 2 A. The 3 A input
 button in the page is a fallback for kernels or sources that do not negotiate it; it sets `input_current_limit` to
 3 A while the plugin's master switch is on.

@@ -1,0 +1,64 @@
+From: LittleNineTails <LittleNineTails@users.noreply.github.com>
+Subject: [PATCH] power: supply: sc27xx-fuel-gauge: U30 Air NTC ground-drop compensation
+
+The U30 Air measures battery NTC voltage against the board ground return.
+The vendor 5.4 driver compensates that voltage for the battery current using
+sprd,calib-resistance-micro-ohms and sprd,comp-resistance-mohm before the
+voltage-temperature table lookup.  The mainline UMP9620 port omitted the
+compensation, so charging current makes the FGU temperature read about 2-3 C
+low, and stopping charging makes it jump upward even though the battery is
+not heating.
+
+Port the vendor compensation.  On the U30 Air the device tree has
+calib-resistance-micro-ohms = 4850 and comp-resistance-mohm = 11; boards
+without the property keep the old behavior.
+--- a/drivers/power/supply/sc27xx_fuel_gauge.c
++++ b/drivers/power/supply/sc27xx_fuel_gauge.c
+@@ -160,6 +160,7 @@
+ 	int cur_1000ma_adc;
+ 	int vol_1000mv_adc;
+ 	int calib_resist;
++	unsigned int comp_resistance;
+ 	/* UMP9620: the whole percent last written to the user area, -1 for none */
+ 	int saved_cap;
+ 	/* UMP9620: the battery node's fullbatt-current (uA), 0 without one */
+@@ -671,6 +672,28 @@
+ 
+ 	/* the voltage falls as the temperature rises; interpolate between the two pairs around it */
+ 	uv = mv * 1000;
++	if (data->comp_resistance) {
++		int current, resistance_vol, calib_resistance_vol, temp_vol;
++
++		ret = sc27xx_fgu_get_current(data, &current);
++		if (ret)
++			return ret;
++
++		/*
++		 * The NTC is measured against the board ground return.  The 5.4
++		 * vendor driver removes the current-dependent ground drop before
++		 * the voltage-temperature table; mainline originally omitted it.
++		 */
++		resistance_vol = current * data->comp_resistance / 10;
++		calib_resistance_vol = current * (data->calib_resist / 10) / 1000
++				       + resistance_vol;
++		temp_vol = DIV_ROUND_CLOSEST(
++			(uv / 10 - resistance_vol) * calib_resistance_vol,
++			187500 - calib_resistance_vol);
++		uv = temp_vol * 10 + uv - resistance_vol * 10;
++		if (uv < 0)
++			uv = 0;
++	}
+ 	for (i = 0; i < data->vt_len; i++)
+ 		if (uv > data->vt_table[2 * i])
+ 			break;
+@@ -1445,6 +1468,10 @@
+ 			"failed to get fgu calibration resistance\n");
+ 		return ret;
+ 	}
++	ret = device_property_read_u32(dev, "sprd,comp-resistance-mohm",
++				       &data->comp_resistance);
++	if (ret)
++		dev_warn(dev, "no fgu compensated resistance support\n");
+ 
+ 	{
+ 		struct device_node *bat = of_parse_phandle(dev->of_node, "monitored-battery", 0);
