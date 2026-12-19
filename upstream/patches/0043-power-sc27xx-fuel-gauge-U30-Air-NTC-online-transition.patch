@@ -1,0 +1,74 @@
+From: LittleNineTails <LittleNineTails@users.noreply.github.com>
+Subject: [PATCH] power: supply: sc27xx-fuel-gauge: U30 Air NTC online transition
+
+Unplugging while the charger is online but charging is stopped (N/A) can
+change the NTC bias while the FGU current is still near zero.  The raw NTC
+change can be below the 15 mV threshold of 0041, so a high sample slips
+through: with 0042 but without this patch, unplugging from N/A produced
+43.7 -> 45.9 C for several seconds.
+
+Watch the UMP9620 charger's online property and start the same 2.5 s settle
+window when it changes.  Together with 0041 and 0042, physical unplug tests
+from N/A and from 1.4-1.7 A Fast show no spike (N/A 43.7 -> 43.5 C; Fast
+43.3 -> 43.2 -> 42.8 C).
+--- a/drivers/power/supply/sc27xx_fuel_gauge.c
++++ b/drivers/power/supply/sc27xx_fuel_gauge.c
+@@ -146,6 +146,9 @@
+ 	 */
+ 	u32 *vt_table;
+ 	int vt_len;
++	/* UMP9620: previous charger VBUS state, to settle around unplug/plug */
++	int charger_online;
++	bool charger_online_valid;
+ 	/* UMP9620: vendor 5.4 ten-sample temperature history, min/max trimmed */
+ 	int temp_history[10];
+ 	u8 temp_history_index;
+@@ -745,6 +748,38 @@
+ 	return (sum - min - max) / (SC27XX_FGU_TEMP_BUFF_CNT - 2);
+ }
+ 
++static bool sc27xx_fgu_online_changed(struct sc27xx_fgu_data *data)
++{
++	struct power_supply *psy;
++	union power_supply_propval val;
++	int i, ret, online;
++
++	for (i = 0; i < ARRAY_SIZE(sc27xx_charger_supply_name); i++) {
++		psy = power_supply_get_by_name(sc27xx_charger_supply_name[i]);
++		if (psy)
++			break;
++	}
++	if (!psy)
++		return false;
++
++	ret = power_supply_get_property(psy, POWER_SUPPLY_PROP_ONLINE, &val);
++	power_supply_put(psy);
++	if (ret)
++		return false;
++
++	online = val.intval;
++	if (!data->charger_online_valid) {
++		data->charger_online = online;
++		data->charger_online_valid = true;
++		return false;
++	}
++	if (data->charger_online == online)
++		return false;
++
++	data->charger_online = online;
++	return true;
++}
++
+ static int sc27xx_fgu_get_temp(struct sc27xx_fgu_data *data, int *temp)
+ {
+ 	int ret, mv, uv, i;
+@@ -794,6 +829,9 @@
+ 						data->vt_table[2 * i - 2], data->vt_table[2 * i - 1], uv);
+ 	*temp -= 1000;
+ 	if (data->var == &ump9620_info) {
++		if (sc27xx_fgu_online_changed(data))
++			data->ntc_settle_until = jiffies +
++				msecs_to_jiffies(SC27XX_FGU_NTC_SETTLE_MS);
+ 		*temp = sc27xx_fgu_settle_temp(data, *temp, bat_current_ma, raw_uv);
+ 		*temp = sc27xx_fgu_average_temp(data, *temp);
+ 	}
