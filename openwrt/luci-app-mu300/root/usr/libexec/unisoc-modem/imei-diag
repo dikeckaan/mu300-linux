@@ -13,7 +13,13 @@
 # its own fallback.  MU300_DIAG_DEV (tests: a regular file holding the modem's answer) overrides the port.
 set -u
 
-DEV=${MU300_DIAG_DEV:-/dev/sdiag_nr}
+# OpenWrt creates the SIPC nodes whose names start with "sd" under /dev/sipc/ (/etc/hotplug.json.d/10-mu300-sipc.json):
+# fstools' block opens every /dev/sd* to probe it, and a read of this one never returns (issue #578).
+DEV=${MU300_DIAG_DEV:-}
+if [ -z "$DEV" ]; then
+    DEV=/dev/sipc/sdiag_nr
+    [ -c "$DEV" ] || DEV=/dev/sdiag_nr
+fi
 # OpenWrt's own busybox has neither od nor timeout; the image's full static one (/opt/mu300/bin/busybox) has both,
 # and is taken where it is. Elsewhere (a test host) the system's od and timeout.
 BB=${MU300_BUSYBOX:-/opt/mu300/bin/busybox}
