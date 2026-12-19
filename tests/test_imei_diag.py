@@ -227,3 +227,43 @@ esac""")
             self.assertTrue((run / 'cell.json').exists())
         finally:
             holder.kill()
+
+    def round(self, shell):
+        r = subprocess.run(shell + [str(CELL), 'full'], capture_output=True, text=True, timeout=60,
+                           env=self.env(MU300_IMEI_DIAG=self.stubs / 'diag-log'))
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_an_empty_pid_is_waited_for_only_briefly(self):
+        """Issue #595: a collector that died between mkdir and writing its pid (a full tmpfs) left a 0-byte pid, and
+        every later round deferred to it for good. A fresh one is a peer mid-acquisition; an old one is taken over."""
+        run = self.tmp / 'run'; lock = run / 'collect.lck'
+        for shell in self.each_shell():
+            shutil.rmtree(run, ignore_errors=True)
+            lock.mkdir(parents=True); (lock / 'pid').write_text('')
+            self.round(shell)
+            self.assertFalse((run / 'cell.json').exists())
+            os.utime(lock, (time.time() - 3600, time.time() - 3600))
+            self.round(shell)
+            self.assertTrue((run / 'cell.json').exists())
+            self.assertFalse(lock.exists())
+
+    def test_a_pid_that_is_no_number_is_no_holder(self):
+        run = self.tmp / 'run'; lock = run / 'collect.lck'
+        for shell in self.each_shell():
+            for junk in ('self\n', 'x12\n'):
+                shutil.rmtree(run, ignore_errors=True)
+                lock.mkdir(parents=True); (lock / 'pid').write_text(junk)
+                self.round(shell)
+                self.assertTrue((run / 'cell.json').exists(), junk)
+
+    def test_an_old_pool_slot_with_an_empty_pid_is_reclaimed(self):
+        """The AT channel slots had the same blind spot: an empty pid was never reclaimed, so with both slots left
+        behind every round gave up with "busy"."""
+        run, pool = self.tmp / 'run', self.tmp / 'pool'
+        for shell in self.each_shell():
+            shutil.rmtree(run, ignore_errors=True); shutil.rmtree(pool, ignore_errors=True)
+            for n in ('nr1', 'nr4', 'nr6', 'nr7'):
+                (pool / n).mkdir(parents=True); (pool / n / 'pid').write_text('')
+                os.utime(pool / n, (time.time() - 3600, time.time() - 3600))
+            self.round(shell)
+            self.assertTrue((run / 'cell.json').exists())
