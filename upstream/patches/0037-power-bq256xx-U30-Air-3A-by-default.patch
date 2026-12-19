@@ -1,0 +1,39 @@
+From: LittleNineTails <LittleNineTails@users.noreply.github.com>
+Subject: [PATCH] power: supply: bq256xx: U30 Air at up to 3 A by default
+
+The U30 Air's battery declares a 3 A maximum charge current, but the driver
+keeps ICHG at the 1.98 A Android snapshot unless bq256xx_charger.u30air_3a is
+set.  On a 5 V / 2 A source that is also the input budget: with the source and
+system load accounted for, the battery receives only about 6 W.
+
+Enable the existing U30 Air 3 A path by default.  The input current remains
+bounded by what the source advertises and the battery/charger thermal limits;
+the parameter is still read-only at runtime and can be set to 0 on the kernel
+command line to keep the old 1.98 A limit.  The PD 3 A sink change is a
+separate patch.
+
+The upstream author read the 3 A registers back but did not measure 3 A into
+the battery; treat this as experimental and watch the battery temperature.
+--- a/drivers/power/supply/bq256xx_charger.c
++++ b/drivers/power/supply/bq256xx_charger.c
+@@ -169,14 +169,14 @@
+ 
+ /*
+  * The U30 Air at up to 3 A (kanoqwq's 627cacea): the fast-charge current from the battery node (its 3 A), not the
+- * 1.98 A of an Android register snapshot, and a Type-C source's 3 A Rp taken as 3 A of input, not 2 A. Off by
+- * default: his test read the registers back (ICHG 3 A) but did not measure 3 A into the battery or from a 3 A
+- * source. Built in, so it is a kernel command-line option (bq256xx_charger.u30air_3a=1), read at probe and at
+- * every input detection.
++ * 1.98 A of an Android register snapshot, and a Type-C source's 3 A Rp taken as 3 A of input, not 2 A. On by
++ * default here: his test read the registers back (ICHG 3 A) but did not measure 3 A into the battery or from a
++ * 3 A source. Built in; pass bq256xx_charger.u30air_3a=0 to keep the 1.98 A limit. Read at probe and at every
++ * input detection.
+  */
+-static bool u30air_3a;
++static bool u30air_3a = true;
+ module_param(u30air_3a, bool, 0444);
+-MODULE_PARM_DESC(u30air_3a, "ZTE U30 Air: charge at up to the battery's 3 A and take a Type-C 3 A source at 3 A (default off)");
++MODULE_PARM_DESC(u30air_3a, "ZTE U30 Air: charge at up to the battery's 3 A and take a Type-C 3 A source at 3 A (default on)");
+ 
+ /*
+  * The SGM41513 that ZTE's driver (sqc_bq2560x.c) looks for when nothing answers at the node's address: the same

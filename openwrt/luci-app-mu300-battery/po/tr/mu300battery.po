@@ -1,0 +1,194 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: tr\n"
+
+msgid "%d h"
+msgstr "%d sa"
+
+msgid "%d min"
+msgstr "%d dk"
+
+msgid "%s ago"
+msgstr "%s önce"
+
+msgid "(design capacity %d mAh)"
+msgstr "(tasarım kapasitesi %d mAh)"
+
+msgid "(kernel 3A mode: disabled)"
+msgstr "(çekirdek 3A modu: devre dışı)"
+
+msgid "(kernel 3A mode: enabled)"
+msgstr "(çekirdek 3A modu: etkin)"
+
+msgid "3A input"
+msgstr "3A giriş"
+
+msgid "About %s available"
+msgstr "Yaklaşık %s kullanılabilir"
+
+msgid "About %s to full"
+msgstr "Tam şarja yaklaşık %s kaldı"
+
+msgid "Apply threshold"
+msgstr "Eşiği uygula"
+
+msgid "Bars"
+msgstr "Çubuk"
+
+msgid "Battery"
+msgstr "Pil"
+
+msgid "Battery temperature"
+msgstr "Pil sıcaklığı"
+
+msgid "Charge / discharge"
+msgstr "Şarj / deşarj"
+
+msgid "Charge current limit"
+msgstr "Şarj akımı sınırı"
+
+msgid "Charger"
+msgstr "Şarj cihazı"
+
+msgid "Charger type"
+msgstr "Şarj cihazı tipi"
+
+msgid "Charging"
+msgstr "Şarj oluyor"
+
+msgid "Charging period"
+msgstr "Şarj dönemi"
+
+msgid "Charging to %d%%"
+msgstr "%d%% seviyesine kadar şarj ediliyor"
+
+msgid "Collecting battery data…"
+msgstr "Pil verileri toplanıyor…"
+
+msgid "Current"
+msgstr "Akım"
+
+msgid "Curve"
+msgstr "Eğri"
+
+msgid "Discharging"
+msgstr "Deşarj oluyor"
+
+msgid "Estimated from the last 2 minutes of average charge current"
+msgstr "Son 2 dakikalık ortalama şarj akımına göre tahmin edildi"
+
+msgid "Estimated from the last 2 minutes of average discharge current, with a 10% reserve"
+msgstr "Son 2 dakikalık ortalama deşarj akımına göre, %10 rezervle tahmin edildi"
+
+msgid "Fully charged"
+msgstr "Tamamen dolu"
+
+msgid "Health"
+msgstr "Sağlık"
+
+msgid "Input current limit"
+msgstr "Giriş akımı sınırı"
+
+msgid "Last charged to %d%%"
+msgstr "Son şarj: %d%%"
+
+msgid "MU300 battery"
+msgstr "MU300 bataryası"
+
+msgid "Management"
+msgstr "Yönetim"
+
+msgid "Master switch"
+msgstr "Ana anahtar"
+
+msgid "More"
+msgstr "Diğer"
+
+msgid "More information"
+msgstr "Daha fazla bilgi"
+
+msgid "No"
+msgstr "Hayır"
+
+msgid "No charging record"
+msgstr "Şarj kaydı yok"
+
+msgid "Not charging"
+msgstr "Şarj olmuyor"
+
+msgid "Now"
+msgstr "Şimdi"
+
+msgid "PD negotiated %s"
+msgstr "PD sözleşmesi: %s"
+
+msgid "Plugin takeover"
+msgstr "Eklenti devraldı"
+
+msgid "Power draw"
+msgstr "Güç çekimi"
+
+msgid "Release thermal limit"
+msgstr "Sıcaklık sınırını kaldır"
+
+msgid "Save failed"
+msgstr "Kaydetme başarısız"
+
+msgid "Show battery temperature"
+msgstr "Pil sıcaklığını göster"
+
+msgid "Thermal charge limit"
+msgstr "Sıcaklık şarj sınırı"
+
+msgid "Thermal threshold"
+msgstr "Sıcaklık eşiği"
+
+msgid "Threshold applied."
+msgstr "Eşik uygulandı."
+
+msgid "USB PD"
+msgstr "USB PD"
+
+msgid "USB PD calls mu300-usb pd. With a kernel carrying the PD 3A and 3A-charging patches this 3A input switch is usually not needed; it is a backup that forces a 3 A input-current limit (master on, capable source, may exceed the PD/BC1.2 negotiated value). On a stock kernel the driver still caps charge current at 1.98 A."
+msgstr "USB PD, mu300-usb pd komutunu çağırır. PD 3A ve 3A şarj yamalarını içeren bir çekirdekte bu 3A giriş anahtarına genellikle gerek yoktur; bu, 3 A giriş akımı sınırını zorlayan bir yedektir (ana anahtar açık, yetenekli kaynak, PD/BC1.2 üzerinde anlaşılan değeri aşabilir). Stok bir çekirdekte sürücü şarj akımını hâlâ 1,98 A ile sınırlar."
+
+msgid "Unable to read battery information."
+msgstr "Pil bilgileri okunamıyor."
+
+msgid "Voltage"
+msgstr "Voltaj"
+
+msgid "With the master switch off, the native mu300-power guard (45/40 °C) and the 2 A input limit are restored. At the default 45 °C the native guard is used; any other threshold, thermal off or release lets this plugin take over charging."
+msgstr "Ana anahtar kapalıyken yerleşik mu300-power sıcaklık koruması (45/40 °C) ve 2 A giriş sınırı geri yüklenir. Varsayılan 45 °C'de yerleşik koruma kullanılır; diğer eşikler, sıcaklık sınırının kapatılması veya serbest bırakılması durumunda şarj kontrolünü bu eklenti devralır."
+
+msgid "Yes"
+msgstr "Evet"
+
+msgid "invalid limit"
+msgstr "geçersiz sınır"
+
+msgid "invalid switch value"
+msgstr "geçersiz anahtar değeri"
+
+msgid "limit must be 20-80"
+msgstr "sınır 20-80 arasında olmalıdır"
+
+msgid "mu300-power thermal guard"
+msgstr "mu300-power sıcaklık koruması"
+
+msgid "native"
+msgstr "yerleşik"
+
+msgid "not enabled"
+msgstr "etkin değil"
+
+msgid "off / taken over"
+msgstr "kapalı / devralındı"
+
+msgid "°C (20–80, default 45)"
+msgstr "°C (20–80, varsayılan 45)"
+
+
+msgid "Manage MU300 battery"
+msgstr "MU300 bataryasını yönet"

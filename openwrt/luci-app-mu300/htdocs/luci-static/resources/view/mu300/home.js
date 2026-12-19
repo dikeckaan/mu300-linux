@@ -131,6 +131,14 @@ return view.extend({
 					if (box) root.insertBefore(box, root.firstChild);
 				});
 			}).catch(function() {});
+		/* Optional battery application (luci-app-mu300-battery): append its temperature to the temperature row. */
+		if (typeof L.require === 'function')
+			Promise.resolve().then(function() { return L.require('view.status.include.06_mu300_battery'); }).then(function(m) {
+				return m && m.load && m.load().then(function(n) {
+					var box = m.render(n);
+					if (box) root.insertBefore(box, root.firstChild);
+				});
+			}).catch(function() {});
 		var intervalMs = DEFAULT_POLL_S * 1000;
 		var config = L.resolveDefault(uci.load('unisoc_modem')).then(function() {
 			intervalMs = pollSeconds(uci.get('unisoc_modem', 'main', 'home_refresh_interval')) * 1000;
