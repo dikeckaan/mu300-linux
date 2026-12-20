@@ -2790,6 +2790,38 @@ vpn_module_get() {
     return 0
 }
 
+# extras_fit_kernel BUNDLE LIST: every installed extra that carries kernel code of its own has a hooks/kernel-ok, asked
+# here before a kernel is written: KREL (the bundle's kernel.release, empty for a bundle without one), the bundle's
+# kernel.config (a path; may not exist) and that config's hash (sorted CONFIG_ lines, as a module build kit names
+# it). An extra that has nothing for that kernel says so and the kernel is not written: a kernel update must never
+# leave an extra's drivers behind without a word. MU300_IGNORE_EXTRAS=1 writes the kernel anyway.
+extras_fit_kernel() {
+    [ -z "${MU300_IGNORE_EXTRAS:-}" ] || return 0
+    _efh=
+    for _efk in "$EXTRA"/*/hooks/kernel-ok; do [ -f "$_efk" ] && _efh=1 && break; done
+    [ -n "$_efh" ] || return 0
+    _eft=$(mktemp -d "${STAGE:-/tmp}/kok.XXXXXX") || return 0
+    _efx=
+    for _f in kernel.release kernel.config; do ! grep -qx "./$_f" "$2" || _efx="$_efx ./$_f"; done
+    [ -z "$_efx" ] || untar -xzf "$1" -C "$_eft" $_efx 2>/dev/null
+    _efr=$(cat "$_eft/kernel.release" 2>/dev/null) _efc=
+    [ ! -s "$_eft/kernel.config" ] ||
+        _efc=$(grep -E '^(CONFIG_|# CONFIG_)' "$_eft/kernel.config" | LC_ALL=C sort | sha256sum | cut -d' ' -f1)
+    _efbad=
+    for _efk in "$EXTRA"/*/hooks/kernel-ok; do
+        [ -f "$_efk" ] || continue
+        _efn=${_efk%/hooks/kernel-ok}; _efn=${_efn##*/}
+        _efm=$(MU300_DISK=$DISK MU300_EXTRA_DIR=$EXTRA/$_efn sh "$_efk" "$_efr" "$_eft/kernel.config" "$_efc" 2>&1) || {
+            printf 'extra %s: nothing for kernel %s%s\n' "$_efn" "${_efr:-of this release}" "${_efm:+ ($_efm)}" >&2
+            _efbad=1
+        }
+    done
+    rm -rf "$_eft"
+    [ -z "$_efbad" ] && return 0
+    echo "The kernel was not changed, so the extras above keep working. Install their version for this kernel first (their own installer), then update again; or MU300_IGNORE_EXTRAS=1 to change the kernel without them" >&2
+    return 1
+}
+
 # module_hook NAME link|unlink SYSROOT: the module's hook for one system (SYSROOT "" is the running one, $DISK/<os>
 # another). Run with sh: the disk may be mounted noexec. MU300_DISK and MU300_EXTRA_DIR tell it where it is.
 module_hook() {
@@ -3566,6 +3598,7 @@ boot_update_run() {
         echo "boot: $(root_not_found_msg); nothing was changed" >&2
         return 1
     fi
+    extras_fit_kernel "$bundle" "$tmp/list" || { echo "boot: nothing was changed" >&2; return 1; }
 
     boot_room "$bundle" "$tmp/list" $(( 2 * (osize / 1024 + 4) )) || return 1
 
@@ -3961,6 +3994,12 @@ apply() {
         grep -qx './ramdisk-generic.lz4' "$STAGE/kernel.list" && ! bundle_finds_root "$_ab" "$STAGE/kernel.list"; then
         rm -f "$STAGE/kernel.list"
         die "$(root_not_found_msg). Nothing was changed"
+    fi
+    # an installed extra with drivers of its own has them for this kernel, or nothing is changed (extras_fit_kernel)
+    if [ -n "$_ab" ] && [ -s "$_ab" ] && tar -tzf "$_ab" > "$STAGE/kernel.list" 2>/dev/null &&
+        grep -qx './ramdisk-generic.lz4' "$STAGE/kernel.list" && ! extras_fit_kernel "$_ab" "$STAGE/kernel.list"; then
+        rm -f "$STAGE/kernel.list"
+        die "an installed extra has nothing for the kernel of $tag. Nothing was changed"
     fi
     rm -f "$STAGE/kernel.list"
     # the diffs become the new systems now, while one that does not can still be replaced by the whole image
