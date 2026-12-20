@@ -159,7 +159,8 @@ proto_mu300cell_setup() {
 		# the primary took the secondary with it (no promote_secondaries). Unchanged otherwise.
 		ip -4 addr replace "$ip/${prefix:-32}" dev "$ifname" 2>/dev/null ||
 			ip -4 addr add "$ip/${prefix:-32}" dev "$ifname" 2>/dev/null
-		ip -4 route replace default dev "$ifname"
+		# the default route is netifd's (proto_add_ipv4_route below), with the interface's metric: one of our own
+		# had metric 0 and won over every other uplink, whatever network.wan.metric said (#591)
 	else
 		# IPv6-only: whatever IPv4 an earlier dial left on the bearer goes
 		ip -4 addr flush dev "$ifname" scope global 2>/dev/null

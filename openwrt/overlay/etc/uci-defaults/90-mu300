@@ -73,6 +73,9 @@ uci -q batch <<UCI
 set network.wan=interface
 set network.wan.proto='mu300cell'
 UCI
+# a metric for the SIM's default route, so another uplink (Wi-Fi client, USB Ethernet) with a lower one wins and the
+# SIM takes over when it is gone; one the user set, 0 included, stays (#591)
+uci -q get network.wan.metric >/dev/null || uci -q set network.wan.metric='100'
 # the wired LAN does not wait for a member that is not there yet (Wi-Fi, a gadget netdev)
 [ -z "$dev" ] || uci set network.$dev.bridge_empty='1'
 # K25 (ported from the kanoqwq fork, cd4fb28): the USB host keeps the address it had from the early server, and

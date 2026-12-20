@@ -1,10 +1,17 @@
 #!/bin/sh /etc/rc.common
 # join the saved Wi-Fi network (station mode); does nothing when no network was saved
-START=15   # before netifd: the radio can only become a station before anything turns it into an AP
+# before netifd: the radio can only become a station before anything turns it into an AP
+# (nothing else on the START line: build-rootfs.sh makes the rc.d link from it)
+START=15
 export PATH="$PATH:/opt/mu300/busybox-bin"
 
 start() {
-	[ -f /etc/mu300/wifi-client.conf ] || return 0
+	grep -q '^ENABLE=1' /etc/mu300/wifi-client.conf 2>/dev/null || return 0
+	# mu300-hw loads the driver in the background: wait for wlan0 (netifd must not have it first)
+	n=0; while [ ! -e /sys/class/net/wlan0 ] && [ "$n" -lt 30 ]; do n=$((n + 1)); sleep 1; done
+	# the system's own supplicant first: the first one gets the ubus name that netifd talks to, and wifi-client's
+	# goes away again
+	/etc/init.d/wpad start; ubus -t 10 wait_for wpa_supplicant
 	/opt/mu300/bin/wifi-client up
 }
 

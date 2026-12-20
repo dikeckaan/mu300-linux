@@ -285,8 +285,7 @@ refresh_bearer() {
 		# keeps the previous snapshot, so the next event or renew tries again
 		# instead of finding "unchanged".
 		if ! { ip -4 addr add "$ip4/$prefix4" dev "$ifname" 2>/dev/null ||
-			ip -4 addr replace "$ip4/$prefix4" dev "$ifname"; } ||
-			! ip -4 route replace default dev "$ifname"; then
+			ip -4 addr replace "$ip4/$prefix4" dev "$ifname"; }; then
 			ip4=$old_ip4; prefix4=$old_prefix4; dns1=$old_dns1; dns2=$old_dns2
 			dns6=$old_dns6
 			logger -t "$logtag" "$reason: the new address could not be installed; keeping the previous state for a retry"
@@ -297,7 +296,11 @@ refresh_bearer() {
 			# the old one was the primary of the new one's subnet: deleting it took the secondary along (no
 			# promote_secondaries; the same as mu300cell.sh's setup), so once more, with the route
 			ip -4 addr replace "$ip4/$prefix4" dev "$ifname" 2>/dev/null
-			ip -4 route replace default dev "$ifname" 2>/dev/null
+		fi
+		# The default route is netifd's, with the interface's metric (#591). The kernel drops it with the last IPv4
+		# address, and netifd does not install a route it already knows: withdraw IPv4 first, then report it again.
+		if [ -z "$(ip -4 route show default dev "$ifname" 2>/dev/null)" ]; then
+			ip4=; report; ip4=$BEARER_IP4
 		fi
 		report
 		logger -t "$logtag" "$reason: bearer updated to $ip4/$prefix4"
