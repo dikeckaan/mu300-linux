@@ -8,7 +8,10 @@
 set -eu
 OUT=${1:?usage: tools/e2fsck/build.sh OUT}
 VER=1.47.4
-URL=https://mirrors.edge.kernel.org/pub/linux/kernel/people/tytso/e2fsprogs/v$VER/e2fsprogs-$VER.tar.xz
+# kernel.org's own copies, tried in turn: one that does not answer is no reason to stop a release (2026-12-20:
+# mirrors.edge.kernel.org timed out twice from GitHub's runner). The SHA-256 below decides, whichever one answered.
+P=pub/linux/kernel/people/tytso/e2fsprogs/v$VER/e2fsprogs-$VER.tar.xz
+URLS="https://cdn.kernel.org/$P https://mirrors.edge.kernel.org/$P https://www.kernel.org/$P"
 SHA=fd5bf388cbdbe006a3d3b318d983b2948382440acc85a87f1e7d108653e8db0b
 IMG=alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
 mkdir -p "$(dirname "$OUT")"
@@ -17,8 +20,15 @@ tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 docker run --rm --platform linux/arm64 -v "$tmp":/out "$IMG" /bin/sh -eu -c "
 apk add -q build-base linux-headers
 cd /tmp
-wget -q -O e2.tar.xz $URL
-echo '$SHA  e2.tar.xz' | sha256sum -c - >/dev/null
+ok=
+for u in $URLS; do
+    for try in 1 2; do
+        rm -f e2.tar.xz
+        if wget -q -T 60 -O e2.tar.xz \$u && echo '$SHA  e2.tar.xz' | sha256sum -c - >/dev/null 2>&1; then ok=1; break 2; fi
+        sleep 5
+    done
+done
+[ -n \"\$ok\" ] || { echo 'e2fsprogs: no copy with the expected SHA-256 from any kernel.org address' >&2; exit 1; }
 tar -xJf e2.tar.xz
 cd e2fsprogs-$VER
 export SOURCE_DATE_EPOCH=0 TZ=UTC LC_ALL=C
