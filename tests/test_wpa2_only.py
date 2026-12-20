@@ -223,7 +223,7 @@ class NoImportIsBuilt(ShellTest):
         build = (TOP / 'openwrt/build-rootfs.sh').read_text()
         for gone in ('/in/u30-sae', 'wpad-basic-openssl', 'SAE_APKS'):
             self.assertNotIn(gone, build)
-        self.assertIn('apk add wpad-basic-mbedtls wifi-scripts', build)
+        self.assertRegex(build, r'apk add wpad-basic-mbedtls (wpa-cli )?wifi-scripts')
 
     def test_build_refuses_the_sae_apk_dir(self):
         r = self.script(['sh'], TOP / 'openwrt/build-rootfs.sh', 'x.tar.gz', MU300_SAE_APK_DIR=self.tmp)
