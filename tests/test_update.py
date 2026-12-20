@@ -1,6 +1,7 @@
 """mu300-update, sourced for its functions (MU300_LIB=1) against a fake Linux partition (MU300_DISK): which files of a
 release it takes, the kernel choice, the byte helpers it edits boot image headers with, and whether a kernel bundle
 may go onto this device."""
+import hashlib
 import io
 import os
 import re
@@ -568,6 +569,56 @@ class Update(UpdateBase):
         self.assertLess(ap.index('bundle_finds_root'), ap.index('all files are here'))
         self.assertLess(ap.index('all files are here'), ap.index('apply_one'))
 
+
+    def test_an_extra_with_its_own_drivers_keeps_the_kernel_it_has_drivers_for(self):
+        # an extra that carries kernel code is asked (hooks/kernel-ok KREL CONFIG HASH) before a kernel is written;
+        # one that has nothing for it stops the step and nothing changes (2026-12-21: a kernel update left an extra's
+        # drivers behind without a word)
+        def kbundle(name, krel, config):
+            p = self.tmp / name
+            with tarfile.open(p, 'w:gz') as t:
+                files = [('./Image', b'kernel'), ('./ramdisk-generic.lz4', b'rd'), ('./devices', b'f50\n')]
+                if krel is not None:
+                    files += [('./kernel.release', (krel + '\n').encode()), ('./kernel.config', config.encode())]
+                for fn, data in files:
+                    ti = tarfile.TarInfo(fn)
+                    ti.size = len(data)
+                    t.addfile(ti, io.BytesIO(data))
+            return p
+        cfg = 'CONFIG_B=y\n# CONFIG_C is not set\nCONFIG_A=m\nOTHER=1\n'
+        want = hashlib.sha256(''.join(sorted(l + '\n' for l in cfg.splitlines()
+                                             if l.startswith(('CONFIG_', '# CONFIG_')))).encode()).hexdigest()
+        good = kbundle('good.tar.gz', '6.18.67', cfg)
+        other = kbundle('other.tar.gz', '6.18.69', cfg)
+        hook = self.disk / 'extra/thing/hooks/kernel-ok'
+        hook.parent.mkdir(parents=True, exist_ok=True)
+        hook.write_text('[ "$1" = 6.18.67 ] && [ -f "$2" ] && [ "$3" = "%s" ] && [ -d "$MU300_EXTRA_DIR" ] && exit 0\n'
+                        'echo "built for 6.18.67 only"; exit 1\n' % want)
+        for shell in self.each_shell():
+            def run(b, extra=''):
+                d = self.tmp / 'x'
+                d.mkdir(exist_ok=True)
+                return self.up(shell, f'{extra}STAGE="{d}"; tar -tzf "{b}" > "{d}/list"; '
+                                      f'if extras_fit_kernel "{b}" "{d}/list"; then echo OK; else echo REFUSE; fi')
+            r = run(good)
+            self.assertEqual((r.stdout.strip(), r.stderr), ('OK', ''))
+            r = run(other)
+            self.assertEqual(r.stdout.strip(), 'REFUSE')
+            self.assertIn('extra thing: nothing for kernel 6.18.69 (built for 6.18.67 only)', r.stderr)
+            self.assertIn('MU300_IGNORE_EXTRAS=1', r.stderr)
+            self.assertEqual(run(other, 'MU300_IGNORE_EXTRAS=1; ').stdout.strip(), 'OK')
+            self.assertEqual(list((self.tmp / 'x').glob('kok.*')), [])
+        # no extra with a hook: nothing is asked
+        hook.unlink()
+        for shell in self.each_shell():
+            d = self.tmp / 'x'
+            r = self.up(shell, f'STAGE="{d}"; tar -tzf "{other}" > "{d}/list"; extras_fit_kernel "{other}" "{d}/list" && echo OK')
+            self.assertEqual((r.stdout.strip(), r.stderr), ('OK', ''))
+        src = (BIN / 'mu300-update').read_text()
+        bu = src[src.index('boot_update_run() {'):src.index('\n}\n', src.index('boot_update_run() {'))]
+        self.assertLess(bu.index('extras_fit_kernel'), bu.index('write_boot'))
+        ap = src[src.index('\napply() {'):src.index('\n}\n', src.index('\napply() {'))]
+        self.assertLess(ap.index('extras_fit_kernel'), ap.index('all files are here'))
 
 # Update's setUp, device() and up() live in UpdateBase, which has no tests; Update and FromStock both derive from it
 # (deriving from Update would run its tests twice).
