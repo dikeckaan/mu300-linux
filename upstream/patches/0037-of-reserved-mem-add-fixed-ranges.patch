@@ -1,0 +1,97 @@
+of: reserved_mem: reserve fixed ranges the device tree does not name
+
+The F50's and U30 Air's firmware device tree leaves out two memory regions that the vendor kernel keeps for a
+coprocessor at a fixed address (0xaf700000, 3 MiB, and 0xafa00000, 6 MiB). On mainline the page allocator hands them
+out early, so a driver that needs them there finds them in use; taking them back after boot gets most pages, not all
+(slab and page tables are already in them).
+CONFIG_OF_RESERVED_MEM_ADD (or reserved_mem_add= on the command line) lists BASE:SIZE ranges reserved at boot, after
+the device tree's statically placed regions and before its dynamically placed ones. A range that is not mapped RAM
+or overlaps a reservation of the device tree (another model's layout) is left alone with a warning, so the boot never
+depends on it. The pages stay in the linear map, PageReserved, as with a reserved-memory node without no-map.
+
+--- a/drivers/of/Kconfig
++++ b/drivers/of/Kconfig
+@@ -108,6 +108,18 @@
+ 	  are not reserved, so the memory stays available to Linux. Can be
+ 	  overridden with reserved_mem_skip= on the command line.
+ 
++config OF_RESERVED_MEM_ADD
++	string "Fixed memory ranges to reserve"
++	depends on OF_RESERVED_MEM
++	default ""
++	help
++	  Comma separated BASE:SIZE ranges of RAM to reserve at boot, for
++	  memory at a fixed address that a driver needs and the firmware's
++	  device tree does not reserve. A range that is not RAM, is not
++	  mapped or overlaps a reservation of the device tree is left alone,
++	  with a warning. Can be overridden with reserved_mem_add= on the
++	  command line (reserved_mem_add= with nothing after it: none).
++
+ config OF_RESOLVE
+ 	bool
+ 
+diff -ruN a/drivers/of/of_reserved_mem.c b/drivers/of/of_reserved_mem.c
+--- a/drivers/of/of_reserved_mem.c
++++ b/drivers/of/of_reserved_mem.c
+@@ -240,6 +240,53 @@
+ 	return false;
+ }
+ 
++static char reserved_mem_add[256] __initdata = CONFIG_OF_RESERVED_MEM_ADD;
++
++static int __init reserved_mem_add_setup(char *str)
++{
++	strscpy(reserved_mem_add, str, sizeof(reserved_mem_add));
++	return 0;
++}
++early_param("reserved_mem_add", reserved_mem_add_setup);
++
++/*
++ * Reserve the BASE:SIZE ranges of reserved_mem_add, after the device tree's statically placed regions (so that one
++ * overlapping them is seen and left alone) and before its dynamically placed ones (so that none lands in them).
++ * The pages stay in the linear map, PageReserved, as with a reserved-memory node without no-map.
++ */
++static void __init reserved_mem_add_fixed(void)
++{
++	char *p = reserved_mem_add;
++
++	while (*p) {
++		phys_addr_t base, size;
++		char *end;
++
++		base = memparse(p, &end);
++		if (end == p || *end != ':')
++			break;
++		p = end + 1;
++		size = memparse(p, &end);
++		if (end == p || !size || (*end && *end != ','))
++			break;
++		if (!memblock_is_region_memory(base, size) || !memblock_is_map_memory(base) ||
++		    !memblock_is_map_memory(base + size - 1))
++			pr_warn("Reserved memory: %pa size %pa (reserved_mem_add) is not mapped RAM, left alone\n",
++				&base, &size);
++		else if (memblock_is_region_reserved(base, size))
++			pr_warn("Reserved memory: %pa size %pa (reserved_mem_add) overlaps a reservation, left alone\n",
++				&base, &size);
++		else if (memblock_reserve(base, size))
++			pr_warn("Reserved memory: %pa size %pa (reserved_mem_add) could not be reserved\n",
++				&base, &size);
++		else
++			pr_info("Reserved memory: %pa size %pa (reserved_mem_add)\n", &base, &size);
++		p = *end ? end + 1 : end;
++	}
++	if (*p)
++		pr_warn("Reserved memory: reserved_mem_add: cannot read \"%s\", the rest is ignored\n", p);
++}
++
+ static int __init __reserved_mem_check_root(unsigned long node)
+ {
+ 	const __be32 *prop;
+@@ -379,6 +426,7 @@
+ 		dynamic_nodes[dynamic_nodes_cnt] = child;
+ 		dynamic_nodes_cnt++;
+ 	}
++	reserved_mem_add_fixed();
+ 	for (int i = 0; i < dynamic_nodes_cnt; i++) {
+ 		const char *uname;
+ 		int err;
