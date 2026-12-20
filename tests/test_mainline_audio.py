@@ -67,10 +67,19 @@ class NoCallAudio(ExtrasBase):
             self.assertNotIn('install audio', r.stdout)
 
     def test_no_call_audio_kernel_reservations_or_build_hooks(self):
+        # (CONFIG_OF_RESERVED_MEM_ADD on mainline is allowed again, the owner's call of 2026-12-21: a generic
+        # reservation of two fixed regions the firmware DT leaves out, patch 0037; no driver, service or name of
+        # the stack comes with it. The 5.4 kernel's DT reserves them itself.)
         for f in ('upstream/mu300-mainline.config', 'kernel/mu300-linux.fragment'):
             text = (TOP / f).read_text()
-            self.assertNotIn('CONFIG_OF_RESERVED_MEM_ADD=', text)
             self.assertNotIn('CONFIG_SND_SOC_SPRD=m', text)
+        self.assertNotIn('CONFIG_OF_RESERVED_MEM_ADD=', (TOP / 'kernel/mu300-linux.fragment').read_text())
+        cfg = (UP / 'mu300-mainline.config').read_text().splitlines()
+        at = [i for i, l in enumerate(cfg) if l.startswith('CONFIG_OF_RESERVED_MEM_ADD=')]
+        texts = [(UP / 'patches/0037-of-reserved-mem-add-fixed-ranges.patch').read_text()]
+        texts += ['\n'.join(cfg[max(i - 2, 0):i + 1]) for i in at]
+        for t in texts:
+            self.assertNotRegex(t, r'(?i)audio|agdsp|\bdsp\b|voice')
         self.assertFalse((UP / 'patches/0022-of-reserved-mem-add.patch').exists())
         self.assertFalse((TOP / 'kernel/patches/of-reserved-mem-add.patch').exists())
         self.assertNotIn('of-reserved-mem-add', (TOP / 'kernel/build-all.sh').read_text())
