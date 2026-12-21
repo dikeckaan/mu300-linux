@@ -374,12 +374,16 @@ theme_repair() {
 # ---- putting a package's settings back -------------------------------------------------------------------------
 # restore PKG: its UCI files from orphaned-config, and its services enabled or not as they were before the update
 restore() {
-    _back=
     while read -r _p _f; do
         [ "$_p" = "$1" ] || continue
         [ -f "$ORPH/$_f" ] || continue
-        mkdir -p "$R/$(dirname "$_f")" && mv -f "$ORPH/$_f" "$R/$_f" && log "$1: its settings are back (/$_f)" && _back=1
+        mkdir -p "$R/$(dirname "$_f")" && mv -f "$ORPH/$_f" "$R/$_f" && log "$1: its settings are back (/$_f)"
     done < "$D/files"
+    # a policy for the system bus (bluez: /etc/dbus-1/system.d/bluetooth.conf): OpenWrt's dbus-daemon takes it only when
+    # it starts again, and the package's daemon cannot get on the bus before that - dbus goes into restart_back too
+    if [ "$KIND" = openwrt ] && grep -q '^/etc/dbus-1/' "$R/lib/apk/packages/$1.list" 2>/dev/null; then
+        for _l in "$R"/etc/rc.d/S[0-9][0-9]dbus; do [ -e "$_l" ] && echo "${_l##*/}" >> "$D/restart"; done
+    fi
     while read -r _p _f; do
         [ "$_p" = "$1" ] || continue
         case $_f in etc/init.d/?*) ;; *) continue ;; esac
@@ -387,8 +391,8 @@ restore() {
         [ -x "$R/$_f" ] || continue
         if grep -qx "S[0-9][0-9]$_i" "$D/rc.d" 2>/dev/null; then
             "$R/$_f" enable </dev/null >/dev/null 2>&1
-            # it started with the package's own settings: again with the ones that are back
-            [ -z "$_back" ] || "$R/$_f" restart </dev/null >/dev/null 2>&1 || :
+            # (re)started once every package is back, with its settings: restart_back
+            grep -x "S[0-9][0-9]$_i" "$D/rc.d" | head -n 1 >> "$D/restart"
         else
             "$R/$_f" disable </dev/null >/dev/null 2>&1
             "$R/$_f" stop </dev/null >/dev/null 2>&1 || :
@@ -491,6 +495,22 @@ install_all() {
     done
 }
 
+# restart_back: once the packages are back, the services of those that came back and were enabled before the update
+# (restore), started again once each, in their start order. Not one by one as each package comes back: a package's
+# service started with it runs without the packages that come after it (a daemon whose plugins are packages of their
+# own, collectd and its collectd-mod-*), a package's init script does not start a service whose slot at boot has
+# passed (bluez-daemon: bluetoothd stayed down), and dbus-daemon reads the policies the later packages bring
+# (/etc/dbus-1/system.d) only when it starts again - dbus (60) before bluetoothd (62) in the start order.
+restart_back() {
+    [ -s "$D/restart" ] || return 0
+    sed -n 's/^S\([0-9][0-9]\)\(..*\)$/\1 \2/p' "$D/restart" | sort -n -u | while read -r _n _i; do
+        [ -x "$R/etc/init.d/$_i" ] || continue
+        "$R/etc/init.d/$_i" restart </dev/null >/dev/null 2>&1 || :
+        log "service $_i started again, with every package back"
+    done
+    rm -f "$D/restart"
+}
+
 summary() {
     _n=$(count "$D/wanted") _ok=$(count "$D/done") _bad=$(count "$D/failed")
     _left=$(upk_pending "$D" | awk 'NF' | wc -l | tr -d ' ')
@@ -561,6 +581,7 @@ run() {  # run [now]: now (retry) does not wait for the system to settle and doe
                 set_state offline
                 log "no internet (the package lists could not be fetched): tries again at the next boot, or: mu300-user-packages retry"
                 printf '%s\n' "$_o" | tail -n 5 >> "$LOG"
+                restart_back   # those installed already (by hand) are back
                 finish; return 0
             fi
             _i=$((_i + 1))
@@ -569,6 +590,7 @@ run() {  # run [now]: now (retry) does not wait for the system to settle and doe
         # shellcheck disable=SC2086
         install_all $_todo
     fi
+    restart_back
     if [ -s "$D/failed" ]; then set_state failed; else set_state done; fi
     log "$(summary)"
     finish
