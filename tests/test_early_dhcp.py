@@ -459,7 +459,8 @@ class EarlyUsbOpenWrt(ShellTest):
         self.uci_standin(config)
         body = self.text('etc/uci-defaults/90-mu300', **{'/lib/mu300/usb-host.sh': str(OPENWRT / 'lib' / 'mu300' / 'usb-host.sh'), 
             '/opt/mu300/bin/': f'{self.stubs}/', '/run/': f'{self.tmp}/run/', '/sys/': f'{self.tmp}/sys/',
-            '/etc/inittab': f'{self.tmp}/inittab', '/usr/lib/lua/luci/i18n/': f'{self.tmp}/i18n/'})
+            '/etc/inittab': f'{self.tmp}/inittab', '/usr/lib/lua/luci/i18n/': f'{self.tmp}/i18n/',
+            '/dev/kmsg': f'{self.tmp}/kmsg'})
         for _ in range(runs):
             r = self.sh(shell, body)
             self.assertEqual(0, r.returncode, r.stderr)
@@ -500,6 +501,31 @@ class EarlyUsbOpenWrt(ShellTest):
             log = self.defaults(shell, mac=None)
             self.assertNotIn('mu300_usb', log)
             self.tearDown(); self.setUp()
+
+    def test_defaults_pin_nothing_beside_a_host_of_the_users(self):
+        # dnsmasq does not start with two hosts on one address ("duplicate dhcp-host IP address"): no DHCP, no DNS
+        def sec(_name, _type, _anon=False, **opts):
+            return {'name': _name, 'type': _type, 'anon': _anon, 'opts': opts}
+        other = '00:11:22:33:44:55'
+        for shell in self.each_shell():
+            for section, owner in (
+                    (sec('cfg0', 'host', True, name='nas', mac=other, ip='192.168.77.200'), 'dhcp.@host[0]'),
+                    (sec('pc', 'host', mac=[other, '02:50:AA:BB:77:02'], ip='192.168.77.20'), 'dhcp.pc'),
+                    (sec('pc', 'host', mac=other, ip='192.168.77.20'), None),
+                    (sec('cfg0', 'domain', True, name='nas', ip='192.168.77.200'), None)):   # a DNS record is no host
+                config = fresh_openwrt_config()
+                config['dhcp'].append(section)
+                self.defaults(shell, config=config)
+                kmsg = self.tmp / 'kmsg'
+                said = kmsg.read_text() if kmsg.exists() else ''
+                if owner:
+                    self.assertIsNone(self.uci('get', 'dhcp.mu300_usb'), (shell, section))
+                    self.assertEqual(said, 'mu300: no DHCP pin for the USB host (02:50:aa:bb:77:02, 192.168.77.200): '
+                                           f'{owner} has that address or MAC\n')
+                else:
+                    self.assertEqual(self.uci('get', 'dhcp.mu300_usb.ip'), '192.168.77.200', (shell, section))
+                    self.assertEqual(said, '')
+                self.tearDown(); self.setUp()
 
     def test_defaults_add_the_earlyusb_zone_once(self):
         for shell in self.each_shell():
