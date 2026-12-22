@@ -39,6 +39,10 @@ fi
 if [ "$run" = first ]; then
 	# lan ip6assign 64: a carrier hands out one /64 (the wan_6 that mu300cell adds), and the default /60 request
 	# would leave the LAN without IPv6 (openwrt-luci's 91-mu300-luci, run after this, asks for a /60 of the ULA)
+	# lan dhcpv4, dhcpv6 and ra: what odhcpd's 15_odhcpd, run before this, gives a static LAN. It reads the LAN from
+	# /etc/board.json and writes 'disabled' for good when it finds none: in the empty file a power cut on the first
+	# boot can leave (lib/preinit/81_mu300_board_json), or without one, in the image build (#613). (91-mu300-luci
+	# makes ra a relay.)
 	uci -q batch <<UCI
 set system.@system[0].hostname='mu300'
 set system.@system[0].zonename='Europe/Istanbul'
@@ -49,6 +53,9 @@ set network.lan.ip6assign='64'
 delete network.wan6
 set network.wan=interface
 set network.wan.apn=''
+set dhcp.lan.dhcpv4='server'
+set dhcp.lan.dhcpv6='server'
+set dhcp.lan.ra='server'
 UCI
 	# the armsr default bridges eth0; the MU300 LAN bridge carries the USB gadget (Wi-Fi joins via wireless config)
 	if [ -n "$dev" ]; then

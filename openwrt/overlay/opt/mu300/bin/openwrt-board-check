@@ -4,8 +4,10 @@
 # netifd marked the radio retry_setup_failed and no access point came up, with the Wi-Fi switched on.
 # board_detect writes it once at the first boot, from the device tree; the wireless settings live in
 # /etc/config/wireless and are not touched. A valid file is left as it is, whatever it holds. A broken one is kept
-# next to it as board.json.corrupt.PID and the new one moved into place only once it is valid itself.
-# Exit 0: valid (already, or made again); 1: still not (and the reason on stderr).
+# next to it as board.json.corrupt.N and the new one moved into place only once it is valid itself.
+# --preinit (lib/preinit/81_mu300_board_json, before OpenWrt's 82_config_generate): an empty or broken one is only set
+# aside. OpenWrt makes board.json, and then what is missing of network and system, only when there is no board.json.
+# Exit 0: valid (already, or made again), or set aside; 1: still not (and the reason on stderr).
 set -eu
 R=${MU300_SYSROOT:-}
 parser=${MU300_BOARD_UCODE:-ucode}
@@ -14,6 +16,29 @@ config=$R/etc/board.json
 valid() {   # valid FILE: a JSON object of at most 1 MiB
     "$parser" -e 'import {readfile,stat} from "fs"; try { let s=stat(ARGV[0]); if(!s || s.size>1048576) exit(1); let x=json(readfile(ARGV[0])); exit(type(x)=="object"?0:1); } catch(e) { exit(1); }' "$1" >/dev/null 2>&1
 }
+spare() {   # a free name for the broken one, never an earlier one's (a PID comes back from boot to boot)
+    n=$$
+    while [ -e "$config.corrupt.$n" ]; do n=$((n + 1)); done
+    echo "$config.corrupt.$n"
+}
+if [ "${1:-}" = --preinit ]; then
+    # none: OpenWrt makes it; a link stays (the check at bring-up says when it is not valid)
+    [ -f "$config" ] && [ ! -L "$config" ] || exit 0
+    if [ ! -s "$config" ]; then
+        rm -f "$config"
+        sync
+        echo 'board.json was empty: OpenWrt makes it again'
+        exit 0
+    fi
+    valid "$config" && exit 0
+    # a ucode that does not run says nothing about the file
+    "$parser" -e 'import {readfile,stat} from "fs"; exit(0)' >/dev/null 2>&1 || { echo 'ucode does not run: board.json not checked' >&2; exit 1; }
+    backup=$(spare)
+    mv "$config" "$backup"
+    sync
+    echo "board.json was not valid: OpenWrt makes it again (the old one is ${backup##*/})"
+    exit 0
+fi
 valid "$config" && exit 0
 [ ! -L "$config" ] || { echo 'board.json is a symlink: not replacing it' >&2; exit 1; }
 [ -x "$detector" ] || { echo 'board.json is not valid and there is no board_detect to make it again' >&2; exit 1; }
@@ -24,9 +49,7 @@ trap 'rm -f "$temp"' EXIT
 valid "$temp" || { echo 'board_detect gave no valid JSON: board.json left as it was' >&2; exit 1; }
 if [ -f "$config" ]; then
     # the broken one kept as evidence, never over an earlier one
-    backup=$config.corrupt.$$
-    [ ! -e "$backup" ] || exit 1
-    cp -p "$config" "$backup"
+    cp -p "$config" "$(spare)"
 fi
 chmod 0644 "$temp"
 mv "$temp" "$config"

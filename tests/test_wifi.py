@@ -8,6 +8,7 @@ from helpers import BIN, TOP, ShellTest
 
 HW = TOP / 'openwrt' / 'overlay' / 'etc' / 'init.d' / 'mu300-hw'
 OWBIN = TOP / 'openwrt' / 'overlay' / 'opt' / 'mu300' / 'bin'
+BOARD_HOOK = TOP / 'openwrt' / 'overlay' / 'lib' / 'preinit' / '81_mu300_board_json'
 
 
 class WifiStart(ShellTest):
@@ -118,7 +119,8 @@ class BoardCheck(ShellTest):
         (self.root / 'etc').mkdir(parents=True)
         self.board = self.root / 'etc' / 'board.json'
         parser = self.stubs / 'ucode'
-        parser.write_text('#!%s\nimport json, sys\ntry:\n    sys.exit(0 if isinstance(json.load(open(sys.argv[-1])), '
+        parser.write_text('#!%s\nimport json, sys\nif len(sys.argv) < 4:\n    sys.exit(0)   # -e CODE, no file\n'
+                          'try:\n    sys.exit(0 if isinstance(json.load(open(sys.argv[-1])), '
                           'dict) else 1)\nexcept Exception:\n    sys.exit(1)\n' % sys.executable)
         parser.chmod(0o755)
         self.stub('board_detect', 'printf \'{"model":{"id":"zte,u30air"}}\' > "$1"')
@@ -183,6 +185,76 @@ class BoardCheck(ShellTest):
             self.assertEqual(real.read_text(), 'x')
             self.board.unlink()
             real.unlink()
+
+    def test_an_earlier_backup_is_never_in_the_way(self):
+        # the script's PID can be an earlier boot's: that name and the next one are taken here
+        for shell in self.each_shell():
+            for mode in ('', '--preinit'):
+                for p in self.board.parent.iterdir():
+                    p.unlink()
+                self.board.write_text('[1]')
+                r = self.sh(shell, 'echo a > "$BOARD.corrupt.$$"; echo b > "$BOARD.corrupt.$(($$ + 1))"\n'
+                            'exec %s "%s" %s' % (' '.join(shell), OWBIN / 'openwrt-board-check', mode), BOARD=self.board,
+                            MU300_SYSROOT=self.root, MU300_BOARD_DETECTOR=self.stubs / 'board_detect')
+                self.assertEqual(r.returncode, 0, (mode, r.stderr))
+                self.assertEqual(sorted((self.board.parent / n).read_text() for n in self.leftovers()),
+                                 ['[1]', 'a\n', 'b\n'], mode)
+
+    # --- --preinit: before OpenWrt's 82_config_generate, which makes board.json, network and system when there is no
+    # board.json
+    def preinit(self, shell, parser='ucode'):
+        return self.script(shell, OWBIN / 'openwrt-board-check', '--preinit', MU300_SYSROOT=self.root,
+                           MU300_BOARD_UCODE=self.stubs / parser, MU300_BOARD_DETECTOR=self.stubs / 'board_detect')
+
+    def test_preinit_sets_an_empty_or_broken_one_aside(self):
+        # empty: what a first boot leaves that loses power after OpenWrt made it
+        self.stub('sync', 'echo sync >> "$STUBLOG/syncs"')
+        for shell in self.each_shell():
+            for old in ('', '{"model":{', '[1]'):
+                for p in [*self.board.parent.iterdir(), *self.tmp.glob('syncs')]:
+                    p.unlink()
+                self.board.write_text(old)
+                r = self.preinit(shell)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertIn('OpenWrt makes it again', r.stdout)
+                self.assertFalse(self.board.exists(), old)
+                self.assertEqual([(self.board.parent / n).read_text() for n in self.leftovers()], [old] if old else [])
+                self.assertEqual((self.tmp / 'syncs').read_text(), 'sync\n')
+
+    def test_preinit_leaves_the_rest_alone(self):
+        self.stub('no_ucode', 'exit 127')
+        for shell in self.each_shell():
+            self.board.unlink(missing_ok=True)
+            r = self.preinit(shell)
+            self.assertEqual((r.returncode, r.stdout), (0, ''), r.stderr)
+            self.assertFalse(self.board.exists())                   # none: OpenWrt makes it
+            self.board.write_text('{"custom": 1}')
+            r = self.preinit(shell)
+            self.assertEqual((r.returncode, r.stdout), (0, ''), r.stderr)
+            r = self.preinit(shell, 'no_ucode')                     # no answer is no verdict
+            self.assertEqual(r.returncode, 1)
+            self.assertIn('not checked', r.stderr)
+            self.assertEqual((self.board.read_text(), self.leftovers()), ('{"custom": 1}', []))
+            self.board.unlink()
+            (self.root / 'real').write_text('x')
+            self.board.symlink_to(self.root / 'real')
+            self.assertEqual(self.preinit(shell).returncode, 0)
+            self.assertTrue(self.board.is_symlink())
+
+    def test_the_preinit_hook_comes_before_config_generate_and_tells_the_kernel_log(self):
+        # preinit runs the hooks of a stage in the order of their files
+        self.assertLess('80_mount_root', BOARD_HOOK.name)
+        self.assertLess(BOARD_HOOK.name, '82_config_generate')
+        body = BOARD_HOOK.read_text().replace('/opt/mu300/bin/', f'{self.stubs}/')
+        body = body.replace('/dev/kmsg', f'{self.tmp}/kmsg')
+        for shell in self.each_shell():
+            for says, status in (('', 0), ('board.json was empty', 0), ('ucode does not run', 1)):
+                (self.tmp / 'kmsg').write_text('')
+                self.stub('openwrt-board-check', '[ "$*" = --preinit ] || exit 2\n'
+                                                 f'[ -z "{says}" ] || echo "{says}" >&2\nexit {status}')
+                r = self.sh(shell, 'boot_hook_add() { echo "$*"; }\n' + body + '\nmu300_board_json; echo on\n')
+                self.assertEqual(r.stdout, 'preinit_main mu300_board_json\non\n', r.stderr)
+                self.assertEqual((self.tmp / 'kmsg').read_text(), f'mu300-board: {says}\n' if says else '')
 
 
 if __name__ == '__main__':

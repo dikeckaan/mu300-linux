@@ -1,0 +1,12 @@
+# MU300: an empty or broken /etc/board.json is set aside before OpenWrt's 82_config_generate, which makes board.json,
+# and then what is missing of network and system, only when there is no board.json. It does not sync it: a first boot
+# that loses power after it (the F50 has no battery) can leave it empty. The next boot then made nothing again, and
+# odhcpd's 15_odhcpd in uci-defaults found no static LAN in it and turned the LAN's DHCP off for good. mu300-hw's check
+# (S12) comes after the uci-defaults. What was done goes to the kernel log.
+mu300_board_json() {
+	local msg
+	msg=$(/opt/mu300/bin/openwrt-board-check --preinit 2>&1)
+	[ -z "$msg" ] || echo "mu300-board: $msg" > /dev/kmsg
+}
+
+boot_hook_add preinit_main mu300_board_json

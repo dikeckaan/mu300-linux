@@ -597,6 +597,23 @@ class EarlyUsbOpenWrt(ShellTest):
             self.assertEqual((self.tmp / 'commits').read_text().split()[-2:], ['network', 'system'])
             self.tearDown(); self.setUp()
 
+    def test_first_install_serves_the_lan_when_odhcpds_defaults_found_none(self):
+        # odhcpd's 15_odhcpd turns all three off when board.json shows no static LAN: an empty one after a power cut on
+        # the first boot, or none at all when it ran while the image was built (#613)
+        off = fresh_openwrt_config()
+        off['dhcp'][0]['opts'].update(dhcpv4='disabled', dhcpv6='disabled', ra='disabled')
+        for shell in self.each_shell():
+            self.defaults(shell, config=off)
+            self.assertEqual([self.uci('get', 'dhcp.lan.' + o) for o in ('dhcpv4', 'dhcpv6', 'ra')],
+                             ['server', 'server', 'server'], shell)
+            self.assertEqual(self.script(shell, LUCI_DEFAULTS).returncode, 0)       # openwrt-luci relays the RA (K30)
+            self.assertEqual([self.uci('get', 'dhcp.lan.' + o) for o in ('dhcpv4', 'dhcpv6', 'ra')],
+                             ['server', 'server', 'relay'], shell)
+            self.uci('set', 'dhcp.lan.dhcpv4=disabled')                             # the user's choice stays
+            self.defaults(shell)
+            self.assertEqual(self.uci('get', 'dhcp.lan.dhcpv4'), 'disabled', shell)
+            self.tearDown(); self.setUp()
+
     def test_an_update_keeps_the_users_settings(self):
         # the first boot after an update runs 90-mu300 again on the kept configuration: what the user set stays,
         # what the system needs is still there
