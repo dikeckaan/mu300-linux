@@ -1017,6 +1017,223 @@ class Guards(DaemonTest):
         p = self.run_dir / 'mu300/power/charge-off'
         return p.read_text().strip() if p.exists() else ''
 
+    # --- a cold battery's charge current (constant_charge_current), as ZTE's firmware
+    def cold(self, current=1980000, term=300000):
+        ch = self.charger(online=1)
+        (ch / 'constant_charge_current').write_text(f'{current}\n')
+        (ch / 'charge_term_current').write_text(f'{term}\n')
+        return ch
+
+    def ichg(self, ch):
+        return int((ch / 'constant_charge_current').read_text())
+
+    def iterm(self, ch):
+        return int((ch / 'charge_term_current').read_text())
+
+    def cold_record(self, node='constant_charge_current'):
+        p = self.run_dir / 'mu300/power' / f'cold-{node}'
+        return p.read_text().split() if p.exists() else []
+
+    def test_a_cold_battery_charges_with_less(self):
+        """400 mA under 6.0 C, 1200 mA under 11.0 C, up again at 9.0 and 14.0, then what it was"""
+        for shell in self.each_shell():
+            self.setUp()
+            ch = self.cold()
+            for temp, want in ((250, 1980000), (110, 1980000), (109, 1200000), (139, 1200000), (140, 1980000),
+                               (109, 1200000), (60, 1200000), (59, 400000), (89, 400000), (90, 1200000), (139, 1200000),
+                               (140, 1980000), (59, 400000), (30, 400000), (150, 1980000)):
+                self.battery(temp=temp); self.loops(shell)
+                self.assertEqual(self.ichg(ch), want, temp)
+                self.assertEqual(self.ctype(ch), 'Fast')
+            # too cold is still the guard's: charging off, and on again with the low current
+            self.battery(temp=-1); self.loops(shell)
+            self.assertEqual((self.ctype(ch), self.ichg(ch)), ('N/A', 400000))
+            self.battery(temp=31); self.loops(shell)
+            self.assertEqual((self.ctype(ch), self.ichg(ch)), ('Fast', 400000))
+
+    def test_the_cold_limit_never_raises_a_current(self):
+        for shell in self.each_shell():
+            for found in (3000000, 1140000, 360000, 300000, 0):   # the 3 A option, and lower currents set by hand
+                self.setUp()
+                ch = self.cold(found)
+                for temp, limit in ((100, 1200000), (50, 400000), (100, 1200000), (200, 9999999)):
+                    self.battery(temp=temp); self.loops(shell); self.loops(shell)
+                    self.assertEqual(self.ichg(ch), min(found, limit), (found, temp))
+
+    def test_the_cold_limit_and_the_chips_steps(self):
+        """The chip takes 360 mA (SGM41511) or 390 mA (SGM41513) for 400: that is still ours, not somebody's setting"""
+        for shell in self.each_shell():
+            for step in (360000, 390000):
+                self.setUp()
+                ch = self.cold(); self.battery(temp=50)
+                self.assertIn('cold battery: constant_charge_current set to 400 mA', self.loops(shell).stderr)
+                (ch / 'constant_charge_current').write_text(f'{step}\n')
+                self.assertNotIn('charge_current', self.loops(shell).stderr)
+                self.assertEqual(self.ichg(ch), step)
+                self.battery(temp=150)
+                self.assertIn('no longer cold: constant_charge_current set to 1980 mA', self.loops(shell).stderr)
+                self.assertEqual(self.ichg(ch), 1980000)
+
+    def test_a_current_set_while_cold_is_the_one_to_go_back_to(self):
+        for shell in self.each_shell():
+            # (one of the two limits set by hand cannot be told from ours: 1980000 comes back)
+            for new, cold, back in ((1500000, 400000, 1500000), (240000, 240000, 240000), (400000, 400000, 1980000),
+                                    (1200000, 400000, 1980000)):
+                self.setUp()
+                ch = self.cold(); self.battery(temp=50); self.loops(shell)
+                (ch / 'constant_charge_current').write_text(f'{new}\n'); self.loops(shell)
+                self.assertEqual(self.ichg(ch), cold)
+                self.battery(temp=150); self.loops(shell)
+                self.assertEqual(self.ichg(ch), back)
+
+    def test_the_end_of_charge_is_under_the_cold_current(self):
+        """420 mA in a UFS unit's battery node is more than the 400 mA limit: 300 mA for as long as that is in force"""
+        for shell in self.each_shell():
+            self.setUp()
+            ch = self.cold(term=420000)
+            for temp, want in ((110, 420000), (80, 420000), (60, 420000), (59, 300000), (89, 300000), (90, 420000),
+                               (59, 300000), (150, 420000), (30, 300000), (-1, 300000), (150, 420000)):
+                self.battery(temp=temp); err = self.loops(shell).stderr
+                self.assertEqual(self.iterm(ch), want, temp)
+                self.assertEqual(self.cold_record('charge_term_current'), ['300000', '420000'] * (want == 300000))
+                # never over the current, not even between the two writes
+                order = [n for l in err.splitlines() for n in ('term', 'constant') if f'{n}_c' in l]
+                if len(order) == 2:
+                    self.assertEqual(order, ['term', 'constant'] if want == 300000 else ['constant', 'term'])
+            for found in (300000, 180000):   # not over 300 mA: left alone
+                self.setUp()
+                ch = self.cold(term=found)
+                for temp in (50, 50, 100, 150):
+                    self.battery(temp=temp); self.assertNotIn('charge_term', self.loops(shell).stderr)
+                    self.assertEqual(self.iterm(ch), found)
+
+    def test_an_end_of_charge_set_while_cold_is_the_one_to_go_back_to(self):
+        for shell in self.each_shell():
+            for new, cold in ((540000, 300000), (180000, 180000)):
+                self.setUp()
+                ch = self.cold(term=420000); self.battery(temp=50); self.loops(shell)
+                (ch / 'charge_term_current').write_text(f'{new}\n'); self.loops(shell)
+                self.assertEqual(self.iterm(ch), cold)
+                self.battery(temp=150); self.loops(shell)
+                self.assertEqual(self.iterm(ch), new)
+
+    def test_the_cold_limit_and_a_daemon_stopped_in_between(self):
+        """A TERM right after any of the writes: the next daemon goes on, and what was set before comes back"""
+        text = POWER.read_text(); hit = 0
+        writes = ('{ echo "$_kl $_ko" > "$_kr"; }', '{ echo "$_kv" > "$_kn"; }')
+        for w in writes:
+            self.assertEqual(text.count(w), 1, w)
+        for shell in self.each_shell():
+            for w in writes:
+                for node in ('constant_charge_current', 'charge_term_current'):
+                    for before, after, want in ((150, 50, (400000, 300000)), (80, 50, (400000, 300000)),
+                                                (50, 95, (1200000, 420000)), (95, 150, (1980000, 420000))):
+                        self.setUp()
+                        ch = self.cold(term=420000); self.battery(temp=before); self.loops(shell)
+                        cut = self.tmp / 'power-cut'
+                        cut.write_text(text.replace(w, w[:-1] + f'[ "$1" != {node} ] || '
+                                                    '{ : > "$STUBLOG/cut"; kill -TERM $$; }; }'))
+                        cut.chmod(0o755)
+                        self.battery(temp=after)
+                        r = self.sh(shell, f'"{cut}" daemon', MU300_SYSROOT=self.root, MU300_RUN=self.run_dir,
+                                    MU300_POWER_CONF=self.conf, MU300_POWER_INTERVAL=0, MU300_POWER_LOOPS=1)
+                        self.assertEqual(r.returncode, 0, r.stderr)
+                        hit += (self.tmp / 'cut').exists()
+                        case = (w, node, before, after)
+                        self.loops(shell); self.assertEqual((self.ichg(ch), self.iterm(ch)), want, case)
+                        self.battery(temp=150); self.loops(shell)
+                        self.assertEqual((self.ichg(ch), self.iterm(ch)), (1980000, 420000), case)
+        self.assertGreater(hit, 0)
+
+    def test_an_unreadable_cold_record(self):
+        """No shell error in `charge`, and no low current for ever: the driver takes 3 A as its own maximum"""
+        for shell in self.each_shell():
+            for text in ('', 'junk\n', '400000\n', '400000 x\n', '0899 1980000\n', '400000 08\n'):
+                for temp in (50, 150):
+                    self.setUp()
+                    ch = self.cold(term=420000); self.battery(temp=50); self.loops(shell)
+                    for node in ('constant_charge_current', 'charge_term_current'):
+                        (self.run_dir / 'mu300/power' / f'cold-{node}').write_text(text)
+                    r = self.power(shell, 'charge')
+                    self.assertEqual((r.returncode, r.stderr), (0, ''), text)
+                    self.assertNotIn('charge current', r.stdout)
+                    self.battery(temp=temp); r = self.loops(shell)
+                    self.assertNotIn('rror', r.stderr)
+                    if temp == 50:
+                        self.assertEqual((self.ichg(ch), self.iterm(ch)), (400000, 300000), text)
+                        self.battery(temp=150); self.loops(shell)
+                    self.assertEqual((self.ichg(ch), self.iterm(ch)), (3000000, 300000), text)
+                    self.assertEqual(self.cold_record(), [])
+
+    def test_no_cold_limit_without_its_record(self):
+        for shell in self.each_shell():
+            self.setUp()
+            ch = self.cold(); self.battery(temp=50)
+            d = self.run_dir / 'mu300/power/cold-constant_charge_current'; d.mkdir(parents=True)
+            self.assertIn('failed', self.loops(shell).stderr)
+            self.assertNotIn('failed', self.loops(shell).stderr)
+            self.assertEqual(self.ichg(ch), 1980000)
+            d.rmdir(); self.loops(shell)
+            self.assertEqual((self.ichg(ch), self.cold_record()), (400000, ['400000', '1980000']))
+
+    def test_the_cold_limit_does_not_flap_with_the_reading(self):
+        """The gauge reads about 1.4 C lower for each A of charge current there (25 mOhm in the NTC's way, #584): the
+        reading that rises when the current goes down must not put it up again"""
+        for shell in self.each_shell():
+            for found in (1980000, 3000000):
+                for real in (80, 100, 130, 150):
+                    self.setUp()
+                    ch = self.cold(found); seen = []
+                    for _ in range(6):
+                        self.battery(temp=int(real - 14 * self.ichg(ch) / 1000000)); self.loops(shell)
+                        seen.append(self.ichg(ch))
+                    self.assertEqual(len(set(seen[2:])), 1, (found, real, seen))
+
+    def test_the_cold_limit_without_a_reading_or_the_mainline_charger(self):
+        for shell in self.each_shell():
+            self.setUp()
+            ch = self.cold(); bat = self.battery(temp=50); self.loops(shell)
+            for gone in ('', 'error'):
+                (bat / 'temp').write_text(gone); self.loops(shell)
+                self.assertEqual(self.ichg(ch), 400000)
+            # another charger (5.4's), and the F50's made-up battery: nothing is written
+            self.setUp()
+            other = self.psy('bq2560x_charger', type='USB', online=1, constant_charge_current=1980000)
+            self.battery(temp=50); r = self.loops(shell)
+            self.assertEqual(self.ichg(other), 1980000); self.assertNotIn('charge_current', r.stderr)
+            self.setUp()
+            self.stub('mu300-device', 'echo f50')
+            ch = self.cold(); self.battery(temp=50); self.loops(shell)
+            self.assertEqual(self.ichg(ch), 1980000)
+
+    def test_the_cold_limit_beside_a_pause_and_a_guard_that_is_off(self):
+        for shell in self.each_shell():
+            self.setUp()
+            self.write_conf('CHARGE_PAUSE=1\n')
+            ch = self.cold(); self.battery(capacity=50, temp=50); self.loops(shell)
+            self.assertEqual((self.ctype(ch), self.charge_off(), self.ichg(ch)), ('N/A', 'manual', 400000))
+            self.assertIn('charge current: at most 400 mA, the battery is cold', self.power(shell, 'charge').stdout)
+            self.power(shell, 'charge resume'); self.battery(capacity=50, temp=150); self.loops(shell)
+            self.assertEqual((self.ctype(ch), self.charge_off(), self.ichg(ch)), ('Fast', '', 1980000))
+            self.assertNotIn('charge current', self.power(shell, 'charge').stdout)
+            (self.run_dir / 'mu300/power/switch-failed').touch()
+            self.battery(temp=50); self.loops(shell)
+            self.assertEqual(self.ichg(ch), 400000)
+
+    def test_a_failed_cold_limit_is_logged_once_and_tried_again(self):
+        if os.geteuid() == 0:
+            self.skipTest('root writes a read-only file')
+        for shell in self.each_shell():
+            self.setUp()
+            ch = self.cold(); self.battery(temp=50)
+            (ch / 'constant_charge_current').chmod(0o444)
+            self.assertIn('failed', self.loops(shell).stderr)
+            self.assertNotIn('failed', self.loops(shell).stderr)
+            self.assertNotIn('charge current', self.power(shell, 'charge').stdout)
+            (ch / 'constant_charge_current').chmod(0o644)
+            self.assertIn('constant_charge_current set to 400 mA', self.loops(shell).stderr)
+            self.assertEqual(self.ichg(ch), 400000)
+
     def test_resume_at_sets_where_charging_starts_again(self):
         for shell in self.each_shell():
             self.setUp()
