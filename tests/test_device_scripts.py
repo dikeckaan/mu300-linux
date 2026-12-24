@@ -5965,6 +5965,27 @@ class LanStart(ShellTest):
         self.assertNotIn('ip addr del 192.168.90.1/24 dev br-lan', calls)
         self.assertLess(calls.index('ip addr replace 192.168.90.1/24 dev br-lan'), calls.index('ip addr del 192.168.79.1/24 dev br-lan'))
 
+    def test_an_rndis_only_gadget_still_gets_the_lan(self):
+        """Issue #582: the V50's mainline kernel has RNDIS but no NCM/ECM, so there is rndis0 and no usb0. lan-start
+        required usb0 and died under set -e: no bridge address, no dnsmasq, no DHCP on USB or Wi-Fi."""
+        if not shutil.which('bash'):
+            self.skipTest('no bash')
+        self.stub('ip', 'echo "ip $*" >> "$STUBLOG/calls"\n'
+                  'case "$*" in "link show br-lan"|"link show usb0"|*" dev usb0"*|"link set usb0 "*) exit 1;; esac; exit 0')
+        self.stub('udevadm', 'exit 0')
+        self.stub('sleep', 'echo "sleep $*" >> "$STUBLOG/calls"')
+        self.stub('dnsmasq', 'echo "dnsmasq" >> "$STUBLOG/calls"')
+        r = self.script(['bash'], BIN / 'lan-start', MU300_LAN_IP='192.168.79.1')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        calls = (self.tmp / 'calls').read_text().splitlines()
+        # rndis0 ends the wait at once, and nothing is done to the missing usb0
+        self.assertNotIn('sleep 1', calls)
+        self.assertFalse([c for c in calls if c.startswith('ip link set usb0') or c.endswith('dev usb0')])
+        self.assertIn('ip link set rndis0 master br-lan', calls)
+        self.assertIn('ip addr replace 192.168.79.1/24 dev br-lan', calls)
+        self.assertIn('ip link set br-lan up', calls)
+        self.assertEqual(calls[-1], 'dnsmasq')
+
 
 class KmsgForward(ShellTest):
     """kmsg-forward: the first start of a boot forwards the ring buffer from its start (the early call traces came
