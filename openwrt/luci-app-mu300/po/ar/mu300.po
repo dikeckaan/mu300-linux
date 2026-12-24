@@ -4573,3 +4573,9 @@ msgstr "هذا الملف أقدم من المثبت: هذا يحتاج إلى �
 
 msgid "The release source was not changed"
 msgstr "لم يتم تغيير مصدر الإصدار"
+
+msgid "Feature design"
+msgstr "تصميم الميزات"
+
+msgid "Repository"
+msgstr "مستودع المشروع"

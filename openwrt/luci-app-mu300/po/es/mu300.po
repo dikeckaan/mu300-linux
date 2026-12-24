@@ -4573,3 +4573,9 @@ msgstr "Este archivo es más antiguo que lo instalado: eso requiere confirmació
 
 msgid "The release source was not changed"
 msgstr "La fuente de la versión no se cambió"
+
+msgid "Feature design"
+msgstr "Diseño de funciones"
+
+msgid "Repository"
+msgstr "Repositorio"

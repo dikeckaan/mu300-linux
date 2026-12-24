@@ -4573,3 +4573,9 @@ msgstr "Den h채r filen 채r 채ldre 채n det som 채r installerat: det kr채ver bekr�
 
 msgid "The release source was not changed"
 msgstr "Utgivningsk채llan 채ndrades inte"
+
+msgid "Feature design"
+msgstr "Funktionsdesign"
+
+msgid "Repository"
+msgstr "Kodarkiv"

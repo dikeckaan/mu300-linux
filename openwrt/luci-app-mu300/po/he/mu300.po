@@ -4573,3 +4573,9 @@ msgstr "הקובץ הזה ישן יותר ממה שמותקן: נדרש לכך �
 
 msgid "The release source was not changed"
 msgstr "מקור הגרסה לא שונה"
+
+msgid "Feature design"
+msgstr "עיצוב תכונות"
+
+msgid "Repository"
+msgstr "מאגר"

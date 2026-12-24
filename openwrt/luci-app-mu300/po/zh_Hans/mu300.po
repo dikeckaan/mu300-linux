@@ -4552,3 +4552,9 @@ msgstr "此文件比已安装的版本旧：需要确认"
 
 msgid "The release source was not changed"
 msgstr "发布源未更改"
+
+msgid "Feature design"
+msgstr "功能设计"
+
+msgid "Repository"
+msgstr "项目仓库"

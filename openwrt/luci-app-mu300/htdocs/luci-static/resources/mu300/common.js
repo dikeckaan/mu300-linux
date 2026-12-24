@@ -242,6 +242,12 @@ function fmtUptime(s) {
 
 /* ----------------------------------------------------------------- styles */
 var CSS = `
+.mud .mud-home-credit{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin:20px 0 12px;font-size:.75rem;color:var(--text-muted,var(--text-light,#777))}
+.mud .mud-home-credit .mud-author-link{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid var(--hairline,var(--border,#ddd));border-radius:999px;background:var(--surface,var(--background,#fff));color:var(--text,var(--text-color-high,#222));font-size:.75rem;font-weight:600;line-height:1.2;text-decoration:none;transition:color .15s,border-color .15s}
+.mud .mud-home-credit .mud-author-label{font-weight:400;color:var(--text-muted,var(--text-light,#777));margin-right:2px}
+.mud .mud-home-credit .mud-author-link svg{flex:0 0 auto;opacity:.85}
+.mud .mud-home-credit .mud-author-link:hover{color:var(--brand,var(--primary,#2f7bf6));border-color:var(--brand,var(--primary,#2f7bf6));text-decoration:none}
+.mud .mud-home-credit .mud-author-link:focus-visible{outline:2px solid var(--brand,var(--primary,#2f7bf6));outline-offset:3px}
 /* Bootstrap exposes a different token family. Only activate this bridge when
  * Aurora's --surface token is absent, so existing Aurora styling wins intact.
  * Bootstrap's data-darkmode switch updates these aliases without a reload. */
