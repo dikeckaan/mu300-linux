@@ -221,8 +221,9 @@ publish() {
     : > "$R/sim-radio-ready"
     if [ "$1" = 1 ]; then : > "$R/sim2-radio-ready"; else rm -f "$R/sim2-radio-ready"; fi
     rm -f "$R/sim-active-unknown"
-    # The dashboard caches are shared across cards; identity caches remain per card.
-    rm -f /run/unisoc-modem/cell.json /run/unisoc-modem/sig.json
+    # The dashboard caches are shared across cards (lib.sh's RUN_DIR; OpenWrt's /var/run is /tmp/run, not /run); the
+    # identity and own-number caches remain per card.
+    rm -f /var/run/unisoc-modem/cell.json /var/run/unisoc-modem/sig.json
 }
 # wan_up: netifd applies the selected SIM profile and has an address on that exact bearer. A radio-only
 # transition does not change the next-boot preference; the boot default
