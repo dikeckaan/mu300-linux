@@ -8,6 +8,7 @@ directory; the allow-list itself is tested on the unmodified lib.sh."""
 import json
 import shutil
 import threading
+import time
 from pathlib import Path
 
 from helpers import ShellTest, TOP
@@ -276,8 +277,11 @@ esac
     # (the uci stub, the first command the tool runs, is where a test writes them):
     #   refuse              a command prefix the modem answers with ERROR
     #   silent-mode         AT+SPTESTMODE? answers nothing
+    #   instead             the command on its first line is answered with the rest of the file
     #   revert-after-sfun   once AT+SFUN=4 was sent, the LTE bands read back as locked again
     #   u30air              a cleared LTE mask reads back as the U30 Air's table (0,2018,2057,2271,2)
+    #   w25135, w25241, w26251  the U30 Air's modem firmware W25.13.5, W25.24.1 or W26.25.1 (a cleared mask:
+    #                       0,450,0,149,0)
     #   lte-raw             the LTE masks the last non-zero AT+SPLBAND=1 wrote (a test may write it: a lock set
     #                       outside the panel); it is what AT+SPLBAND=0 answers until a zero mask clears it
     MODEM = r"""#!/bin/sh
@@ -285,6 +289,7 @@ M=$STUBLOG/modem; mkdir -p "$M"
 printf "%s\n" "$*" >> "$STUBLOG/at.commands"
 all=$*; cmd=AT+${all##*AT+}
 if [ -f "$M/refuse" ] && [ "${cmd#"$(cat "$M/refuse")"}" != "$cmd" ]; then printf 'ERROR\n'; exit 0; fi
+if [ -f "$M/instead" ] && [ "$cmd" = "$(sed -n 1p "$M/instead")" ]; then sed 1d "$M/instead"; exit 0; fi
 case "$cmd" in
   'AT+SPTESTMODE=134,'*) touch "$M/mode" ;;
   'AT+SP5GRAN=1') touch "$M/gran" ;;
@@ -292,6 +297,7 @@ case "$cmd" in
   'AT+SPLBAND=1,0,0,0,0,0') rm -f "$M/lte-raw"; touch "$M/lte" ;;
   'AT+SPLBAND=1,'*) printf '%s\n' "${cmd#AT+SPLBAND=1,}" > "$M/lte-raw" ;;
   'AT+SPLBAND=2,0,0,0,0') touch "$M/nr" ;;
+  'AT+SPLBAND=2,'*) rm -f "$M/nr" ;;
   'AT+SPFORCEFRQ=12,4') touch "$M/cell12" ;;
   'AT+SPFORCEFRQ=16,4') touch "$M/cell16" ;;
   'AT+SFUN=4') touch "$M/sfun" ;;
@@ -301,14 +307,18 @@ case "$cmd" in
       if [ -f "$M/mode" ]; then printf '+SPTESTMODE: 134,134,0,19,3,1\n'; else printf '+SPTESTMODE: 3,134,0,19,3,1\n'; fi ;;
   'AT+SP5GRAN?') if [ -f "$M/gran" ]; then printf '+SP5GRAN: 1\n'; else printf '+SP5GRAN: 0\n'; fi ;;
   'AT+SPENDC?') if [ -f "$M/endc" ]; then printf '+ENDC: 1\n'; else printf '+ENDC: 2\n'; fi ;;
-  'AT+CGMR') if [ -f "$M/w25135" ]; then printf 'Platform Version: MOCORTM_V2_23A_W25.13.5_Debug\nOK\n'; else printf 'Platform Version: MOCORTM_V2_23A_W25.30.2_Debug\nOK\n'; fi ;;
+  'AT+CGMR') if [ -f "$M/w25135" ]; then printf 'Platform Version: MOCORTM_V2_23A_W25.13.5_Debug\nOK\n'
+      elif [ -f "$M/w25241" ]; then printf 'Platform Version: MOCORTM_V2_23A_W25.24.1_Debug\nOK\n'
+      elif [ -f "$M/w26251" ]; then printf 'Platform Version: MOCORTM_V2_23A_W26.25.1_Debug\nOK\n'
+      else printf 'Platform Version: MOCORTM_V2_23A_W25.30.2_Debug\nOK\n'; fi ;;
   'AT+SPLBAND=0')
       if [ -f "$M/lte-raw" ]; then printf '+SPLBAND: %s\n' "$(cat "$M/lte-raw")"
-      elif [ -f "$M/lte" ] && [ -f "$M/w25135" ]; then printf '+SPLBAND: 0,450,0,149,0\n'
+      elif [ -f "$M/lte" ] && { [ -f "$M/w25135" ] || [ -f "$M/w25241" ] || [ -f "$M/w26251" ]; }; then printf '+SPLBAND: 0,450,0,149,0\n'
       elif [ -f "$M/lte" ] && [ -f "$M/u30air" ]; then printf '+SPLBAND: 0,2018,2057,2271,2\n'
       elif [ -f "$M/lte" ] && ! { [ -f "$M/revert-after-sfun" ] && [ -f "$M/sfun" ]; }; then printf '+SPLBAND: 0,482,0,149,0\n'
       else printf '+SPLBAND: 0,0,0,4,0\n'; fi ;;
   'AT+SPLBAND=3') if [ -f "$M/nr" ]; then printf '+SPLBAND: 553,0,272\n'; else printf '+SPLBAND: 0,0,256\n'; fi ;;
+  'AT+SP5GCMDS="get nr support_band"') printf '+SP5GCMDS: get nr support_band,6,41,78,1,8,28,5\n' ;;
   'AT+SPFORCEFRQ=12,3') if [ -f "$M/cell12" ]; then printf '+SPFORCEFRQ: 12,3\n'; else printf '+SPFORCEFRQ: 12,3,1650,211\n'; fi ;;
   'AT+SPFORCEFRQ=16,3') if [ -f "$M/cell16" ]; then printf '+SPFORCEFRQ: 16,3\n'; else printf '+SPFORCEFRQ: 16,3,627264,393\n'; fi ;;
   'AT+CFUN?') printf '+CFUN: 1\n' ;;
@@ -407,6 +417,48 @@ printf 'OK\n'
             self.assertIn('AT+SPLBAND=2,0,0,16,0', sent)
             self.assertEqual((state / 'nr').read_text(), '41')
             self.assertIn('left out of 41,999 (locking 41)', (run / 'lock.log').read_text())
+
+    def test_n6_is_supported_but_cannot_be_locked(self):
+        """SP5GCMDS lists n6, the SPLBAND masks cannot carry it: a lock on n6 alone was sent as 2,0,0,0,0, which
+        cleared the NR lock and was saved and reported as done. Now refused; with other bands, n6 is left out of what
+        is sent and of what is saved."""
+        lock, state, run, at = self.reset_setup()
+        for shell in self.each_shell():
+            r, sent = self.reset_run(shell, lock, state, run, at, 'apply', 'nr', '6')
+            self.assertEqual(r.returncode, 1, r.stderr)
+            self.assertEqual(json.loads(r.stdout)['detail'], '6')
+            self.assertEqual(self.writes(sent), [])
+            self.assertEqual([c for c in sent if c.startswith('AT+SFUN')], [])
+            self.assertEqual((state / 'nr').read_text(), '78')
+            r, sent = self.reset_run(shell, lock, state, run, at, 'apply', 'nr', '6,41')
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn('AT+SPLBAND=2,0,0,16,0', sent)
+            self.assertEqual((state / 'nr').read_text(), '41')
+            self.assertIn('left out of 6,41 (locking 41)', (run / 'lock.log').read_text())
+
+    def test_automatic_nr_reads_back_as_every_band_the_pages_offer(self):
+        """After a boot the F50 reads its cleared NR mask back as 553,0,272 (n1 n5 n8 n28 n41 n78). The pages call that
+        automatic when it holds every band of caps.nr, which had n6 too: they said "6 locked". The boot replay's check
+        of a saved automatic compared with the same list."""
+        lock, state, run, at = self.reset_setup()
+        for shell in self.each_shell():
+            self.fresh_modem(run)
+            (self.tmp / 'modem' / 'nr').touch()
+            data = self.lock_get(shell, lock, run, at)
+            self.assertEqual(data['caps']['nr'], '1,5,8,28,41,78')
+            self.assertEqual(sorted(map(int, data['nr']['locked'].split(','))), [1, 5, 8, 28, 41, 78])
+            shutil.rmtree(state, ignore_errors=True)
+            state.mkdir(parents=True)
+            (state / 'nr').write_text('')
+            for cached in (True, False):   # the early replay runs before the first reading: no list of the modem's yet
+                if not cached:
+                    (run / 'lock.json').unlink()
+                r = self.script(shell, lock, 'verify', MU300_AT=at, MU300_DASH_DIR=run)
+                self.assertEqual(r.returncode, 0, r.stderr)
+            # a lock left in the modem still fails it
+            (self.tmp / 'modem' / 'nr').unlink()
+            r = self.script(shell, lock, 'verify', MU300_AT=at, MU300_DASH_DIR=run)
+            self.assertEqual(r.returncode, 1)
 
     def test_an_accepted_band_write_is_saved_and_restarts_the_stack(self):
         lock, state, run, at = self.reset_setup()
@@ -665,6 +717,38 @@ printf 'OK\n'
             self.assertEqual(self.reset_result(run)['state'], 'ok')
             self.assertEqual(sorted(p.name for p in state.iterdir()), ['auto_apply'])
 
+    def test_the_u30_air_w25241_has_the_w25135_table(self):
+        self.the_w25135_table('w25241')
+
+    def test_the_u30_air_w26251_has_the_w25135_table(self):
+        self.the_w25135_table('w26251')
+
+    def the_w25135_table(self, firmware):
+        """W25.24.1 and W26.25.1 clear to 0,450,0,149,0 too, measured on a U30 Air each. They had the 19-band table
+        of W25.30.2: automatic showed as "8 locked", every reset failed at the LTE read-back and kept the saved
+        locks, a saved automatic failed the boot replay's check, and bands they lack were written."""
+        lock, state, run, at = self.reset_setup(device='u30air', knobs=f': > "$STUBLOG/modem/{firmware}"')
+        for shell in self.each_shell():
+            self.fresh_modem(run)
+            data = self.lock_get(shell, lock, run, at)
+            self.assertEqual(data['caps']['lte'], '1,3,5,8,34,39,40,41')
+            self.assertEqual(data['lte'], {'locked': '', 'raw': '0,450,0,149,0'})
+            self.fresh_modem(run, '0,0,0,1,0')
+            self.assertEqual(self.lock_get(shell, lock, run, at)['lte']['locked'], '1')
+            r, sent = self.reset_run(shell, lock, state, run, at)
+            self.assertEqual(r.returncode, 0, r.stderr + r.stdout + (run / 'lock.log').read_text())
+            self.assertEqual(self.reset_result(run)['state'], 'ok')
+            self.assertEqual(sorted(p.name for p in state.iterdir()), ['auto_apply'])
+            # a saved automatic: the early replay's read-back check
+            (state / 'lte').write_text('')
+            self.fresh_modem(run)
+            r = self.script(shell, lock, 'verify', MU300_AT=at, MU300_DASH_DIR=run)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            # B20 is not in this firmware's table: refused, nothing written
+            r, sent = self.reset_run(shell, lock, state, run, at, 'apply', 'lte', '20')
+            self.assertEqual(r.returncode, 1)
+            self.assertEqual(self.writes(sent), [])
+
     def test_a_lock_the_panel_did_not_save_still_shows_as_that_lock(self):
         """#387's review: with no saved lock, the read-back 0,450,0,149,0 (a lock on the F50's list less B38, sent by
         hand) must show as that lock on the U30 Air, not as automatic, and must not become the table."""
@@ -689,6 +773,57 @@ printf 'OK\n'
             self.assertEqual(data['lte']['locked'], '')
             self.fresh_modem(run, '0,0,0,4,0')
             self.assertEqual(self.lock_get(shell, lock, run, at)['lte']['locked'], '3')
+
+    def test_an_incomplete_reading_keeps_the_last_complete_one(self):
+        """One missing or cut off answer was cached as "nothing locked" (the guard wanted all three empty): the page
+        said "Automatic" with the lock in force. Now the last complete reading stays, and without one there is none."""
+        lock, state, run, at = self.reset_setup()
+        for shell in self.each_shell():
+            for cmd, answer in (('AT+SPLBAND=0', ''), ('AT+SPLBAND=0', 'OK\n'), ('AT+SPLBAND=0', '+SPLBAND: 0,0,0\nOK\n'),
+                                ('AT+SPLBAND=3', 'OK\n'), ('AT+SPLBAND=3', '+SPLBAND: 0,0\nOK\n'), ('AT+SPTESTMODE?', '')):
+                with self.subTest(cmd=cmd, answer=answer):
+                    self.fresh_modem(run, '0,0,0,4,0')
+                    data = self.lock_get(shell, lock, run, at)
+                    self.assertEqual((data['mode']['work'], data['lte']['locked'], data['nr']['locked']), ('3', '3', '78'))
+                    (self.tmp / 'modem' / 'instead').write_text(f'{cmd}\n{answer}')
+                    r = self.script(shell, lock, 'get', 'fresh', MU300_AT=at, MU300_DASH_DIR=run)
+                    self.assertEqual(json.loads((run / 'lock.json').read_text()), data)
+                    self.assertEqual((r.returncode, json.loads(r.stdout)['ts']), (1, data['ts']))
+                    (run / 'lock.json').unlink()
+                    self.script(shell, lock, 'refresh', MU300_AT=at, MU300_DASH_DIR=run)
+                    self.assertFalse((run / 'lock.json').exists())
+                    got = json.loads(self.script(shell, lock, 'get', 'cached', MU300_DASH_DIR=run).stdout)
+                    self.assertEqual(got['error'], 'Lock cache unavailable')
+            # masks of zero are an answer: nothing locked
+            self.fresh_modem(run, '0,0,0,0,0')
+            self.assertEqual(self.lock_get(shell, lock, run, at)['lte'], {'locked': '', 'raw': '0,0,0,0,0'})
+
+    def test_the_refresh_after_an_apply_goes_on_until_a_complete_reading(self):
+        """The refresh ended at the first reading with any band locked. With something else locked too and its answer
+        missing after the restart, that lock was cached as "nothing locked" and stayed so: the NR lock just applied
+        with B3 locked, or "4G only" with one LTE lock."""
+        lock, state, run, at = self.reset_setup()
+        (self.stubs / 'sh').unlink()   # the background refresh is the subject here
+        # the modem answers again at the refresh's first pause (the restart's own sleep 3 comes before it)
+        self.stub('sleep', '[ "$1" = 3 ] || exit 0\n[ ! -f "$STUBLOG/modem/up" ] || rm -f "$STUBLOG/modem/instead"\n'
+                           ': > "$STUBLOG/modem/up"')
+        for shell in self.each_shell():
+            for cmd, before, kind, val in (('AT+SPLBAND=3', '0,0,0,4,0', 'nr', '78'),
+                                           ('AT+SPTESTMODE?', '0,0,0,0,0', 'lte', '3')):
+                with self.subTest(cmd=cmd):
+                    self.fresh_modem(run, before)
+                    (self.tmp / 'modem' / 'nr').touch()
+                    self.lock_get(shell, lock, run, at)
+                    (self.tmp / 'modem' / 'instead').write_text(f'{cmd}\nOK\n')
+                    r = self.script(shell, lock, 'apply', kind, val, **self.job_env(run))
+                    self.assertEqual(r.returncode, 0, r.stderr)
+                    end = time.monotonic() + 30
+                    while time.monotonic() < end:
+                        data = json.loads((run / 'lock.json').read_text())
+                        if data[kind]['locked'] == val:
+                            break
+                        time.sleep(0.1)
+                    self.assertEqual((data['mode']['label'], data['lte']['locked'], data[kind]['locked']), ('4g', '3', val))
 
     def test_u30_air_bands_lock_and_replay_verify(self):
         """B20 and B7 lock on the U30 Air (masks 0,0,8,64,0), are saved, and the boot replay's read-back accepts

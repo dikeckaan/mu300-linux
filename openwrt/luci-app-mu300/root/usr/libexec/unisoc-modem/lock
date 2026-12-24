@@ -76,8 +76,8 @@ at() { "$AT" -t "${2:-6}" "$1" 2>/dev/null | tr -d '\r'; }
 NR_SUP_FALLBACK=1,5,6,8,28,41,78
 # LTE has no capability query: a cleared mask (AT+SPLBAND=1,0,0,0,0,0) reads back as the modem's own full table,
 # measured once per board and fixed here. F50 (and the V50, unmeasured): 0,482,0,149,0. U30 Air W25.30.2:
-# 0,2018,2057,2271,2. U30 Air W25.13.5: 0,450,0,149,0 (that firmware does not carry B38; a write of 0,482,...
-# reads back without it). Fixed per board and not learned from a read-back: a read-back taken while a lock is in the
+# 0,2018,2057,2271,2. U30 Air W25.13.5, W25.24.1 and W26.25.1: 0,450,0,149,0 (no B38; on W25.13.5 a write of
+# 0,482,... reads back without it). Fixed per board and not learned from a read-back: a read-back taken while a lock is in the
 # modem's NV (one left by Android, by the stock UI, or by a wiped state directory) would become "the table" and that
 # lock "automatic", and a learned file on the SD card would follow the card to the other board. Nothing is written.
 LTE_TABLE_F50=1,3,5,8,34,38,39,40,41
@@ -105,7 +105,7 @@ lte_table() {
     case $(mu300-device 2>/dev/null) in
         u30air)
             case "$(modem_fw 2>/dev/null)" in
-                *W25.13.5*) printf '%s' "$LTE_TABLE_U30AIR_W25135" ;;
+                *W25.13.5*|*W25.24.1*|*W26.25.1*) printf '%s' "$LTE_TABLE_U30AIR_W25135" ;;
                 *) printf '%s' "$LTE_TABLE_U30AIR" ;;
             esac ;;
         *) printf '%s' "$LTE_TABLE_F50" ;;
@@ -119,10 +119,14 @@ filter_bands() {  # filter_bands "1,5,79" "1,5,6,..." -> "1,5"
     done
     printf '%s' "$out"
 }
+# nr_lockable LIST: the bands of LIST the SPLBAND masks can carry, sorted. n6 is supported but in none of the tables
+# (NR_A/NR_B/NR_S below): a lock on it alone was sent as 0,0,0,0, which is automatic, and no read-back can list it, so
+# an automatic one never matched the capability list.
+nr_lockable() { canonical_bands "$(nr_bands "$(nr_masks "$1")")"; }
 nr_sup() {
     local s
     s=$(jfilter -i "$LOCKCACHE" -e '@.caps.nr' 2>/dev/null)
-    printf '%s' "${s:-$NR_SUP_FALLBACK}"
+    nr_lockable "${s:-$NR_SUP_FALLBACK}"
 }
 # Boot replay only needs to deliver writes; several vendor setters apply the
 # value but omit a final OK. Never spend the interactive six-second timeout on
@@ -241,6 +245,7 @@ mode_pair() {  # mode_pair LABEL -> "workmode gran"  (encode per ufi_tools modeC
 }
 
 # --------------------------------------------------------------------- get
+# do_get: a real read into the cache and to stdout; status 1 when an answer is missing or cut off (the cache stays)
 do_get() {
     tm=$(at 'AT+SPTESTMODE?' | sed -n 's/^+SPTESTMODE: *//p' | head -n1)
     gran=$(at 'AT+SP5GRAN?' | sed -n 's/^+SP5GRAN: *//p' | head -n1 | tr -cd '0-9')
@@ -286,21 +291,23 @@ do_get() {
         print "[" out "]" }')
 
     # guard: right after an SFUN restart the modem answers CFUN/CEREG but not the
-    # SPLBAND/SPTESTMODE reads yet - writing that as "nothing locked" clobbers the
-    # real state and the readback paints every chip unselected. When the lock
-    # reads came back empty but a cache exists, serve the old state instead.
-    if [ -z "$ltem$nrm$tm" ] && [ -s "$LOCKCACHE" ]; then
-        cat "$LOCKCACHE"
-        exit 0
-    fi
+    # SPLBAND/SPTESTMODE reads yet, or only some of them, and any read can time
+    # out - writing that as "nothing locked" clobbers the real state and the
+    # readback paints every chip unselected. So the mode must be a number, LTE
+    # five masks and NR three or four (zeros are an answer), or the cache keeps
+    # the last complete reading (kanoqwq's 1c7e47ea).
+    digits "$m0" &&
+        printf '%s\n' "$ltem" | tr -d ' \t' | grep -Eq '^[0-9]+(,[0-9]+){4}$' &&
+        printf '%s\n' "$nrm" | tr -d ' \t' | grep -Eq '^[0-9]+(,[0-9]+){2,3}$' || return 1
 
     # "auto" for bands = nothing locked (empty masks or the full supported set)
-    # caps = what the module can do: NR = the SP5GCMDS list (sorted), LTE = the
-    # board's table (there is no LTE capability command; see lte_table). NR with
-    # a measured fallback for a silent firmware.
+    # caps = the bands that can be locked: NR = the SP5GCMDS list without the
+    # bands SPLBAND cannot carry (nr_lockable), LTE = the board's table (there
+    # is no LTE capability command; see lte_table). NR with a measured fallback
+    # for a silent firmware.
     nrcap=$(printf '%s' "$nrcapm" | tr ',' '\n' | tr -d ' \t"' | grep -xE '[0-9]+' |
         sort -n | awk 'NR>1{printf ","}{printf "%s", $1}')
-    [ -n "$nrcap" ] || nrcap=1,5,6,8,28,41,78
+    nrcap=$(nr_lockable "${nrcap:-$NR_SUP_FALLBACK}")
     ltecap=$LTE_SUP
     # every modem-derived value goes through json_str; cells is built above
     # from digits matched by a regex only
@@ -597,12 +604,13 @@ do_apply() {  # do_apply KIND VALUE
 }
 
 # the cache must not keep serving the pre-apply state; retry because the
-# lock reads can lag registration by a few seconds after the restart
+# lock reads can lag registration by a few seconds after the restart (an
+# incomplete one leaves the pre-apply state, so it does not end the loop)
 refresh_cache_soon() {
     ( n=0
       while [ $n -lt 10 ]; do
-        sh "$0" get fresh >/dev/null 2>&1
-        grep -q '"cells"' "$LOCKCACHE" 2>/dev/null && grep -qE '"(nr|lte)":\{"locked":"[0-9]' "$LOCKCACHE" 2>/dev/null && break
+        sh "$0" get fresh >/dev/null 2>&1 &&
+            grep -q '"cells"' "$LOCKCACHE" 2>/dev/null && grep -qE '"(nr|lte)":\{"locked":"[0-9]' "$LOCKCACHE" 2>/dev/null && break
         n=$((n + 1)); sleep 3
       done ) >/dev/null 2>&1 &
 }
@@ -1063,16 +1071,19 @@ case "${1:-}" in
     get)
         # default: serve the cache (instant); refresh it in the background when
         # it is missing or stale. "get fresh" does the real seven-AT read; "get
-        # cached" never touches the modem (the panel's request path).
+        # cached" never touches the modem (the panel's request path). Status 1:
+        # the read was incomplete, and what is printed is the last complete one.
+        rc=0
         if [ "${2:-}" = cached ]; then
             :
         elif [ "${2:-}" = fresh ] || [ ! -s "$LOCKCACHE" ]; then
-            do_get >/dev/null
+            do_get >/dev/null || rc=1
         else
             age=$(( $(date +%s) - $(date -r "$LOCKCACHE" +%s 2>/dev/null || echo 0) ))
             [ "$age" -gt 600 ] && setsid "$0" refresh >/dev/null 2>&1 &
         fi
         emit_state
+        exit "$rc"
         ;;
     apply)  do_apply "${2:-}" "${3:-}" ;;
     start)  job_start "${2:-}" "${3:-}" ;;
