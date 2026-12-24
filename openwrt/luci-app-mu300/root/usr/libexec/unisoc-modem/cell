@@ -232,19 +232,33 @@ ims_number() {
 # the same "one owner, spare waits/takes over" pattern mu300-atd uses, so two
 # kicks (page reload while a refresh runs) cannot interleave AT replies
 alive() { [ -n "$1" ] && [ -d "/proc/$1" ] && { tr '\0' ' ' < "/proc/$1/cmdline"; } 2>/dev/null | grep -q '/unisoc-modem/cell'; }
+# mkdir and writing the pid are two operations, so an empty pid in a lock a few
+# seconds old is a live peer between them. An older one is a peer that died there
+# or whose write failed (issue #595: a full tmpfs left a 0-byte pid, every later
+# round deferred to it, and the page said "Modem busy" until a reboot).
+LOCK_ACQUIRE=${MU300_DASH_LOCK_ACQUIRE:-5}
+held() {  # held DIR - DIR's pid names a live collector, or is still being written
+    local owner
+    owner=$(cat "$1/pid" 2>/dev/null || true)
+    case $owner in
+        '') [ "$(file_age "$1")" -le "$LOCK_ACQUIRE" ] ;;
+        # not a pid, so no holder (and /proc/<it> could even exist: /proc/self)
+        *[!0-9]*) return 1 ;;
+        *) alive "$owner" ;;
+    esac
+}
 take_lock() {  # take_lock DIRVAR - drop overlap, take over a dead holder
-    local lock=$1 owner
+    local lock=$1
     while ! mkdir "$lock" 2>/dev/null; do
-        owner=$(cat "$lock/pid" 2>/dev/null || true)
-        if alive "$owner" && [ "$(file_age "$lock")" -le "$LOCK_STALE" ]; then
+        if held "$lock" && [ "$(file_age "$lock")" -le "$LOCK_STALE" ]; then
             exit 0
         fi
-        # mkdir and writing pid are two operations. An empty pid here is the
-        # acquisition window of a live peer, not proof of a stale lock.
-        [ -n "$owner" ] || exit 0
         rm -rf "$lock"
     done
-    echo $$ > "$lock/pid"
+    # a pid that did not reach the file leaves the same empty lock behind: give
+    # it back now instead of making the next rounds wait out LOCK_ACQUIRE
+    echo $$ > "$lock/pid" 2>/dev/null
+    [ "$(cat "$lock/pid" 2>/dev/null)" = "$$" ] || { rm -rf "$lock"; exit 0; }
 }
 # One writer for a given output directory. Live RPCs have private output dirs,
 # while full/fast status refreshes share DIR and therefore never race a cache.
@@ -264,8 +278,8 @@ for n in $DASH_CHANNELS; do
     if mkdir "$s" 2>/dev/null; then
         SLOT=$s; ATC=$channel_dir; break
     fi
-    owner=$(cat "$s/pid" 2>/dev/null || true)
-    if [ -n "$owner" ] && ! alive "$owner"; then
+    # an empty slot pid is the same leftover as an empty lock pid above
+    if ! held "$s"; then
         rm -rf "$s"
         if mkdir "$s" 2>/dev/null; then SLOT=$s; ATC=$channel_dir; break; fi
     fi
