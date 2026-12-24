@@ -412,7 +412,7 @@ return view.extend({
   </a>
   <a class="mud-author-link mud-project-link" aria-label="${M.esc(_('Repository'))}: dikeckaan/mu300-linux" href="https://github.com/dikeckaan/mu300-linux" target="_blank" rel="noopener noreferrer" title="https://github.com/dikeckaan/mu300-linux">
     <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.5h9v13H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/><path d="M2 12.5a2 2 0 0 1 2-2h9M5 4h5M5 6.5h4"/></svg>
-    <span>dikeckaan</span>
+    <span>mu300-linux</span>
   </a>
 </footer>`;
 	},
