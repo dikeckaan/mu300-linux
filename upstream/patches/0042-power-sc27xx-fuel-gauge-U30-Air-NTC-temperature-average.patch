@@ -1,0 +1,78 @@
+From: LittleNineTails <LittleNineTails@users.noreply.github.com>
+Subject: [PATCH] power: supply: sc27xx-fuel-gauge: U30 Air NTC temperature average
+
+The 6.18 UMP9620 port omitted the vendor 5.4
+sc27xx_fgu_get_average_temp(): ten samples, discard the minimum and maximum,
+and average the remaining eight.  After the 0041 settle hold, the remaining
+NTC/current conversion jitter still produced visible ~0.5 C wiggles and
+single-sample outliers during discharge.  Restore the vendor average for the
+UMP9620 temperature, keeping the state/current compensation unchanged.
+
+Physical unplug tests after 0041-0043: N/A 43.7 -> 43.5 C and 1.4-1.7 A Fast
+43.3 -> 43.2 -> 42.8 C, with no 45.4/45.9 C spike.  This average alone exposed
+a false 45.9 C rise when unplugging from the charging-stopped N/A state; 0043
+adds the charger-online transition hold that removes it.
+--- a/drivers/power/supply/sc27xx_fuel_gauge.c
++++ b/drivers/power/supply/sc27xx_fuel_gauge.c
+@@ -146,6 +146,10 @@
+ 	 */
+ 	u32 *vt_table;
+ 	int vt_len;
++	/* UMP9620: vendor 5.4 ten-sample temperature history, min/max trimmed */
++	int temp_history[10];
++	u8 temp_history_index;
++	bool temp_average_valid;
+ 	/* UMP9620: hold the last valid temperature while NTC/current settle after a switch */
+ 	int ntc_last_temp;
+ 	int ntc_last_current_ma;
+@@ -709,6 +713,38 @@
+ 	return temp;
+ }
+ 
++#define SC27XX_FGU_TEMP_BUFF_CNT	10
++
++static int sc27xx_fgu_average_temp(struct sc27xx_fgu_data *data, int temp)
++{
++	int sum = 0, min, max;
++	int i;
++
++	if (!data->temp_average_valid) {
++		for (i = 0; i < SC27XX_FGU_TEMP_BUFF_CNT; i++)
++			data->temp_history[i] = temp;
++		data->temp_history_index = 0;
++		data->temp_average_valid = true;
++		return temp;
++	}
++
++	data->temp_history[data->temp_history_index] = temp;
++	data->temp_history_index = (data->temp_history_index + 1) %
++		SC27XX_FGU_TEMP_BUFF_CNT;
++
++	min = data->temp_history[0];
++	max = data->temp_history[0];
++	for (i = 0; i < SC27XX_FGU_TEMP_BUFF_CNT; i++) {
++		sum += data->temp_history[i];
++		if (data->temp_history[i] < min)
++			min = data->temp_history[i];
++		if (data->temp_history[i] > max)
++			max = data->temp_history[i];
++	}
++
++	return (sum - min - max) / (SC27XX_FGU_TEMP_BUFF_CNT - 2);
++}
++
+ static int sc27xx_fgu_get_temp(struct sc27xx_fgu_data *data, int *temp)
+ {
+ 	int ret, mv, uv, i;
+@@ -757,8 +793,10 @@
+ 		*temp = fixp_linear_interpolate(data->vt_table[2 * i], data->vt_table[2 * i + 1],
+ 						data->vt_table[2 * i - 2], data->vt_table[2 * i - 1], uv);
+ 	*temp -= 1000;
+-	if (data->var == &ump9620_info)
++	if (data->var == &ump9620_info) {
+ 		*temp = sc27xx_fgu_settle_temp(data, *temp, bat_current_ma, raw_uv);
++		*temp = sc27xx_fgu_average_temp(data, *temp);
++	}
+ 	return 0;
+ }
+ 

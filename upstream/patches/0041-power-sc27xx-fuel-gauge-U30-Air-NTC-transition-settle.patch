@@ -1,0 +1,116 @@
+From: LittleNineTails <LittleNineTails@users.noreply.github.com>
+Subject: [PATCH] power: supply: sc27xx-fuel-gauge: U30 Air NTC transition settle
+
+The FGU NTC voltage and FGU battery current do not settle in the same
+sample when charging is switched.  With the steady-state compensation from
+0039 and 0040, repeated Fast/N/A transitions on the U30 Air still produced
+short ~1-2 C spikes: on disabling, the raw NTC had fallen while the current
+was still seen high; on enabling, the raw NTC had risen while the current
+was still seen low.
+
+Keep the last valid temperature for a short (2.5 s) settle window whenever
+the raw NTC or current changes significantly, and accept the new sample once
+they are stable.  The threshold is 300 mA or 15 mV; normal steady noise is
+below it.  A real thermal change is delayed only by this window.  The
+UMP9620 battery node keeps its 31 mOhm effective compensation.
+
+Tested on a U30 Air at 1.5 A with four repeated Fast/N/A transition cycles:
+the 2.5 s settle hold kept the reported temperature at 44.7-45.4 C across
+the transitions (previously 43.4 C on disabling and 39.9 C on enabling).
+--- a/drivers/power/supply/sc27xx_fuel_gauge.c
++++ b/drivers/power/supply/sc27xx_fuel_gauge.c
+@@ -5,6 +5,7 @@
+ #include <linux/gpio/consumer.h>
+ #include <linux/iio/consumer.h>
+ #include <linux/interrupt.h>
++#include <linux/jiffies.h>
+ #include <linux/kernel.h>
+ #include <linux/math64.h>
+ #include <linux/module.h>
+@@ -145,6 +146,12 @@
+ 	 */
+ 	u32 *vt_table;
+ 	int vt_len;
++	/* UMP9620: hold the last valid temperature while NTC/current settle after a switch */
++	int ntc_last_temp;
++	int ntc_last_current_ma;
++	int ntc_last_raw_uv;
++	unsigned long ntc_settle_until;
++	bool ntc_temp_valid;
+ 	struct iio_channel *charge_chan;
+ 	bool bat_present;
+ 	int internal_resist;
+@@ -660,9 +667,53 @@
+ 	return 0;
+ }
+ 
++#define SC27XX_FGU_NTC_SETTLE_MS		2500
++#define SC27XX_FGU_NTC_CURRENT_STEP_MA	300
++#define SC27XX_FGU_NTC_RAW_STEP_UV	15000
++
++static int sc27xx_fgu_settle_temp(struct sc27xx_fgu_data *data, int temp,
++				  int current_ma, int raw_uv)
++{
++	int current_delta, raw_delta;
++
++	if (!data->ntc_temp_valid) {
++		data->ntc_last_temp = temp;
++		data->ntc_last_current_ma = current_ma;
++		data->ntc_last_raw_uv = raw_uv;
++		data->ntc_temp_valid = true;
++		return temp;
++	}
++
++	current_delta = current_ma - data->ntc_last_current_ma;
++	if (current_delta < 0)
++		current_delta = -current_delta;
++	raw_delta = raw_uv - data->ntc_last_raw_uv;
++	if (raw_delta < 0)
++		raw_delta = -raw_delta;
++
++	if (current_delta > SC27XX_FGU_NTC_CURRENT_STEP_MA ||
++	    raw_delta > SC27XX_FGU_NTC_RAW_STEP_UV) {
++		data->ntc_last_current_ma = current_ma;
++		data->ntc_last_raw_uv = raw_uv;
++		data->ntc_settle_until = jiffies +
++			msecs_to_jiffies(SC27XX_FGU_NTC_SETTLE_MS);
++		return data->ntc_last_temp;
++	}
++
++	if (time_before(jiffies, data->ntc_settle_until))
++		return data->ntc_last_temp;
++
++	data->ntc_last_current_ma = current_ma;
++	data->ntc_last_raw_uv = raw_uv;
++	data->ntc_last_temp = temp;
++	return temp;
++}
++
+ static int sc27xx_fgu_get_temp(struct sc27xx_fgu_data *data, int *temp)
+ {
+ 	int ret, mv, uv, i;
++	int bat_current_ma = 0;
++	int raw_uv = 0;
+ 
+ 	ret = iio_read_channel_processed(data->channel, &mv);
+ 	if (ret < 0 || !data->vt_len) {
+@@ -672,8 +723,9 @@
+ 
+ 	/* the voltage falls as the temperature rises; interpolate between the two pairs around it */
+ 	uv = mv * 1000;
++	raw_uv = uv;
+ 	if (data->comp_resistance) {
+-		int bat_current_ma, resistance_vol, calib_resistance_vol, temp_vol;
++		int resistance_vol, calib_resistance_vol, temp_vol;
+ 
+ 		ret = sc27xx_fgu_get_current(data, &bat_current_ma);
+ 		if (ret)
+@@ -705,6 +757,8 @@
+ 		*temp = fixp_linear_interpolate(data->vt_table[2 * i], data->vt_table[2 * i + 1],
+ 						data->vt_table[2 * i - 2], data->vt_table[2 * i - 1], uv);
+ 	*temp -= 1000;
++	if (data->var == &ump9620_info)
++		*temp = sc27xx_fgu_settle_temp(data, *temp, bat_current_ma, raw_uv);
+ 	return 0;
+ }
+ 
