@@ -1,0 +1,13 @@
+[
+	[ "if",
+		[ "and",
+			[ "regex", "DEVNAME", "^sd" ],
+			[ "not", [ "eq", "SUBSYSTEM", "block" ] ]
+		],
+		[
+			[ "makedev", "/dev/sipc/%DEVNAME%", "0600" ],
+			[ "exec", "/bin/rm", "-f", "/dev/%DEVNAME%" ],
+			[ "return" ]
+		]
+	]
+]

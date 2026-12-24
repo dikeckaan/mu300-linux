@@ -4,8 +4,10 @@ Some U30 Air firmware answers AT+CGSN with fifteen zeros -- on both SIM slots, a
 miscserver path -- while the modem's NV still holds both IMEIs. The vendor's backend reads them over the diag port;
 `imei-diag` makes the same read (no write) and `cell` asks it only when AT+CGSN gave nothing usable. The answers
 here are the bytes the modem sends, with the test's own IMEI in place of the unit's."""
+import fnmatch
 import json
 import os
+import re
 import subprocess
 import time
 import shutil
@@ -227,3 +229,60 @@ esac""")
             self.assertTrue((run / 'cell.json').exists())
         finally:
             holder.kill()
+
+
+class SipcNodesOutOfBlocksWay(unittest.TestCase):
+    """Issue #578: fstools' block globs /dev/sd* and probes every match; /dev/sdiag_nr (a SIPC character device) is
+    one, and the probe's read never returns (D state), which hangs `block info` and LuCI's Mount Points page. OpenWrt
+    creates such nodes under /dev/sipc/ instead (procd's /etc/hotplug.json.d, included before its own makedev)."""
+
+    RULES = TOP / 'openwrt' / 'overlay' / 'etc' / 'hotplug.json.d' / '10-mu300-sipc.json'
+    # the patterns fstools' block probes (strings /sbin/block, quoted in the issue)
+    BLOCK_GLOBS = ['/dev/sd*', '/dev/mmcblk*', '/dev/loop*', '/dev/nvme*', '/dev/hd*', '/dev/vd*', '/dev/xvd*',
+                   '/dev/dm-*', '/dev/md*', '/dev/mtdblock*', '/dev/ubiblock*', '/dev/ubi*', '/dev/fit*']
+
+    def evaluate(self, expr, env):
+        """The part of procd's json_script the rule uses."""
+        op = expr[0]
+        if op == 'and':
+            return all(self.evaluate(e, env) for e in expr[1:])
+        if op == 'not':
+            return not self.evaluate(expr[1], env)
+        if op == 'eq':
+            return env.get(expr[1]) == expr[2]
+        if op == 'regex':
+            return expr[1] in env and re.search(expr[2], env[expr[1]]) is not None
+        raise AssertionError(f'unexpected condition {op}')
+
+    def apply(self, env):
+        """The makedev paths, the commands, and whether the rule stops procd's own makedev ("return")."""
+        made, run, stop = [], [], False
+        for rule in json.loads(self.RULES.read_text()):
+            self.assertEqual(rule[0], 'if')
+            if not self.evaluate(rule[1], env):
+                continue
+            for action in rule[2]:
+                sub = [a.replace('%DEVNAME%', env['DEVNAME']) for a in action]
+                if sub[0] == 'makedev':
+                    made.append(sub[1])
+                elif sub[0] == 'exec':
+                    run.append(sub[1:])
+                elif sub[0] == 'return':
+                    stop = True
+        return made, run, stop
+
+    def test_sd_named_character_devices_leave_the_glob(self):
+        for name in ('sdiag_nr', 'sdiag_lte'):
+            made, run, stop = self.apply({'DEVNAME': name, 'SUBSYSTEM': 'spipe', 'MAJOR': '504', 'MINOR': '0'})
+            self.assertEqual(made, [f'/dev/sipc/{name}'])
+            self.assertTrue(stop, 'procd would still make /dev/' + name)
+            self.assertIn(['/bin/rm', '-f', f'/dev/{name}'], run)
+            self.assertFalse(any(fnmatch.fnmatchcase(made[0], g) for g in self.BLOCK_GLOBS))
+
+    def test_disks_and_other_nodes_are_untouched(self):
+        for env in ({'DEVNAME': 'sda', 'SUBSYSTEM': 'block'}, {'DEVNAME': 'sda1', 'SUBSYSTEM': 'block'},
+                    {'DEVNAME': 'spipe_nr1', 'SUBSYSTEM': 'spipe'}, {'DEVNAME': 'mmcblk1p1', 'SUBSYSTEM': 'block'}):
+            self.assertEqual(self.apply(env), ([], [], False), env)
+
+    def test_imei_diag_reads_the_moved_node(self):
+        self.assertIn('DEV=/dev/sipc/sdiag_nr', DIAG.read_text())
