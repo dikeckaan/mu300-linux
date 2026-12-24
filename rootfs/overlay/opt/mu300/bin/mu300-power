@@ -833,16 +833,73 @@ set_charging() {  # set_charging on|off REASON: logs only when the marker $ST/ch
     fi
     return 0
 }
+# --- a cold battery's charge current, as in ZTE's firmware (sqc_charger.conf). bq256xx-charger is mainline's name: 5.4's
+# charger stack is left alone. The driver keeps what is written to these nodes, also across plugs, until its next probe
+cold_record() {  # cold_record NODE: $ST/cold-NODE has the limit in force and the value to go back to: KL and KO
+    KL= KO=; { read -r KL KO < "$ST/cold-$1"; } 2>/dev/null
+    case $KL in ''|0*|*[!0-9]*) KL= KO= ;; esac
+    case $KO in ''|0?*|*[!0-9]*) KL= KO= ;; esac   # (nothing readable in it: both empty)
+}
+cold_cap() {  # cold_cap NODE LIMIT: the charger's NODE at LIMIT (uA) at most; without LIMIT back to what it was
+    # The record is written before the node: a daemon stopped in between has lost nothing. While there is a record, a
+    # node at one of our limits, or up to a step of the chip (60 mA) under it, is taken for ours, also when somebody
+    # set just that by hand. Anything else somebody set, and that is what comes back. When the record is unreadable,
+    # the current goes back to the driver's own maximum (it takes no more than that) and the end of charge stays as it
+    # is. Returns 1 when it failed
+    _kn=$R/sys/class/power_supply/bq256xx-charger/$1 _kr=$ST/cold-$1 _kl=${2:-}
+    [ -n "$_kl" ] || [ -e "$_kr" ] || return 0
+    rv "$_kn"; case $RV in ''|*[!0-9]*) return 1 ;; esac
+    cold_record "$1"; _ko=$RV
+    if [ -e "$_kr" ]; then
+        case $1 in constant_charge_current) _ks="400000 1200000" _kd=3000000 ;; *) _ks=300000 _kd=$RV ;; esac
+        for _k in $_ks; do [ "$RV" -gt "$_k" ] || [ "$RV" -le $((_k - 60000)) ] || _ko=${KO:-$_kd}; done
+    fi
+    _kv=$_ko _kf=
+    if [ -n "$_kl" ]; then
+        [ "$_ko" -le "$_kl" ] || _kv=$_kl
+        [ "$KL $KO" = "$_kl $_ko" ] || { echo "$_kl $_ko" > "$_kr"; } 2>/dev/null || _kf=1
+        [ "$_kv" != "$_kl" ] || [ "$RV" -gt "$_kl" ] || [ "$RV" -le $((_kl - 60000)) ] || _kv=$RV   # it is there
+    fi
+    if [ -z "$_kf" ] && [ "$_kv" != "$RV" ]; then
+        if { echo "$_kv" > "$_kn"; } 2>/dev/null; then
+            _km="battery no longer cold"; [ -z "$_kl" ] || _km="cold battery"
+            say "$_km: $1 set to $((_kv / 1000)) mA"
+        else _kf=1; fi
+    fi
+    if [ -n "$_kf" ]; then   # tried again by the next loop
+        [ -e "$_kr.failed" ] || say "setting $_kn to $_kv failed"
+        : > "$_kr.failed"; return 1
+    fi
+    drop "$_kr.failed"; [ -n "$_kl" ] || drop "$_kr"
+    return 0
+}
+cold_current() {  # cold_current TEMP (0.1 C): at most 400 mA under 6.0 C, 1200 mA under 11.0 C; no reading: no change
+    # The current goes up again 3 degrees above (9.0, 14.0): the gauge reads lower the more the battery is charged, so
+    # a lower current alone raises the reading by a degree or so. With the 400 mA the charge ends at 300 mA, as ZTE's:
+    # a UFS unit's battery node says 420, and a charge that gets less than that ends early, as "Full"
+    case ${1#-} in ''|*[!0-9]*) return 0 ;; esac
+    cold_record constant_charge_current
+    if [ "$1" -lt 60 ] || { [ "$KL" = 400000 ] && [ "$1" -lt 90 ]; }; then
+        cold_cap charge_term_current 300000   # (before the current is under it)
+        cold_cap constant_charge_current 400000
+    elif [ "$1" -lt 110 ] || { [ -n "$KL" ] && [ "$1" -lt 140 ]; }; then
+        cold_cap constant_charge_current 1200000 && cold_cap charge_term_current
+    else
+        cold_cap constant_charge_current && cold_cap charge_term_current
+    fi
+}
 guard() {  # temp in 0.1 C: off above 45.0 or below 0, back on under 40.0 and over 3.0; then a pause by hand
     # (CHARGE_PAUSE=1); then the charge limit (CHARGE_TO, RESUME_AT): N of 1-99 off at N %, on under N-5, or under
     # RESUME_AT when that is 1..N-1 (at once when the limit changed); 0: off whatever the capacity; 100 with a
     # RESUME_AT: off at 100 %, on under RESUME_AT. FULL_ONCE=1 sets the limit aside until the battery says Full at
     # 100 %. The temperature keeps the last word; the limit and the pause are never held under 5 %: a load the
     # charger's input does not cover still drains the battery with charging off (kanoqwq 61bb5a30's controls)
-    [ ! -e "$ST/switch-failed" ] || return 0
     battery_v || return 0   # no battery (the F50): nothing to guard, whatever the limit says
+    rv "$BAT/temp"; _gt=$RV
+    cold_current "$_gt"     # (needs no charge switch)
+    [ ! -e "$ST/switch-failed" ] || return 0
     switch_v || { [ -e "$ST/no-switch-logged" ] || { say "no charge switch: the guard does nothing"; : > "$ST/no-switch-logged"; }; return 0; }
-    rv "$BAT/temp"; _gt=$RV; rv "$BAT/capacity"; _gcap=$RV; rv "$ST/charge-off"; _goff=$RV; conf_v CHARGE_TO; _glim=$CV
+    rv "$BAT/capacity"; _gcap=$RV; rv "$ST/charge-off"; _goff=$RV; conf_v CHARGE_TO; _glim=$CV
     conf_v RESUME_AT; _gres=$CV; conf_v FULL_ONCE; _gfull=$CV
     case $_gcap in ''|*[!0-9]*) _gcap= ;; esac
     if [ "$_gfull" = 1 ] && [ "$_gcap" = 100 ] && [ "$(_b=$(battery_dir) && rd "$_b/status")" = Full ]; then
@@ -1090,6 +1147,9 @@ cmd_charge_limit() {  # charge-limit [N]: show the limit and what the guard does
         manual) echo "charging: paused by hand (mu300-power charge resume)" ;;
         *) echo "charging: $(_b=$(battery_dir) && rd "$_b/status" | tr 'A-Z' 'a-z')" ;;
     esac
+    cold_record constant_charge_current
+    [ -z "$KL" ] || [ -e "$ST/cold-constant_charge_current.failed" ] ||
+        echo "charge current: at most $((KL / 1000)) mA, the battery is cold"
     [ $# -eq 0 ] || echo "(the power daemon applies it within ${MU300_POWER_INTERVAL:-10} s)"
     return 0
 }

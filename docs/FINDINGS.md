@@ -3102,6 +3102,21 @@ What was built:
   charging off (`/run/mu300/power/charge-off`); the driver resets its switch at probe, so a marker lost with `/run`
   leaves nothing off. It logs only when that marker changes, and a failed write turns the guard off for the boot
   with one log line. No reading means no change.
+* **A cold battery's charge current** (mainline, U30 Air): at most 400 mA under 6.0 C and 1200 mA under 11.0 C, up
+  again at 9.0 and 14.0 C, through `constant_charge_current`. It only lowers, and what was set before comes back
+  (`/run/mu300/power/cold-constant_charge_current`). A current of 400 or 1200 mA (or under 60 mA less) set by hand
+  while it is cold is taken for the guard's own. With the 400 mA, `charge_term_current` is at most 300 mA (ZTE's
+  value): a UFS unit's battery node says 420 mA (kanoqwq's `fe52afe3`), and a charge that gets less than that ends
+  early, as "Full".
+  ZTE's firmware does this in user space: `sqc_daemon` with `sqc,temp=<10 60 110 440 490>` of
+  `/vendor/etc/.tp/sqc_charger.conf` (`17a77403...`, not the UFS unit's `4a20fee6...` of 224, which was not
+  compared), down 1.0 C below a bound and up 1.0 C above it (Snrat, from the U30 Air's Android 13 firmware, the
+  daemon also run in an emulator). Here it goes down at the bound and up 3 C above it, because the gauge reads lower
+  the more it charges (#584: 34 mV of NTC voltage for 1.37 A; by the battery's table about 2.6 C at 11 C and
+  1.98 A): the lower current alone raises the reading. Unit tests only; no battery was cooled for it. Not known:
+  whether the charger chip's own TS pin sees the battery's NTC and lowers the current as well (`health` would read
+  `Cool`). ZTE's steps for a warm battery (at most 2.0 A from 41 C, 4.1 V from 44 C, off from 50 C) are not taken:
+  the guard stops at 45 C.
 * **Panel**: System -> Power on `openwrt-luci` (state, profile, knobs, charge limit), catalogs in all 31 languages.
 
 Method for the numbers: `mu300-power log 5 /tmp/power.csv` writes `epoch,mV,mA,mW,capacity,temp,state,profile` every 5 s.
