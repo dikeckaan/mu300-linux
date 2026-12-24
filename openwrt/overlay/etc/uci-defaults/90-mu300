@@ -39,6 +39,10 @@ fi
 if [ "$run" = first ]; then
 	# lan ip6assign 64: a carrier hands out one /64 (the wan_6 that mu300cell adds), and the default /60 request
 	# would leave the LAN without IPv6 (openwrt-luci's 91-mu300-luci, run after this, asks for a /60 of the ULA)
+	# lan dhcpv4, dhcpv6 and ra: what odhcpd's 15_odhcpd, run before this, gives a static LAN. It reads the LAN from
+	# /etc/board.json and writes 'disabled' for good when it finds none: in the empty file a power cut on the first
+	# boot can leave (lib/preinit/81_mu300_board_json), or without one, in the image build (#613). (91-mu300-luci
+	# makes ra a relay.)
 	uci -q batch <<UCI
 set system.@system[0].hostname='mu300'
 set system.@system[0].zonename='Europe/Istanbul'
@@ -49,6 +53,9 @@ set network.lan.ip6assign='64'
 delete network.wan6
 set network.wan=interface
 set network.wan.apn=''
+set dhcp.lan.dhcpv4='server'
+set dhcp.lan.dhcpv6='server'
+set dhcp.lan.ra='server'
 UCI
 	# the armsr default bridges eth0; the MU300 LAN bridge carries the USB gadget (Wi-Fi joins via wireless config)
 	if [ -n "$dev" ]; then
@@ -79,18 +86,31 @@ UCI
 # dnsmasq broadcasts its OFFER/ACK: Windows can keep asking for the early lease after it has already removed that
 # address, and a unicast reply to the removed address is lost in the NCM host stack. The address is the one preinit's
 # early server gives on the LAN as configured (lib/mu300/usb-host.sh: never the router's own). Added when there is
-# none (an install from before K25, or a host MAC not known yet); one that is there is left as it is.
+# none (an install from before K25, or a host MAC not known yet); one that is there is left as it is. Not added when
+# another host section has that address or that MAC: the user's entry wins. dnsmasq does not start with two hosts on one
+# address ("duplicate dhcp-host IP address"), and the whole LAN was left without DHCP and DNS.
 . /lib/mu300/usb-host.sh
 if [ -n "$usb_host_mac" ] && [ -z "$(uci -q get dhcp.mu300_usb)" ]; then
 	mu300_lan "$(uci -q get network.lan.ipaddr)" "$(uci -q get network.lan.netmask)"
 	usb_host_ip=$(mu300_usb_host_ip "${mu300_lan_addr:-$lan_ip}" "$mu300_lan_mask")
-	uci -q batch <<UCI
+	# uci show without its quotes: "dhcp.@host[0]=host", then "dhcp.@host[0].ip= A" (a list: "= A   B")
+	taken=$(uci -q show dhcp | tr "'" ' ' | awk -v ip="$usb_host_ip" -v mac="$usb_host_mac" '
+		{ s = $1 }
+		NF == 1 && sub(/=host$/, "", s) { host[s] = 1; next }
+		sub(/\.(ip|mac)=$/, "", s) && (s in host) {
+			for (i = 2; i <= NF; i++) if ($i == ip || tolower($i) == tolower(mac)) { print s; exit }
+		}')
+	if [ -n "$taken" ]; then
+		echo "mu300: no DHCP pin for the USB host ($usb_host_mac, $usb_host_ip): $taken has that address or MAC" > /dev/kmsg
+	else
+		uci -q batch <<UCI
 set dhcp.mu300_usb=host
 set dhcp.mu300_usb.name='mu300-usb-host'
 set dhcp.mu300_usb.mac='$usb_host_mac'
 set dhcp.mu300_usb.ip='$usb_host_ip'
 set dhcp.mu300_usb.broadcast='1'
 UCI
+	fi
 fi
 # K26 (same fork commit): before netifd makes br-lan, the early address lives on the gadget's netdev itself (preinit
 # 06_mu300_early_usb); the host's DHCP and management traffic there gets the LAN's input policy, never forwarding.
