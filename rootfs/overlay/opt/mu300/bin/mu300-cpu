@@ -170,20 +170,34 @@ cores_json() {
 # kanoqwq measured the Wi-Fi receive delay on a U30 Air: with CPU0 allowed into its deeper states, events waited 34 ms
 # on average (100 ms at worst); with them off, 0.6 ms (2 ms); the stock firmware the other way round. The power cost
 # was not measured, so it stays off unless the owner switches it on.
-lowlat_nodes() { for n in "$CPUDIR"/cpu0/cpuidle/state*/disable; do [ -f "$n" ] && echo "$n"; done; }
+# The order matters: state0 (WFI) goes off last and comes on first. While the secure OS waits on its timer, as it does
+# while the modem starts, CPU0 may not power down, or that timer is lost and the modem never starts; trusty-core.c holds
+# a CPU latency request of 0 for that. The menu governor of 6.18.67 and 7.3.8 keeps to it only while WFI is on: with WFI
+# off and a deeper state on, it takes the deeper one.
+lowlat_nodes() {  # CPU0's states, state0 first; "lowlat_nodes 1": the deepest first
+    _i=0 _ln=
+    while n=$CPUDIR/cpu0/cpuidle/state$_i/disable; [ -f "$n" ]; do
+        if [ "${1:-0}" = 1 ]; then _ln="$n $_ln"; else _ln="$_ln $n"; fi
+        _i=$((_i + 1))
+    done
+    echo $_ln
+}
 # All or nothing (kanoqwq's cpu-idle, cc0ecce7): when a state does not take the value (written, then read back), every
 # state gets back what it had, so a failed switch never leaves CPU0 half in one setting and half in the other; and a
 # setting that cannot be saved is undone the same way (what runs is what the next boot applies).
 lowlat_snapshot() { _lw_was=; for n in $(lowlat_nodes); do _lw_was="$_lw_was $n=$(rd "$n")"; done; }
-lowlat_restore() {  # back to the last lowlat_snapshot
-    for _nv in $_lw_was; do
-        [ "$(rd "${_nv%=*}")" = "${_nv##*=}" ] || { echo "${_nv##*=}" > "${_nv%=*}"; } 2>/dev/null
+lowlat_restore() {  # back to the last lowlat_snapshot: what was on first, WFI before the others, then what was off
+    for _lv in 0 1; do
+        for n in $(lowlat_nodes $_lv); do
+            case "$_lw_was " in *" $n=$_lv "*) ;; *) continue ;; esac
+            [ "$(rd "$n")" = $_lv ] || { echo $_lv > "$n"; } 2>/dev/null
+        done
     done
     return 0
 }
 lowlat_write() {  # lowlat_write 0|1: 1 disables every state of CPU0
     lowlat_snapshot
-    for n in $(lowlat_nodes); do
+    for n in $(lowlat_nodes "$1"); do
         [ "$(rd "$n")" = "$1" ] && continue
         { echo "$1" > "$n"; } 2>/dev/null && [ "$(rd "$n")" = "$1" ] && continue
         lowlat_restore
