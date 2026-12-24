@@ -593,6 +593,63 @@ class Service(ShellTest):
     def uci(self):
         return (self.tmp / 'uci.db').read_text()
 
+    def test_services_start_again_once_every_package_is_back_in_start_order(self):
+        """A daemon started with its package runs without the plugin packages that come after it (collectd, then
+        collectd-mod-*); bluetoothd (no settings set aside) was enabled but never started, its slot at boot had passed;
+        dbus-daemon, back first, never read bluez's policy (v2026.11.02.1 -> v2026.12.19.1 on a U30 Air). Each enabled
+        service of a package that came back is (re)started once, after all of them, in its start order."""
+        d = 'etc/mu300/user-packages'
+        for shell in self.each_shell():
+            self.setup_openwrt()
+            write(self.R, {f'{d}/wanted': 'collectd\ncollectd-mod-cpu\nbluez-daemon\ndbus\nnano\n',
+                           f'{d}/rc.d': 'S80collectd\nS62bluetoothd\nS60dbus\nS99nanod\n',
+                           f'{d}/files': 'collectd etc/init.d/collectd\nbluez-daemon etc/init.d/bluetoothd\n'
+                                         'dbus etc/init.d/dbus\nnano etc/init.d/nanod\n'})
+            for n in ('collectd', 'bluetoothd', 'dbus'):
+                write(self.R, {f'etc/init.d/{n}': f'#!/bin/sh\necho "{n} $1" >> "$STUBLOG/init.log"\n'})
+                (self.R / f'etc/init.d/{n}').chmod(0o755)
+            # (nanod: its init script is not there any more - left alone)
+            # bluez-daemon brings a policy for the system bus: dbus restarted before it, even when dbus is the image's
+            write(self.R, {'lib/apk/packages/bluez-daemon.list': '/etc/dbus-1/system.d/bluetooth.conf\n/usr/bin/bluetoothd\n',
+                           'etc/rc.d/S60dbus': ''})
+            (self.tmp / 'online').write_text('')
+            # the installs in the same log as the services: what came when
+            apk = (self.stubs / 'apk').read_text()
+            self.stub('apk', 'case $1 in add) echo "apk $*" >> "$STUBLOG/init.log" ;; esac\n'
+                             + apk.split('\n', 1)[1])
+            r = self.run_upk(shell, 'run')
+            self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+            self.assertEqual(self.rec('state'), 'done\n')
+            init = (self.tmp / 'init.log').read_text().splitlines()
+            restarts = [l for l in init if l.endswith(' restart')]
+            self.assertEqual(restarts, ['dbus restart', 'bluetoothd restart', 'collectd restart'])
+            last_add = max(i for i, l in enumerate(init) if l.startswith('apk add'))
+            self.assertGreater(init.index('dbus restart'), last_add)
+            for n in ('collectd', 'bluetoothd', 'dbus'):
+                self.assertIn(f'{n} enable', init)
+            self.assertIn('service bluetoothd started again, with every package back', self.rec('log'))
+            self.assertFalse((self.R / d / 'restart').exists())
+
+    def test_a_package_with_a_system_bus_policy_restarts_the_images_dbus_first(self):
+        """dbus from the image (not installed again), bluez-daemon back: OpenWrt's dbus-daemon reads the new policy only
+        when it starts again, so it is restarted before bluetoothd; without a policy dbus is left alone."""
+        d = 'etc/mu300/user-packages'
+        for shell in self.each_shell():
+            for policy in (True, False):
+                self.setup_openwrt()
+                write(self.R, {f'{d}/wanted': 'bluez-daemon\n', f'{d}/rc.d': 'S62bluetoothd\nS60dbus\n',
+                               f'{d}/files': 'bluez-daemon etc/init.d/bluetoothd\n', 'etc/rc.d/S60dbus': '',
+                               'lib/apk/packages/bluez-daemon.list':
+                                   ('/etc/dbus-1/system.d/bluetooth.conf\n' if policy else '') + '/usr/bin/bluetoothd\n'})
+                for n in ('bluetoothd', 'dbus'):
+                    write(self.R, {f'etc/init.d/{n}': f'#!/bin/sh\necho "{n} $1" >> "$STUBLOG/init.log"\n'})
+                    (self.R / f'etc/init.d/{n}').chmod(0o755)
+                (self.tmp / 'online').write_text('')
+                r = self.run_upk(shell, 'run')
+                self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+                restarts = [l for l in (self.tmp / 'init.log').read_text().splitlines() if l.endswith(' restart')]
+                self.assertEqual(restarts, ['dbus restart', 'bluetoothd restart'] if policy else ['bluetoothd restart'])
+
     def test_online_installs_again_and_puts_the_settings_back(self):
         for shell in self.each_shell():
             self.setup_openwrt(listening=True)
@@ -604,11 +661,14 @@ class Service(ShellTest):
             self.assertEqual(self.rec('done'), 'luci-app-openclash\n')
             self.assertIn('luci-theme-argon ERROR: unable to select packages', self.rec('failed'))
             self.assertEqual(self.rec('state'), 'failed\n')
-            # its settings back, its services as they were: enabled (and restarted with them) or left disabled
+            # its settings back, its services as they were: enabled (and restarted with them, once, after the
+            # others came back) or left disabled
             self.assertEqual((self.R / 'etc/config/openclash').read_text(), "config openclash 'config'\n\toption dns_port '7874'\n")
             self.assertFalse((self.R / 'etc/mu300/orphaned-config/etc/config/openclash').exists())
             init = (self.tmp / 'init.log').read_text()
-            self.assertIn('openclash enable\nopenclash restart\n', init)
+            self.assertIn('openclash enable\n', init)
+            self.assertEqual(init.count('openclash restart\n'), 1)
+            self.assertGreater(init.index('openclash restart\n'), init.index('openclash enable\n'))
             self.assertIn('openclash-watch disable\n', init)
             # the failed one's stay aside
             self.assertEqual((self.R / 'etc/mu300/orphaned-config/etc/config/argon').read_text(), 'argon\n')
@@ -692,7 +752,9 @@ class Service(ShellTest):
                           '(/etc/mu300/user-apks/luci-app-openclash-0.48.002.apk)', self.rec('log'))
             # its settings back, its services as they were
             self.assertEqual((self.R / 'etc/config/openclash').read_text(), "config openclash 'config'\n\toption dns_port '7874'\n")
-            self.assertIn('openclash enable\nopenclash restart\n', (self.tmp / 'init.log').read_text())
+            init = (self.tmp / 'init.log').read_text()
+            self.assertIn('openclash enable\n', init)
+            self.assertEqual(init.count('openclash restart\n'), 1)
             self.assertFalse((self.R / 'etc/mu300/orphaned-config/etc/config/openclash').exists())
             # by name first (the feed's failure), then the file it was kept from without the project's signature to
             # check it against
