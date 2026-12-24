@@ -4573,3 +4573,9 @@ msgstr "Dit bestand is ouder dan wat is geïnstalleerd: dat moet worden bevestig
 
 msgid "The release source was not changed"
 msgstr "De releasebron is niet gewijzigd"
+
+msgid "Feature design"
+msgstr "Functieontwerp"
+
+msgid "Repository"
+msgstr "Repository"

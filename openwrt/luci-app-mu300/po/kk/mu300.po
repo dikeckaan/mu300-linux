@@ -4573,3 +4573,9 @@ msgstr "Бұл файл орнатылғаннан ескі: бұл растау
 
 msgid "The release source was not changed"
 msgstr "Шығарылым көзі өзгертілмеді"
+
+msgid "Feature design"
+msgstr "Функцияларды жобалау"
+
+msgid "Repository"
+msgstr "Жоба репозиторийі"

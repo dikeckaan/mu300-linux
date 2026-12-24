@@ -4566,3 +4566,9 @@ msgstr "此檔案比已安裝的版本舊：需要確認"
 
 msgid "The release source was not changed"
 msgstr "發行來源未變更"
+
+msgid "Feature design"
+msgstr "功能設計"
+
+msgid "Repository"
+msgstr "專案儲存庫"

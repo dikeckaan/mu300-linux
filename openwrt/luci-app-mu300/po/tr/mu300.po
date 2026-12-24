@@ -4566,3 +4566,9 @@ msgstr "Bu dosya kurulu olandan eski: bunun için onay gerekiyor"
 
 msgid "The release source was not changed"
 msgstr "Sürüm kaynağı değiştirilmedi"
+
+msgid "Feature design"
+msgstr "İşlev tasarımı"
+
+msgid "Repository"
+msgstr "Proje deposu"
