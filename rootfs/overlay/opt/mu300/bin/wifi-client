@@ -63,6 +63,20 @@ SCANMODE=$R/etc/mu300/wifi-scan-mode
 SCANRUN=$R/run/mu300-wifi-scan-mode
 SCAN_TIMEOUT=${MU300_SCAN_TIMEOUT:-10min}
 
+is_openwrt() { [ -e "$R/etc/openwrt_release" ]; }
+# OpenWrt: the resolver is dnsmasq, which reads this directory when it starts. No servers given: none any more.
+# (Not with "noresolv": then only the servers the user chose are asked.)
+openwrt_dns() {  # openwrt_dns [SERVER...]
+    s=$(uci -q -X show dhcp.@dnsmasq[0] | sed -n '1s/^dhcp\.\([^.=]*\)=dnsmasq$/\1/p')
+    d=$(uci -q get dhcp.@dnsmasq[0].confdir) || d=/tmp/dnsmasq.$s.d
+    f=$R${d%%,*}/mu300-wifi-client.conf
+    [ "$(uci -q get dhcp.@dnsmasq[0].noresolv)" != 1 ] || set --
+    if [ $# = 0 ]; then [ -e "$f" ] || return 0; rm -f "$f"
+    else mkdir -p "${f%/*}"; printf 'server=%s\n' "$@" > "$f"; fi
+    # not running yet at the boot join: it starts after it
+    "$R/etc/init.d/dnsmasq" running && "$R/etc/init.d/dnsmasq" restart
+}
+
 # --------------------------------------------------------------------- udhcpc calls this script back with an
 # action in $1 and the lease in the environment. udhcpc stays after the first lease, to renew it. The first lease
 # is applied here and checked by whoever asked for it (connect, the event handler); a renewal that keeps the
@@ -79,6 +93,9 @@ apply_lease() {
     if command -v resolvectl >/dev/null 2>&1; then
         # shellcheck disable=SC2086
         resolvectl dns "$interface" ${dns:-} 2>/dev/null || true
+    elif is_openwrt; then
+        # shellcheck disable=SC2086
+        openwrt_dns ${dns:-} >/dev/null 2>&1
     elif [ -n "${dns:-}" ] && [ ! -L /etc/resolv.conf ]; then
         { for d in $dns; do echo "nameserver $d"; done; } > /etc/resolv.conf
     fi
@@ -103,7 +120,6 @@ die() { printf 'wifi-client: %s\n' "$*" >&2; exit 1; }
 [ -e "$R/sys/class/net/$IFACE" ] || die "$IFACE does not exist (is the Wi-Fi driver loaded? mu300-wifi)"
 
 conf_get() { [ -r "$CONF" ] && sed -n "s/^$1=//p" "$CONF" | tail -n1; }
-is_openwrt() { [ -e "$R/etc/openwrt_release" ]; }
 
 ap_active() {  # ask the interface, not only the service: hostapd can also be running without it
     [ "$(iw dev "$IFACE" info 2>/dev/null | sed -n 's/^[[:space:]]*type //p')" = AP ] && return 0
@@ -117,8 +133,8 @@ stop_ap() {  # remember whether it was on, so "disconnect" can put it back
     : > "$AP_FLAG"
     if is_openwrt; then
         # netifd would put the access point back on the same radio at the next reload
+        # (no "wifi down": the radio is a station here, and netifd deletes one that is not connected)
         uci -q set wireless.@wifi-iface[0].disabled=1 && uci -q commit wireless
-        wifi down >/dev/null 2>&1 || true
     else
         systemctl stop mu300-hotspot >/dev/null 2>&1 || true
     fi
@@ -403,6 +419,7 @@ drop_lease() {
     # an RA's default route (the link-local route stays: the interface keeps its fe80 address)
     n=0; while [ "$n" -lt 8 ] && ip -6 route del default dev "$IFACE" 2>/dev/null; do n=$((n + 1)); done
     command -v resolvectl >/dev/null 2>&1 && resolvectl revert "$IFACE" 2>/dev/null || true
+    ! is_openwrt || openwrt_dns >/dev/null 2>&1 || true
 }
 
 associated() { iw dev "$IFACE" link 2>/dev/null | grep -q '^Connected to'; }
@@ -738,9 +755,16 @@ network_block() {  # network_block SSID PASS SAE
     if [ -z "$2" ]; then
         printf '\tkey_mgmt=NONE\n'
     else
-        h=$(printf '%s\n' "$2" | wpa_passphrase "$1" 2>/dev/null | sed -n 's/^[[:space:]]*psk=\([0-9a-fA-F]\{64\}\)$/\1/p')
-        [ -n "$h" ] || return 1
-        printf '\tpsk=%s\n' "$h"
+        if is_openwrt; then
+            # no wpa_passphrase there: the passphrase itself, as it is up to the last quote (this file is root's
+            # alone). Only a # after an odd number of quotes would start a comment there.
+            ! printf '%s' "$2" | grep -Eq '^[^"]*"([^"]*"[^"]*")*[^"]*#' || return 1
+            printf '\tpsk="%s"\n' "$2"
+        else
+            h=$(printf '%s\n' "$2" | wpa_passphrase "$1" 2>/dev/null | sed -n 's/^[[:space:]]*psk=\([0-9a-fA-F]\{64\}\)$/\1/p')
+            [ -n "$h" ] || return 1
+            printf '\tpsk=%s\n' "$h"
+        fi
         if [ "$3" = 1 ]; then
             # WPA2, WPA2/WPA3 and WPA3-only networks alike; WPA3 requires management frame protection
             printf '\tkey_mgmt=WPA-PSK SAE\n\tieee80211w=1\n\tsae_password=%s\n' "$(hex "$2")"
@@ -817,7 +841,8 @@ connect() {  # connect SSID [PASS]
     # the supplicant first, with no network: whether it can do SAE depends on the driver too, and only the
     # running supplicant can say
     umask 077
-    printf 'ctrl_interface=/run/wpa_supplicant\n' > "$WPACONF"
+    # (where wpa_cli looks for it: on OpenWrt, /run and /var/run are two directories)
+    printf 'ctrl_interface=/var/run/wpa_supplicant\n' > "$WPACONF"
     wpa_supplicant -B -i "$IFACE" -c "$WPACONF" </dev/null >/dev/null 2>&1 3>&- 4>&- 5>&- 6>&- 7>&- 8>&- 9>&- || die "wpa_supplicant did not start"
     n=0; caps=
     while [ "$n" -lt 5 ]; do
@@ -827,7 +852,7 @@ connect() {  # connect SSID [PASS]
     sae=0
     case " $caps " in *" SAE "*) [ -n "$psk" ] && sae=1 ;; esac
     # sae_pwe=2: hunting-and-pecking or hash-to-element, whichever the access point uses (6 GHz needs H2E)
-    if ! { printf 'ctrl_interface=/run/wpa_supplicant\n'; [ "$sae" = 1 ] && printf 'sae_pwe=2\n'; network_block "$ssid" "$psk" "$sae"; } > "$WPACONF.new"; then
+    if ! { printf 'ctrl_interface=/var/run/wpa_supplicant\n'; [ "$sae" = 1 ] && printf 'sae_pwe=2\n'; network_block "$ssid" "$psk" "$sae"; } > "$WPACONF.new"; then
         rm -f "$WPACONF.new"
         die "could not build the wpa_supplicant configuration"
     fi

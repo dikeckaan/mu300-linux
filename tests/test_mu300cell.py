@@ -182,7 +182,9 @@ exit 0''')
                            T_APN='ctnet', T_APN_INTERNAL='cmnet', T_ICCID='89900000000000000001')
             self.assertEqual((self.tmp / 'iccid').read_text().splitlines()[0], '')
             self.assertIn('proto_init_update sipa_eth8 1 1', calls)
-            self.assertIn('ip -4 route replace default dev sipa_eth8', calls)
+            # the default route is netifd's, with the interface's metric (#591)
+            self.assertIn('proto_add_ipv4_route 0.0.0.0 0', calls)
+            self.assertNotIn('ip -4 route replace default dev sipa_eth8', calls)
             calls = self.run_proto(shell, 'proto_mu300cell_teardown')
             self.assertIn('ip -4 addr flush dev sipa_eth8 scope global', calls)
             self.assertIn('ip -6 route flush dev sipa_eth8', calls)
@@ -222,7 +224,9 @@ exit 0''')
             self.assertIn('ip -4 addr del 9.9.9.9/32 dev sipa_eth0', calls)
             self.assertIn('ip -4 addr del 10.1.1.1/24 dev sipa_eth0', calls)
             self.assertNotIn('ip -4 addr del 10.20.30.40/30 dev sipa_eth0', calls)
-            self.assertIn('ip -4 route replace default dev sipa_eth0', calls)
+            # the default route is netifd's, with network.wan.metric: none of our own at metric 0 (#591)
+            self.assertFalse([c for c in calls if c.startswith('ip -4 route')], calls)
+            self.assertIn('proto_add_ipv4_route 0.0.0.0 0', calls)
             # installed before netifd is told about it
             self.assertLess(calls.index('ip -4 addr replace 10.20.30.40/30 dev sipa_eth0'),
                             calls.index('proto_send_update wan'))
@@ -1475,9 +1479,11 @@ class RelayMonitorBearer(ShellTest):
         # mu300-at: records the channel and the command, answers $RDP (printf %b)
         self.stub('mu300-at', 'echo "at ${MU300_AT_DIR##*/} $3" >> "$STUBLOG/calls"\n'
                   '[ "${RDP:-}" != none ] || exit 1\nprintf "%b\\n" "$RDP"')
-        # ip: logs every change; "addr show" lists $HAVE; a change matching $IPFAIL fails
+        # ip: logs every change; "addr show" lists $HAVE; netifd's default route is there unless NOROUTE=1; a change
+        # matching $IPFAIL fails
         self.stub('ip', 'case "$*" in *"addr show"*) [ -z "$HAVE" ] || echo "2: sipa_eth0    inet $HAVE scope global";'
-                  ' exit 0 ;; esac\necho "ip $*" >> "$STUBLOG/calls"\n'
+                  ' exit 0 ;; "-4 route show default dev sipa_eth0") [ -n "${NOROUTE:-}" ] ||'
+                  ' echo "default scope link metric 100"; exit 0 ;; esac\necho "ip $*" >> "$STUBLOG/calls"\n'
                   'case "$*" in ${IPFAIL:-nothing-fails}) exit 2 ;; esac')
         self.chan = self.tmp / 'at6'
         self.chan.mkdir()
@@ -1665,9 +1671,9 @@ esac''')
             r, calls = self.run_lib(shell, 'refresh_bearer cgev; echo "now $ip4/$prefix4"', RDP=rdp, HAVE='10.0.0.2/24')
             self.assertIn('now 10.0.0.2/16', r.stdout, r.stderr)
             ip = [c for c in calls if c.startswith('ip ')]
-            self.assertEqual(ip[:3], ['ip -4 addr add 10.0.0.2/16 dev sipa_eth0',
-                                      'ip -4 route replace default dev sipa_eth0',
+            self.assertEqual(ip[:2], ['ip -4 addr add 10.0.0.2/16 dev sipa_eth0',
                                       'ip -4 addr del 10.0.0.2/24 dev sipa_eth0'], calls)
+            self.assertNotIn('ip -4 route replace default dev sipa_eth0', calls)
             self.assertIn('proto_add_ipv4_address 10.0.0.2 16', calls)
             self.assertIn('proto_send_update wan', calls)
 
@@ -1742,12 +1748,26 @@ reap() {{ echo "reap $1"; [ -e "$STUBLOG/sent" ] || {{ : >"$STUBLOG/sent"; kill 
                 self.assertEqual(r.returncode, 0, r.stderr)
                 self.assertEqual(len(r.stdout.splitlines()), 3, r.stdout)
 
+    def test_a_lost_default_route_is_reported_again_without_and_with_ipv4(self):
+        # the kernel dropped netifd's route with the address; netifd installs it again only for a route it does not
+        # know: IPv4 withdrawn in one report, back in the next (#591)
+        rdp = self.RDP.format(addr='10.0.0.2.255.255.255.0', dns1='1.1.1.1', dns2='8.8.8.8')
+        for shell in self.each_shell():
+            r, calls = self.run_lib(shell, 'refresh_bearer cgev; echo "now $ip4"', RDP=rdp, HAVE='', NOROUTE='1')
+            self.assertIn('now 10.0.0.2', r.stdout, r.stderr)
+            sends = [i for i, c in enumerate(calls) if c == 'proto_send_update wan']
+            self.assertEqual(len(sends), 2, calls)
+            self.assertNotIn('proto_add_ipv4_address 10.0.0.2 24', calls[:sends[0]])
+            self.assertIn('proto_add_ipv4_address 10.0.0.2 24', calls[sends[0]:sends[1]])
+            self.assertIn('proto_add_ipv4_route 0.0.0.0 0', calls[sends[0]:sends[1]])
+            self.assertFalse([c for c in calls if c.startswith('ip -4 route replace')], calls)
+
     def test_a_failed_install_keeps_the_previous_state_for_the_next_try(self):
         rdp = self.RDP.format(addr='10.0.0.2.255.255.0.0', dns1='1.1.1.1', dns2='8.8.8.8')
         for shell in self.each_shell():
             code = ('rc=0; refresh_bearer cgev || rc=$?; echo "first rc=$rc $ip4/$prefix4 $dns1"\n'
                     'IPFAIL=nothing-fails; refresh_bearer renew; echo "second $ip4/$prefix4"')
-            r, calls = self.run_lib(shell, code, RDP=rdp, HAVE='10.0.0.2/24', IPFAIL='*route*')
+            r, calls = self.run_lib(shell, code, RDP=rdp, HAVE='10.0.0.2/24', IPFAIL='*-4 addr [ar]*')
             self.assertIn('first rc=1 10.0.0.2/24 1.1.1.1', r.stdout, r.stderr)
             self.assertIn('second 10.0.0.2/16', r.stdout, r.stderr)
             # nothing was reported while it failed, and the old address was not taken away before the new one held

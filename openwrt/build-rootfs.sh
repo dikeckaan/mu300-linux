@@ -217,7 +217,7 @@ apk upgrade >/dev/null
 # curl: mu300-update fetches with it where it is (and tells "the mirror cannot be reached" from "the source
 # answered" by its exit codes, which the wget family does not distinguish); the Ubuntu image has it too, so both
 # systems behave the same
-apk add wpad-basic-mbedtls wifi-scripts iwinfo wireless-regdb iw bash flock ip-full coreutils-stty openssl-util qrencode \
+apk add wpad-basic-mbedtls wpa-cli wifi-scripts iwinfo wireless-regdb iw bash flock ip-full coreutils-stty openssl-util qrencode \
     i2c-tools gpiod-tools jq curl >/dev/null
 # The host checked both target kernel configs. This container runs the host kernel, so the live pre-install
 # checks do not apply here. The packages have no other scripts, no modules and no firewall settings.
