@@ -1428,6 +1428,69 @@ class ApkRetry(unittest.TestCase):
 
 
 
+class ApkUpgrade(unittest.TestCase):
+    """openwrt/build-rootfs.sh: "apk upgrade" ran the uci-defaults of the packages it upgraded in the build container and
+    deleted them, and the images went out with the LAN's DHCP off (#613)."""
+
+    def setUp(self):
+        text = (TOP / 'openwrt' / 'build-rootfs.sh').read_text()
+        self.step = re.search(r'\napk update >/dev/null\n(.*?)\napk add wpad-basic-mbedtls', text, re.S).group(1)
+        self.assertNotIn("'", self.step)        # inside the one single-quoted script of the container
+        self.root = Path(tempfile.mkdtemp(prefix='mu300-test-'))
+        self.packages = self.root / 'lib' / 'apk' / 'packages'
+        self.defaults = self.root / 'etc' / 'uci-defaults'
+        for d in (self.packages, self.defaults, self.root / 'bin'):
+            d.mkdir(parents=True)
+        # what OpenWrt's default_postinst does for an upgraded package when IPKG_INSTROOT is empty
+        apk = self.root / 'bin' / 'apk'
+        apk.write_text('#!/bin/sh\necho "apk $*" >> "$ROOT/log"\n'
+                       'case " $* " in *" --no-scripts "*) [ -n "$ANYWAY" ] || exit 0 ;; esac\n'
+                       'for f in "$ROOT"/etc/uci-defaults/*; do ( . "$f" ) && rm -f "$f"; done\n')
+        apk.chmod(0o755)
+        # like OpenWrt's, they read a variable nobody set
+        (self.root / 'lib' / 'functions.sh').write_text(
+            'add_group_and_user() { echo "users $root${1##*/}" >> "$ROOT/log"; }\n'
+            'update_alternatives() { echo "alternatives $root$*" >> "$ROOT/log"; }\n')
+        for f in ('dnsmasq.rusers', 'ubusd.rusers', 'uclient-fetch.alternatives'):
+            (self.packages / f).write_text('')
+        (self.packages / 'dnsmasq.list').write_text('/usr/sbin/dnsmasq\n')
+        (self.packages / 'odhcpd-ipv6only.list').write_text(f'/usr/sbin/odhcpd\n{self.defaults}/15_odhcpd\n')
+
+    def tearDown(self):
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def upgrade(self, shell, anyway=''):
+        (self.root / 'log').unlink(missing_ok=True)
+        (self.root / 'dhcp').write_text('as the package has it')
+        (self.defaults / '15_odhcpd').write_text('[ -e "$ROOT/etc/board.json" ] || echo disabled > "$ROOT/dhcp"\n')
+        step = self.step.replace('/etc/uci-defaults/', f'{self.defaults}/').replace('/lib/', f'{self.root}/lib/')
+        env = dict(os.environ, PATH=f'{self.root / "bin"}{os.pathsep}{os.environ["PATH"]}', ROOT=str(self.root),
+                   ANYWAY=anyway)
+        # as the build runs it: sh -eu
+        return subprocess.run(shell + ['-eu', '-c', step + '\necho done'], env=env, capture_output=True, text=True,
+                              timeout=30)
+
+    def test_the_uci_defaults_stay_for_the_first_boot(self):
+        for shell in shells():
+            r = self.upgrade(shell)
+            self.assertEqual((self.root / 'dhcp').read_text(), 'as the package has it', shell)
+            self.assertTrue((self.defaults / '15_odhcpd').exists(), shell)
+            self.assertEqual((r.returncode, r.stdout), (0, 'done\n'), (shell, r.stderr))
+            # the users and alternatives of the new versions, which the scripts would have added
+            self.assertEqual((self.root / 'log').read_text().splitlines(),
+                             ['apk upgrade --no-scripts', 'users dnsmasq.rusers', 'users ubusd.rusers',
+                              'alternatives install uclient-fetch'], shell)
+
+    def test_the_build_stops_when_one_is_gone(self):
+        for shell in shells():
+            r = self.upgrade(shell, anyway='1')
+            self.assertFalse((self.defaults / '15_odhcpd').exists(), shell)
+            self.assertNotEqual(r.returncode, 0, shell)
+            self.assertNotIn('done', r.stdout)
+            self.assertIn('15_odhcpd is gone', r.stderr)
+
+
+
 class SelfUpdateCopies(unittest.TestCase):
     def test_a_git_worktree_is_a_git_copy(self):
         # in a worktree .git is a file: taken for a downloaded copy, the uncommitted work in it was overwritten with

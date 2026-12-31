@@ -207,8 +207,22 @@ apk() {
 apk update >/dev/null
 # the release tarball carries the packages of the day the release was cut; the feed of the release branch moves on
 # (LuCI, mbedtls, the CA bundle, iwinfo ...), and "apk add" below installs only what is missing, so without this
-# an image shipped months later still has the old LuCI and the package manager shows every update on the first look
-apk upgrade >/dev/null
+# an image shipped months later still has the old LuCI and the package manager shows every update on the first look.
+# Without package scripts: they run the /etc/uci-defaults of each upgraded package at once and delete them, as on a
+# running device. In this container there is no /etc/board.json, so 15_odhcpd found no LAN and turned its DHCP off in
+# the images (#613). The files stay for the first boot of the device, and the build stops when one is gone. What else
+# those scripts do for an image is done here: the users and the alternatives (ssh, logread, wget, insmod) of the new
+# versions
+apk upgrade --no-scripts >/dev/null
+(
+    set +u    # the functions of OpenWrt read variables that are not set
+    . /lib/functions.sh
+    for f in /lib/apk/packages/*.rusers; do add_group_and_user "$f"; done
+    for f in /lib/apk/packages/*.alternatives; do update_alternatives install "$(basename "$f" .alternatives)"; done
+) >/dev/null
+for f in $(grep -h "^/etc/uci-defaults/" /lib/apk/packages/*.list); do
+    [ -e "$f" ] || { echo "$f is gone: a package script ran it in the build, not at the first boot" >&2; exit 1; }
+done
 # openssl-util: the VPN module (mu300-vpn, github.com/dikeckaan/mu300-linux-vpn) fetches the VPN server certificate
 # with it to pin, for links that ask for allowInsecure;
 # i2c-tools, gpiod-tools: mu300-usb (the charger of the U30 Air) and mu300-nfc (its NFC tag);
@@ -260,7 +274,7 @@ fi
 apk del procd-ujail procd-seccomp >/dev/null 2>&1 || true
 # online firmware upgrades flash whole-disk armsr images: that would overwrite the eMMC, so remove them
 apk del luci-app-attendedsysupgrade attendedsysupgrade-common owut >/dev/null 2>&1 || true
-# what those leave in /etc/config, and the .apk-new copies the upgrade above writes beside a changed config: an update
+# what those leave in /etc/config, and the .apk-new copies apk writes beside a changed config: an update
 # adds every config file of the image the device does not have yet (mu300-update), and these belong to no package
 rm -f /etc/config/attendedsysupgrade /etc/config/*.apk-new
 # LuCI in Turkish and Simplified Chinese besides English, in both systems: the translation of luci-base and of
