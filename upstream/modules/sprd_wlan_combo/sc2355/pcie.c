@@ -1405,6 +1405,60 @@ int sc2355_pcie_tx_data_pop_list(int channel, struct mbuf_t *head,
 	return 0;
 }
 
+/* a frame that the chip no longer holds and that is off to_free_list: give its buffers back */
+static void pcie_free_held_msg(struct sprd_msg *msg)
+{
+	if (msg->node)
+		pcie_free_tx_buf(msg->node);
+	if (msg->skb)
+		dev_kfree_skb(msg->skb);
+
+	msg->node = NULL;
+	msg->skb = NULL;
+	msg->data = NULL;
+	msg->tran_data = NULL;
+	msg->len = 0;
+
+	sprd_free_msg(msg, msg->msglist);
+}
+
+/*
+ * MU300: take back every frame the chip held, with its credit. Only for a chip that is off: it can neither read
+ * these buffers nor return them. They are freed after free_lock is let go. Two callers at once (the TX thread's
+ * flush and a power-on) each free what they took off the list.
+ * The count is set and not lowered: a receipt gives its credit back in the RX work (sc2355_tx_free_data_num) and
+ * frees its frames later in sprd_work, where a power-off drops it, so this list can be longer than the count.
+ */
+void sc2355_pcie_release_held(struct tx_mgmt *tx_mgmt)
+{
+	struct sprd_msg *msg, *next;
+	unsigned long flags;
+	LIST_HEAD(held);
+	int n = 0;
+
+	spin_lock_irqsave(&tx_mgmt->xmit_msg_list.free_lock, flags);
+	list_splice_init(&tx_mgmt->xmit_msg_list.to_free_list, &held);
+	spin_unlock_irqrestore(&tx_mgmt->xmit_msg_list.free_lock, flags);
+
+	list_for_each_entry_safe(msg, next, &held, list) {
+		list_del(&msg->list);
+		if (msg->node)	/* else it was never copied into a buffer and mapped */
+			sc2355_mm_phys_to_virt(&tx_mgmt->hif->pdev->dev, msg->pcie_addr, msg->len,
+					       DMA_TO_DEVICE, false);
+		pcie_free_held_msg(msg);
+		n++;
+	}
+	atomic_set(&tx_mgmt->xmit_msg_list.free_num, 0);
+	if (n)
+		pr_info("%s: %d frames of the chip that was switched off\n", __func__, n);
+}
+
+static void pcie_tx_release(struct sprd_hif *hif)
+{
+	if (hif->tx_mgmt)
+		sc2355_pcie_release_held(hif->tx_mgmt);
+}
+
 static inline int sprd_tx_free_txc_msg(struct tx_mgmt *tx_msg,
 					 struct sprd_msg *msg_buf)
 {
@@ -1430,18 +1484,7 @@ static inline int sprd_tx_free_txc_msg(struct tx_mgmt *tx_msg,
 	}
 	list_del(&msg_buf->list);
 	spin_unlock_irqrestore(&tx_msg->xmit_msg_list.free_lock, lockflag_txc);
-	if (msg_buf->node)
-		pcie_free_tx_buf(msg_buf->node);
-	if (msg_buf->skb)
-		dev_kfree_skb(msg_buf->skb);
-
-	msg_buf->node = NULL;
-	msg_buf->skb = NULL;
-	msg_buf->data = NULL;
-	msg_buf->tran_data = NULL;
-	msg_buf->len = 0;
-
-	sprd_free_msg(msg_buf, msg_buf->msglist);
+	pcie_free_held_msg(msg_buf);
 	return 0;
 }
 
@@ -2149,6 +2192,7 @@ static struct sprd_hif_ops sc2355_pcie_ops = {
 	.free_msg_content = pcie_free_msg_content,
 	.tx_addr_trans = sc2355_tx_addr_trans_pcie,
 	.tx_flush = sc2355_tx_flush,
+	.tx_release = pcie_tx_release,
 };
 
 extern struct sprd_chip_ops sc2355_chip_ops;
