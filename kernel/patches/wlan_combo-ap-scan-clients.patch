@@ -1,0 +1,54 @@
+wlan_combo (5.4): refuse an access-point scan while the AP has associated clients (issue #616)
+
+The same change as the mainline module (upstream/modules/sprd_wlan_combo): a scan requested on the access point's
+own interface makes the SC2355 firmware keep acknowledging the associated clients' data and hand none of it to the
+host until they associate again. iwinfo/LuCI scan the AP interface directly, so this leaves every connected client
+without an uplink. Refuse the scan with -EBUSY while this AP or P2P-GO interface has a peer in the firmware's peer
+table (the stations dump_station lists); a scan with no clients, such as hostapd's coexistence scan at startup, and
+station/P2P-device scans still run.
+
+--- a/sc2355/scan.c
++++ b/sc2355/scan.c
+@@ -46,6 +46,28 @@
+ 	}
+ }
+ 
++/* MU300: a scan requested on the access point's own interface takes its associated clients' data path down in
++ * the firmware: it keeps acknowledging their frames and hands none of them to the host until they associate
++ * again (issue #616). Refuse it while clients are there; hostapd's coexistence scan at startup has none.
++ */
++static bool sc2355_scan_has_clients(struct sprd_vif *vif)
++{
++	struct sprd_hif *hif;
++	int i;
++
++	if ((vif->mode != SPRD_MODE_AP && vif->mode != SPRD_MODE_P2P_GO) || !vif->ndev)
++		return false;
++	hif = &vif->priv->hif;
++	for (i = 0; i < MAX_LUT_NUM; i++) {
++		const u8 *da = hif->peer_entry[i].tx.da;
++
++		if (READ_ONCE(hif->peer_entry[i].ctx_id) == vif->ctx_id &&
++		    is_valid_ether_addr(da) && !ether_addr_equal(da, vif->ndev->dev_addr))
++			return true;
++	}
++	return false;
++}
++
+ static void scan_init_list(struct sprd_vif *vif)
+ {
+ 	if (!list_empty(&vif->scan_head_ptr)) {
+@@ -299,6 +321,13 @@
+ 	netdev_info(vif->ndev, "%s n_channels %u\n", __func__,
+ 		    request->n_channels);
+ 
++	if (sc2355_scan_has_clients(vif)) {
++		if (net_ratelimit())
++			netdev_warn(vif->ndev, "%s: refused while the AP has associated clients\n",
++				    __func__);
++		return -EBUSY;
++	}
++
+ 	if (priv->scan_request)
+ 		netdev_err(vif->ndev, "%s error scan %p running [%p, %p]\n",
+ 			   __func__, priv->scan_request, priv->scan_vif, vif);

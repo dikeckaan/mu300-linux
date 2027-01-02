@@ -46,6 +46,28 @@ void sc2355_clean_scan(struct sprd_vif *vif)
 	}
 }
 
+/* MU300: a scan requested on the access point's own interface takes its associated clients' data path down in
+ * the firmware: it keeps acknowledging their frames and hands none of them to the host until they associate
+ * again (issue #616). Refuse it while clients are there; hostapd's coexistence scan at startup has none.
+ */
+static bool sc2355_scan_has_clients(struct sprd_vif *vif)
+{
+	struct sprd_hif *hif;
+	int i;
+
+	if ((vif->mode != SPRD_MODE_AP && vif->mode != SPRD_MODE_P2P_GO) || !vif->ndev)
+		return false;
+	hif = &vif->priv->hif;
+	for (i = 0; i < MAX_LUT_NUM; i++) {
+		const u8 *da = hif->peer_entry[i].tx.da;
+
+		if (READ_ONCE(hif->peer_entry[i].ctx_id) == vif->ctx_id &&
+		    is_valid_ether_addr(da) && !ether_addr_equal(da, vif->ndev->dev_addr))
+			return true;
+	}
+	return false;
+}
+
 static void scan_init_list(struct sprd_vif *vif)
 {
 	if (!list_empty(&vif->scan_head_ptr)) {
@@ -285,6 +307,13 @@ int sc2355_scan(struct wiphy *wiphy, struct cfg80211_scan_request *request)
 
 	netdev_info(vif->ndev, "%s n_channels %u\n", __func__,
 		    request->n_channels);
+
+	if (sc2355_scan_has_clients(vif)) {
+		if (net_ratelimit())
+			netdev_warn(vif->ndev, "%s: refused while the AP has associated clients\n",
+				    __func__);
+		return -EBUSY;
+	}
 
 	/* One firmware scan context; preserve the request already in flight. */
 	spin_lock_bh(&priv->scan_lock);

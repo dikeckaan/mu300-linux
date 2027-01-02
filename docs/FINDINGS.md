@@ -200,6 +200,7 @@ what replaced it. The table below gives each section's state.
 | 247 | The U30 Air on battery with the cable in (charger HIZ), no client: 5 GHz hotspot 145-155 mA (~0.65 W), hotspot down 45-57 mA; the idle hotspot 90-100 mA; for small traffic NR SA connected about 380 mA against LTE 240; EasyTier +220-230 mA (the bearer never idles); NTP after boot ~50 mA; DDR DFS, cpu0 cluster-pd, cpu4-7 off 4-9 mA each | measured by liuwang97 (fork build v2026.10.29.50, 7.3.0, 2026-10-29); nothing changed yet; phone, NSA, heavy hour not measured |
 | 248 | A USB Wi-Fi adapter (MT7921AU, `0e8d:7961`) through a USB-C PD hub: `mt7921u` and a scan on both bands; the images carry no MT7961 firmware; the hub's charging port on a computer offers 5 V 100 mA only | run by liuwang97 on kano's 7.2.8 (2026-11-30); no traffic, AP/client mode or reboot tried |
 | 249 | Wi-Fi Direct (P2P GO) on the SC2355: a phone joins once hostap stops registering for Authentication frames on the GO, a second wpa_supplicant on the hotspot clears its group key (beacons lose RSN), and the firmware beacons one AP at a time | reported by phobbi on a U30 Air (v2026.11.02.1, 7.3.1), issue #505; not reproduced here |
+| 250 | SC2355 AP/P2P-GO scan refused while the interface has associated clients: `sc2355_scan` returns `-EBUSY` before touching scan state when `sc2355_scan_has_clients()` sees a station of this interface in the peer table, so a LuCI/`iwinfo` scan cannot cut off clients' uplink (issue #616); scans with no clients (hostapd's startup coexistence scan) and station/P2P-device scans still run | on MU300 (OpenWrt 25.12.6, 6.18.67, 2.4 GHz HT20 AP, 9-10 clients): 6.18.67 module hot-swapped and persisted; 30 scans refused with no `CMD_SCAN`, client pings and HTTP kept working; 5.4 patch dry-run only |
 
 ## Hardware and firmware facts
 
@@ -13197,3 +13198,48 @@ and both hostap patches are in issue #505.
 
 Not taken into the images: P2P is not offered, and the AP-or-group limit is in the firmware. Someone who wants Wi-Fi
 Direct can build hostap with the two patches from #505.
+
+### 250. An access point scan with clients connected knocks their uplink out (issue #616)
+
+Measured on MU300 (OpenWrt 25.12.6, kernel 6.18.67), hotspot on 2.4 GHz channel 6 (HT20). One `sc2355_scan` on `wlan0`
+(27 channels, `got 0 BSSes` in the driver log, no list of networks) left associated clients' data undelivered while
+their association stayed up. Two user-space paths reach it:
+
+* `ubus call iwinfo scan` / LuCI Wireless > Scan: libiwinfo 2026.12.16's `nl80211_get_scanlist()` takes the `MASTER`
+  branch (`mode == IWINFO_OPMODE_MASTER`) and calls `nl80211_get_scanlist_nl(ifname)` on the AP interface itself.
+* `iwinfo wlan0 scan`: wifi-scripts' `/usr/share/ucode/iwinfo.uc` sends `NL80211_CMD_TRIGGER_SCAN` on `dev` directly.
+
+The driver did not refuse an AP scan: `sc2355_scan()` sent `CMD_SCAN` for every mode. On the incident device, one
+27-channel AP scan at 11:40:10 was followed by local IoT polling failing 4 times in a row within a minute, a Mac's last
+good `en0` TCP connection at 11:41:46 and then every new `en0` TCP connection at `bytes in/out: 0` for two minutes while
+still associated; Wi-Fi off/on (reassociation) at 11:44:44 recovered it at once. The router log had no `tx timeout drop`.
+
+**What this change does.** `sc2355_scan_has_clients()` checks the requesting vif (only `SPRD_MODE_AP` or
+`SPRD_MODE_P2P_GO`) for a peer of the same `ctx_id` with a valid unicast MAC other than `ndev->dev_addr` — the same rule
+`dump_station` uses for an AP's clients. `sc2355_scan()` returns `-EBUSY` and logs a rate-limited warning before the
+reentry lock, probe-request IE, survey list or `priv->scan_request` is touched. No command goes to the firmware and
+`cfg80211_scan_done()` is not called (cfg80211 owns a rejected request). Scans with no clients (hostapd's startup HT_SCAN)
+and scans from station or P2P-device interfaces are unchanged. 5.4 gets
+`kernel/patches/wlan_combo-ap-scan-clients.patch` (same code; `wlan_combo-*.patch` glob applies it).
+
+**Measured on MU300** (6.18.67 module built from this tree, vermagic `6.18.67 SMP mod_unload aarch64`):
+
+* After hot-swapping the module, on an AP with 9–10 stations associated (Mac, iPhone, IoT), every scan attempt was
+  refused locally:
+  * `iw dev wlan0 scan`: `Resource busy (-16)` after ~0.01 s; 10/10 refused in a tight loop, 30/30 in a 30-second loop.
+  * `ubus call iwinfo scan` with `"device":"wlan0"` and `"device":"radio0"`: `{"results": []}` immediately, never cached
+    results.
+  * `iwinfo wlan0 scan` (wifi-scripts): exit 1 after its 5 s wait (`Netlink error while awaiting scan results: No event
+    received`).
+* Over 30 seconds of repeated scan attempts: kernel `CMD_SCAN` log count did not change (no scan sent to the firmware),
+  `AP-STA-DISCONNECTED` count did not change, station count went 9 -> 10; router -> Mac ping 32/32 (0% loss), router ->
+  lamp ping 32/32 (0% loss), Mac -> gateway ping 32/32 (0% loss), and 15/15 direct `curl --interface en0` HTTP requests
+  completed.
+* Persisted in `/lib/modules/6.18.67/sprd_wlan_combo.ko` and `wifi reload`: AP and 10 stations came back, and further
+  scans were still refused with 0 `CMD_SCAN`. The original module is backed up on the test device in
+  `/root/ap-scan-backup/sprd_wlan_combo.ko`.
+
+**Limits.** With clients on the AP, LuCI's scan now returns an empty list (or `iw` an error) instead of nearby networks.
+Making AP scans find networks safely needs a separate P2P-device scan path (proposed in #616); this change stops the
+data loss. The guard checks the requesting AP/GO vif at scan start only. The 5.4 patch was checked with
+`patch -p1 --dry-run` against the pristine realme `scan.c` and was not loaded on a 5.4 kernel here.
